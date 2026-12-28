@@ -180,4 +180,4 @@ PASS mobile · console errors 0 — []
 PASS mobile lang ko · overflow 0
 PASS mobile lang ja · overflow 0
 PASS mobile lang th · overflow 0
-PASS preview composite written — /workspace/downloads/malpop-es-v1-0-preview-2026-12-28.png 626827
+PASS preview composite written — /workspace/downloads/malpop-es-v1-0-preview-2026-12-28.png 626781
