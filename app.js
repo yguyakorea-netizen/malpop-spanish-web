@@ -1,0 +1,1279 @@
+/* MalPop Spanish v1.0 — app logic
+   Pure vanilla JS. No external requests, no CDN, no build step.
+   Data: data-pron.js (45) · data-vocab.js (500) · data-patterns.js (300) · data-survival.js (240) ·
+         data-dialects.js (100) · data-textbook.js (60) · data-vibe.js (50) · data-rizz.js (30) ·
+         data-connectors-100.js (100, lazy)  →  1,425 searchable items
+   UI: 10 learner languages (i18n.js: EN · KO · JA · ZH · VI · TH · FR · DE · ID · PT) · data translations EN · KO · JA · ZH.
+   TTS: Web Speech API (es-ES) with a safe silent fallback. */
+(function () {
+  'use strict';
+
+  /* ═══════════════ Storage & state ═══════════════ */
+  var LS = {
+    lang: 'malpop_es_lang_v1', pro: 'malpop_es_pro_v1',
+    streak: 'malpop_es_streak_v1', saved: 'malpop_es_saved_v1', quiz: 'malpop_es_quiz_v1',
+    quest: 'malpop_es_quest_v1', questDays: 'malpop_es_quest_days_v1',
+    vocSaved: 'malpop_es_vocab_saved_v1', vbSaved: 'malpop_es_vibe_saved_v1',
+    srs: 'malpop_es_srs_v1', bm: 'malpop_es_bookmarks_v1'
+  };
+  var store = {
+    get: function (k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } },
+    set: function (k, v) { try { window.localStorage.setItem(k, v); } catch (e) {} },
+    remove: function (k) { try { window.localStorage.removeItem(k); } catch (e) {} }
+  };
+  var LANGS = ['en', 'ko', 'ja', 'zh', 'vi', 'th', 'fr', 'de', 'id', 'pt'];
+  var DL = ['en', 'ko', 'ja', 'zh']; /* data translation languages */
+  var PAGE = 12, VOC_PAGE = 12, VB_PAGE = 10, RZ_PAGE = 12, PR_PAGE = 9, PAT_PAGE = 6, TB_PAGE = 12, GLUE_PAGE = 12;
+  var VOICE_LANG = 'es-ES';
+
+  var state = {
+    lang: 'en', tab: 'pron', pro: false,
+    prGroup: 'all', prPage: 1,
+    vocCat: 'all', vocQuery: '', vocPage: 1, vocSaved: {},
+    patLevel: 'all', patQuery: '', patPage: 1,
+    survCat: 'all', survQuery: '', survPage: 1, saved: {},
+    dialCat: 'all', dialOpen: null,
+    tbPage: 1,
+    vibeMode: 'slider', vibeCat: 'all', vibePage: 1, vibeSel: {}, vbSaved: {},
+    rizzGroup: 'all', rizzPage: 1,
+    glueCat: 'all', gluePage: 1, glueLoaded: false, bm: {},
+    gsQuery: '', gsIndex: null,
+    review: { active: false, queue: [], idx: 0, revealed: false, done: false },
+    lab: { active: false, qs: [], idx: 0, answered: false, chosen: -1, score: 0, done: false },
+    quest: { date: '', listen: 0, save: 0, quiz: 0 },
+    quiz: { view: 'levels', level: null, qs: [], idx: 0, score: 0, answered: false, chosen: -1 },
+    srs: {}
+  };
+
+  function $(sel, root) { return (root || document).querySelector(sel); }
+  function $$(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function norm(s) {
+    s = String(s || '').toLowerCase();
+    try { s = s.normalize('NFD').replace(/[\u0300-\u036f]/g, ''); } catch (e) {}
+    return s.replace(/[¿?¡!.,;:()"“”'’\u2013\u2014]/g, '').replace(/\s+/g, ' ').trim();
+  }
+  function todayStr(d) {
+    d = d || new Date();
+    var m = d.getMonth() + 1, dd = d.getDate();
+    return d.getFullYear() + '-' + (m < 10 ? '0' : '') + m + '-' + (dd < 10 ? '0' : '') + dd;
+  }
+  function addDays(n) { var d = new Date(); d.setDate(d.getDate() + n); return todayStr(d); }
+  function dayDiff(a, b) { /* days from a to b (YYYY-MM-DD) */
+    var pa = a.split('-'), pb = b.split('-');
+    var da = Date.UTC(+pa[0], +pa[1] - 1, +pa[2]), db = Date.UTC(+pb[0], +pb[1] - 1, +pb[2]);
+    return Math.round((db - da) / 86400000);
+  }
+  function rng(seed) { var s = seed % 2147483647; if (s <= 0) s += 2147483646; return function () { s = s * 16807 % 2147483647; return (s - 1) / 2147483646; }; }
+  function shuffle(arr, rand) { var a = arr.slice(), i, j, tmp; for (i = a.length - 1; i > 0; i--) { j = Math.floor((rand || Math.random)() * (i + 1)); tmp = a[i]; a[i] = a[j]; a[j] = tmp; } return a; }
+
+  /* ═══════════════ i18n ═══════════════ */
+  var I18N = window.MALPOP_ES_I18N || { en: {} };
+  function t(key, vars) {
+    var d = I18N[state.lang] || I18N.en;
+    var s = d[key]; if (s == null) s = I18N.en[key]; if (s == null) s = key;
+    if (vars) { for (var k in vars) if (Object.prototype.hasOwnProperty.call(vars, k)) s = s.split('{' + k + '}').join(vars[k]); }
+    return s;
+  }
+  function dt(o) { if (!o) return ''; return o[state.lang] || o.en || ''; }
+  function fmt(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+
+  var QP = {
+    en: { meaning: 'What does this mean?', phrase: 'Which phrase do you use?', mx: 'What do they say in Mexico / LatAm?', tb: 'What would a real speaker say?' },
+    ko: { meaning: '무슨 뜻이에요?', phrase: '어떤 표현을 써요?', mx: '멕시코·중남미에서는 뭐라고 해요?', tb: '현지인이라면 뭐라고 할까요?' },
+    ja: { meaning: 'どういう意味？', phrase: 'どのフレーズを使う？', mx: 'メキシコ・中南米では何と言う？', tb: '本物の話し手なら何と言う？' },
+    zh: { meaning: '这是什么意思？', phrase: '用哪一句？', mx: '墨西哥/拉美怎么说？', tb: '真人会怎么说？' },
+    vi: { meaning: 'Nghĩa là gì?', phrase: 'Dùng câu nào?', mx: 'Mexico / Mỹ Latinh nói sao?', tb: 'Người thật sẽ nói gì?' },
+    th: { meaning: 'แปลว่าอะไร?', phrase: 'ใช้ประโยคไหน?', mx: 'เม็กซิโก/ลาตินพูดว่าอะไร?', tb: 'คนจริงจะพูดว่าอะไร?' },
+    fr: { meaning: 'Que signifie ?', phrase: 'Quelle phrase utilisez-vous ?', mx: 'Que dit-on au Mexique / LatAm ?', tb: 'Que dirait un vrai locuteur ?' },
+    de: { meaning: 'Was bedeutet das?', phrase: 'Welchen Satz nutzt du?', mx: 'Wie sagt man in Mexiko / LatAm?', tb: 'Was würde ein echter Sprecher sagen?' },
+    id: { meaning: 'Apa artinya?', phrase: 'Frasa mana yang dipakai?', mx: 'Apa kata mereka di Meksiko / LatAm?', tb: 'Apa yang akan dikatakan penutur asli?' },
+    pt: { meaning: 'O que significa?', phrase: 'Que frase usa?', mx: 'Como se diz no México / LatAm?', tb: 'O que diria um falante real?' }
+  };
+  function qp(k) { var d = QP[state.lang] || QP.en; return d[k] || QP.en[k]; }
+
+  /* ═══════════════ Data ═══════════════ */
+  var D = {
+    pron: window.MALPOP_ES_PRON || { items: [], groups: [] },
+    vocab: window.MALPOP_ES_VOCAB || { items: [], categories: [] },
+    patterns: window.MALPOP_ES_PATTERNS || { items: [], levels: [] },
+    survival: window.MALPOP_ES_SURVIVAL || { items: [], categories: [] },
+    dialects: window.MALPOP_ES_DIALECTS || { items: [], categories: [] },
+    textbook: window.MALPOP_ES_TEXTBOOK || { items: [] },
+    vibe: window.MALPOP_ES_VIBE || { items: [], categories: [] },
+    rizz: window.MALPOP_ES_RIZZ || { items: [], groups: [] },
+    glue: window.MALPOP_ES_GLUE || null
+  };
+  function counts() {
+    return { pr: D.pron.items.length, voc: D.vocab.items.length, pat: D.patterns.items.length, surv: D.survival.items.length,
+             dial: D.dialects.items.length, tb: D.textbook.items.length, vb: D.vibe.items.length, rz: D.rizz.items.length,
+             glue: D.glue ? D.glue.items.length : 100 };
+  }
+  function totals() {
+    var c = counts(); var tot = c.pr + c.voc + c.pat + c.surv + c.dial + c.tb + c.vb + c.rz + c.glue;
+    var s = 0, p = 0;
+    function cnt(arr) { arr.forEach(function (x) { if (x.tier === 'pro') p++;
+      else s++; }); }
+    s += D.pron.items.length; cnt(D.vocab.items); cnt(D.patterns.items); cnt(D.survival.items); cnt(D.dialects.items);
+    cnt(D.textbook.items); cnt(D.vibe.items); cnt(D.rizz.items); cnt(D.glue ? D.glue.items : []);
+    return { total: tot, sample: s, pro: p };
+  }
+  function isOpen(it) { return state.pro || it.tier !== 'pro'; }
+  function catOf(cats, id) { for (var i = 0; i < cats.length; i++) if (cats[i].id === id) return cats[i]; return null; }
+
+  /* ═══════════════ TTS ═══════════════ */
+  var synth = window.speechSynthesis || null;
+  var ttsSeq = 0;
+  function speak(text, rate, onend) {
+    if (!text || !synth || typeof window.SpeechSynthesisUtterance !== 'function') { if (onend) setTimeout(onend, 30); return; }
+    try {
+      var u = new window.SpeechSynthesisUtterance(String(text));
+      u.lang = VOICE_LANG; u.rate = rate || 1; u.pitch = 1;
+      var my = ++ttsSeq;
+      if (onend) u.onend = function () { if (my === ttsSeq) onend(); };
+      try { synth.cancel(); } catch (e) {}
+      synth.speak(u);
+      questListen();
+    } catch (e) { if (onend) setTimeout(onend, 30); }
+  }
+  function loop3(text, base) {
+    var r = base || 1;
+    speak(text, r, function () { speak(text, r * 0.8, function () { speak(text, r, null); }); });
+  }
+
+  /* ═══════════════ Toast ═══════════════ */
+  var toastTimer = null;
+  function toast(msg) {
+    var el = $('#toast'); if (!el) return;
+    el.textContent = msg; el.classList.add('show');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.classList.remove('show'); }, 2200);
+  }
+
+  /* ═══════════════ Language ═══════════════ */
+  function applyI18n() {
+    $$('[data-i18n]').forEach(function (el) { el.textContent = t(el.getAttribute('data-i18n')); });
+    $$('[data-i18n-html]').forEach(function (el) { el.innerHTML = t(el.getAttribute('data-i18n-html')); });
+    $$('[data-i18n-aria]').forEach(function (el) { el.setAttribute('aria-label', t(el.getAttribute('data-i18n-aria'))); });
+    $$('[data-i18n-ph]').forEach(function (el) { el.setAttribute('placeholder', t(el.getAttribute('data-i18n-ph'))); });
+    document.documentElement.setAttribute('lang', state.lang === 'zh' ? 'zh-Hans' : state.lang);
+    $$('.lang-btn').forEach(function (b) {
+      var on = b.getAttribute('data-lang') === state.lang;
+      b.classList.toggle('is-active', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+  function fillCounts() {
+    var c = counts();
+    var map = { tabPron: { pr: c.pr }, tabVocab: { voc: c.voc }, tabPatterns: { pat: c.pat }, tabSurvival: { surv: c.surv },
+      tabDialects: { dial: c.dial }, tabTextbook: { tb: c.tb }, tabVibe: { vb: c.vb, rz: c.rz }, tabConnectors: { glue: c.glue },
+      heroSub: { pr: c.pr, voc: c.voc, pat: c.pat, surv: c.surv, dial: c.dial, tb: c.tb, vb: c.vb, rz: c.rz, glue: c.glue },
+      prTitle: { pr: c.pr }, vocTitle: { voc: c.voc }, patTitle: { pat: c.pat }, survTitle: { surv: c.surv }, dialTitle: { dial: c.dial },
+      textbookTitle: { tb: c.tb }, vibeTitle: { vb: c.vb }, vibeSegSlider: { vb: c.vb }, vibeSegRizz: { rz: c.rz } };
+    Object.keys(map).forEach(function (key) {
+      $$('[data-i18n="' + key + '"]').forEach(function (el) { el.textContent = t(key, map[key]); });
+    });
+    var p = totals();
+    var note = $('#proNote'); if (note) note.textContent = t('proNote', { p: fmt(p.pro), n: fmt(p.total), s: fmt(p.sample) });
+  }
+  function setLang(l) {
+    if (LANGS.indexOf(l) < 0) l = 'en';
+    state.lang = l; store.set(LS.lang, l);
+    applyI18n(); fillCounts(); renderQuest(); renderStreak();
+    renderPron(); renderVocab(); renderPatterns(); renderSurvival(); renderDialects(); renderTextbook(); renderVibe(); renderRizz();
+    if (state.glueLoaded) renderGlue();
+    if (state.tab === 'review') renderReview();
+    if (state.tab === 'quiz') renderQuiz();
+    if (!$('#gSearchModal').hidden) renderSearchResults();
+  }
+
+  /* ═══════════════ Tabs ═══════════════ */
+  var TABS = ['pron', 'vocab', 'patterns', 'survival', 'dialects', 'textbook', 'vibe', 'connectors', 'review', 'quiz'];
+  function showTab(name) {
+    if (TABS.indexOf(name) < 0) name = 'pron';
+    state.tab = name;
+    $$('.mode-tab').forEach(function (b) {
+      var on = b.getAttribute('data-tab') === name;
+      b.classList.toggle('is-active', on); b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    $$('.panel').forEach(function (p) { p.hidden = p.id !== 'panel-' + name; });
+    if (name === 'connectors') { ensureGlue(function () { renderGlue(); }); }
+    if (name === 'review') renderReview();
+    if (name === 'quiz') renderQuiz();
+    try { window.scrollTo({ top: 0, behavior: 'auto' }); } catch (e) {}
+  }
+
+  /* ═══════════════ Streak & Today's 3-Min Course ═══════════════ */
+  function loadStreak() {
+    var s = null; try { s = JSON.parse(store.get(LS.streak) || 'null'); } catch (e) {}
+    if (!s || typeof s !== 'object') s = { n: 0, last: '', freeze: 1, freezeWeek: '' };
+    return s;
+  }
+  function weekKey(d) { d = d || new Date(); var t2 = new Date(d.getFullYear(), 0, 1); var w = Math.floor((((d - t2) / 86400000) + t2.getDay() + 1) / 7); return d.getFullYear() + '-W' + w; }
+  function touchStreak() {
+    var s = loadStreak(); var td = todayStr(); var wk = weekKey();
+    if (s.freezeWeek !== wk) { s.freeze = 1; s.freezeWeek = wk; }
+    if (s.last === td) return s;
+    if (!s.last) { s.n = 1; }
+    else {
+      var gap = dayDiff(s.last, td);
+      if (gap === 1) s.n = (s.n || 0) + 1;
+      else if (gap === 2 && s.freeze > 0) { s.freeze -= 1; s.n = (s.n || 0) + 1; }
+      else s.n = 1;
+    }
+    s.last = td; store.set(LS.streak, JSON.stringify(s));
+    return s;
+  }
+  function renderStreak() {
+    var s = loadStreak(); var el = $('#streakBadge'); if (!el) return;
+    el.textContent = s.n > 1 ? t('streakMany', { n: s.n }) : t('streakOne');
+  }
+  function loadQuest() {
+    var td = todayStr(); var q = null; try { q = JSON.parse(store.get(LS.quest) || 'null'); } catch (e) {}
+    if (!q || q.date !== td) q = { date: td, listen: 0, save: 0, quiz: 0 };
+    state.quest = q; return q;
+  }
+  function saveQuest() {
+    store.set(LS.quest, JSON.stringify(state.quest));
+    var days = {}; try { days = JSON.parse(store.get(LS.questDays) || '{}') || {}; } catch (e) {}
+    var done = state.quest.listen >= 3 && state.quest.save >= 1 && state.quest.quiz >= 1;
+    if (done) days[state.quest.date] = 1;
+    store.set(LS.questDays, JSON.stringify(days));
+    renderQuest();
+  }
+  function questListen() { var q = state.quest; if (q.date !== todayStr()) q = loadQuest(); if (q.listen < 3) { q.listen++; saveQuest(); } }
+  function questSave() { var q = state.quest; if (q.date !== todayStr()) q = loadQuest(); if (q.save < 1) { q.save = 1; saveQuest(); } }
+  function questQuiz() { var q = state.quest; if (q.date !== todayStr()) q = loadQuest(); if (q.quiz < 1) { q.quiz = 1; saveQuest(); } }
+  function renderQuest() {
+    var el = $('#questBar'); if (!el) return;
+    var q = loadQuest(); var s = loadStreak();
+    var done = (q.listen >= 3 ? 1 : 0) + (q.save >= 1 ? 1 : 0) + (q.quiz >= 1 ? 1 : 0);
+    var due = srsDueList().length;
+    var days = {}; try { days = JSON.parse(store.get(LS.questDays) || '{}') || {}; } catch (e) {}
+    var wd = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+    var now = new Date(); var dow = (now.getDay() + 6) % 7; var monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - dow);
+    var weekHt = '';
+    for (var i = 0; i < 7; i++) {
+      var d = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + i); var ds = todayStr(d);
+      var cls = ds === todayStr() ? 'is-today' : (ds < todayStr() ? (days[ds] ? 'is-done' : 'is-frozen') : 'is-future');
+      var ico = ds === todayStr() ? '✨' : (days[ds] ? '🔥' : (ds < todayStr() ? '·' : '·'));
+      weekHt += '<div class="quest-day ' + cls + '" data-date="' + ds + '"><span class="qd-w">' + wd[i] + '</span><span class="qd-n">' + d.getDate() + '</span><span class="qd-ico" aria-hidden="true">' + ico + '</span></div>';
+    }
+    el.innerHTML =
+      '<div class="quest-top"><span class="quest-title">' + esc(t('questTitle')) + '</span><span class="quest-badges">' +
+      '<span class="quest-streak" id="questStreak">' + esc(s.n > 1 ? t('streakMany', { n: s.n }) : t('startToday')) + '</span>' +
+      '<span class="quest-freeze" id="questFreeze" title="' + esc(t('qFreezeTitle')) + '">' + esc(t('qFreeze', { n: s.freeze })) + '</span>' +
+      '<span class="quest-prog" id="questProgress">' + esc(t('qProg', { n: done })) + '</span></span></div>' +
+      '<div class="quest-bar" role="progressbar" aria-valuemin="0" aria-valuemax="3" aria-valuenow="' + done + '" aria-label="' + esc(t('questTitle')) + '"><span style="width:' + Math.round(done / 3 * 100) + '%"></span></div>' +
+      '<div class="quest-steps">' +
+      '<button class="quest-step' + (q.listen >= 3 ? ' quest-done' : '') + '" type="button" data-quest-go="patterns" aria-pressed="' + (q.listen >= 3) + '"><span class="qs-ico" aria-hidden="true">🔊</span><span class="qs-txt">' + esc(t('qListen')) + '</span><span class="qs-num">' + Math.min(q.listen, 3) + '/3</span></button>' +
+      '<button class="quest-step' + (q.save >= 1 ? ' quest-done' : '') + '" type="button" data-quest-go="vocab" aria-pressed="' + (q.save >= 1) + '"><span class="qs-ico" aria-hidden="true">🔖</span><span class="qs-txt">' + esc(t('qBookmark')) + '</span><span class="qs-num">' + Math.min(q.save, 1) + '/1</span></button>' +
+      '<button class="quest-step' + (q.quiz >= 1 ? ' quest-done' : '') + '" type="button" data-quest-go="quiz" aria-pressed="' + (q.quiz >= 1) + '"><span class="qs-ico" aria-hidden="true">🎮</span><span class="qs-txt">' + esc(t('qQuiz')) + '</span><span class="qs-num">' + Math.min(q.quiz, 1) + '/1</span></button></div>' +
+      '<div class="quest-actions">' +
+      '<button class="quest-act quest-act-tone" type="button" data-open-vibelab="1">' + esc(t('qTone')) + '</button>' +
+      '<button class="quest-act quest-act-srs" type="button" data-open-srs="1">' + esc(t('qReview')) + '<span class="quest-srs-badge" id="questSrsBadge">' + esc(due ? t('qSrsDue', { n: due }) : t('qSrsNone')) + '</span></button>' +
+      '<button class="quest-act quest-act-hf" type="button" data-hf-open="1" aria-label="' + esc(t('hfStartAria')) + '"><span class="qah-main">' + esc(t('qHf')) + '</span><span class="qah-sub">' + esc(t('qHfSub')) + '</span></button></div>' +
+      '<div class="quest-week" id="questWeek" role="group" aria-label="' + esc(t('qWeekAria')) + '">' + weekHt + '</div>';
+  }
+
+  /* ═══════════════ SRS Review Notebook ═══════════════ */
+  var SRS_LADDER = [1, 3, 7, 14];
+  function loadSrs() { try { state.srs = JSON.parse(store.get(LS.srs) || '{}') || {}; } catch (e) { state.srs = {}; } return state.srs; }
+  function saveSrs() { store.set(LS.srs, JSON.stringify(state.srs)); }
+  function srsAdd(id) {
+    loadSrs();
+    if (state.srs[id]) { delete state.srs[id]; saveSrs(); toast(t('srsToastGone')); }
+    else { state.srs[id] = { box: 0, due: todayStr() }; saveSrs(); toast(t('srsToast')); questSave(); }
+    renderQuest(); if (state.tab === 'review') renderReview();
+  }
+  function srsDueList() {
+    loadSrs(); var td = todayStr(); var out = [];
+    Object.keys(state.srs).forEach(function (id) { if ((state.srs[id].due || '') <= td) out.push(id); });
+    return out;
+  }
+  function srsMeta(id) {
+    var p = id.split(':'), k = p[0], iid = p[1], it;
+    if (k === 'pron') { it = D.pron.items.filter(function (x) { return x.id === iid; })[0]; return it ? { front: it.ex, back: dt(it.t), sub: it.big } : null; }
+    if (k === 'vocab') { it = D.vocab.items.filter(function (x) { return x.id === iid; })[0]; return it ? { front: it.es, back: dt(it.t) } : null; }
+    if (k === 'survival') { it = D.survival.items.filter(function (x) { return x.id === iid; })[0]; return it ? { front: it.es, back: dt(it.t) } : null; }
+    if (k === 'patterns') { it = D.patterns.items.filter(function (x) { return x.id === iid; })[0]; return it ? { front: it.ex[0].es, back: dt(it.ex[0].t), sub: it.formula } : null; }
+    if (k === 'vibe') { it = D.vibe.items.filter(function (x) { return x.id === iid; })[0]; return it ? { front: it.levels[1].es, back: dt(it.levels[1].t), sub: dt(it.scene) } : null; }
+    if (k === 'rizz') { it = D.rizz.items.filter(function (x) { return x.id === iid; })[0]; return it ? { front: it.es, back: dt(it.t) } : null; }
+    if (k === 'glue') { it = (D.glue ? D.glue.items : []).filter(function (x) { return x.id === iid; })[0]; return it ? { front: it.es, back: dt(it.t), sub: it.ex.es } : null; }
+    if (k === 'dialects') { it = D.dialects.items.filter(function (x) { return x.id === iid; })[0]; return it ? { front: it.a.es + ' / ' + it.b.es, back: dt(it.meaning), sub: dt(it.scene) } : null; }
+    if (k === 'textbook') { it = D.textbook.items.filter(function (x) { return x.id === iid; })[0]; return it ? { front: it.real.es, back: dt(it.meaning) } : null; }
+    return null;
+  }
+  function renderReview() {
+    var root = $('#reviewRoot'); if (!root) return;
+    if (!state.review.active) {
+      var due = srsDueList(); loadSrs(); var tot = Object.keys(state.srs).length;
+      var rows = due.slice(0, 20).map(function (id) {
+        var m = srsMeta(id); if (!m) return '';
+        return '<div class="rev-row"><span class="rev-row-src">🔁</span><span class="rev-row-main"><span class="rev-row-zh notranslate">' + esc(m.front) + '</span><span class="rev-row-py">' + esc(m.back) + '</span></span></div>';
+      }).join('');
+      root.innerHTML = '<div class="panel-head"><h2>' + esc(t('revTitle')) + '</h2><p>' + esc(t('revSub')) + '</p></div>' +
+        '<div class="rev-stat"><span class="rev-count" id="revDueCount">' + esc(due.length ? t('revDue', { n: due.length }) : t('revNone')) + '</span><span class="rev-total">' + esc(t('revTotal', { n: tot })) + '</span></div>' +
+        (tot === 0 ? '<div class="rev-empty">' + esc(t('revEmpty')) + '</div>'
+          : (due.length ? '<div class="rev-start-row"><button class="btn-primary" type="button" data-rev-start="1">' + esc(t('revStart')) + '</button></div><div class="rev-list" id="revList">' + rows + '</div>'
+            : '<div class="rev-empty">' + esc(t('revNone')) + '</div>'));
+      return;
+    }
+    var rv = state.review; var id = rv.queue[rv.idx]; var m = id ? srsMeta(id) : null;
+    if (rv.done || !m) {
+      root.innerHTML = '<div class="rev-card"><div class="rev-res"><div class="rev-big">🎉</div><h2>' + esc(t('revDoneTitle')) + '</h2><p>' + esc(t('revDoneSub')) + '</p>' +
+        '<div class="rev-acts"><button class="btn-primary" type="button" data-rev-again="1">' + esc(t('revAgain')) + '</button></div></div></div>';
+      return;
+    }
+    var st = state.srs[id] || { box: 0 };
+    root.innerHTML = '<div class="rev-card"><div class="rev-progress"><span class="rev-count">' + esc(t('revCount', { i: rv.idx + 1, n: rv.queue.length })) + '</span><span class="rev-box-info">Box ' + (st.box + 1) + ' / 4</span></div>' +
+      '<div class="rev-big notranslate" lang="es" translate="no">' + esc(m.front) + '</div>' + (m.sub ? '<div class="rev-py">' + esc(m.sub) + '</div>' : '') +
+      '<button class="act act-primary" type="button" data-speak="' + esc(m.front) + '" data-rate="1">' + esc(t('listen')) + '</button>' +
+      (rv.revealed ? '<div class="rev-mean" id="revMean">' + esc(m.back) + '</div>' +
+        '<div class="rev-acts"><button class="rev-knew" type="button" data-rev-grade="1">' + esc(t('revGot')) + '</button><button class="rev-forgot" type="button" data-rev-grade="0">' + esc(t('revForgot')) + '</button></div>'
+        : '<div class="rev-acts"><button class="btn-primary" type="button" data-rev-show="1">' + esc(t('revShow')) + '</button></div>') + '</div>';
+  }
+  function revStart() {
+    var due = srsDueList(); if (!due.length) return;
+    state.review = { active: true, queue: due, idx: 0, revealed: false, done: false }; renderReview();
+  }
+  function revGrade(ok) {
+    var rv = state.review; var id = rv.queue[rv.idx]; var st = state.srs[id] || { box: 0 };
+    if (ok) { st.box = Math.min(3, (st.box || 0) + 1); st.due = addDays(SRS_LADDER[st.box]); }
+    else { st.box = 0; st.due = addDays(1); }
+    state.srs[id] = st; saveSrs();
+    rv.idx++; rv.revealed = false;
+    if (rv.idx >= rv.queue.length) { rv.done = true; }
+    renderReview();
+  }
+
+  /* ═══════════════ Bookmark helpers ═══════════════ */
+  function loadSaved() {
+    try { state.saved = JSON.parse(store.get(LS.saved) || '{}') || {}; } catch (e) { state.saved = {}; }
+    try { state.vocSaved = JSON.parse(store.get(LS.vocSaved) || '{}') || {}; } catch (e) { state.vocSaved = {}; }
+    try { state.vbSaved = JSON.parse(store.get(LS.vbSaved) || '{}') || {}; } catch (e) { state.vbSaved = {}; }
+    try { state.bm = JSON.parse(store.get(LS.bm) || '{}') || {}; } catch (e) { state.bm = {}; }
+  }
+  function toggleSave(storeKey, mapName, id) {
+    var map = state[mapName];
+    if (map[id]) { delete map[id]; store.set(storeKey, JSON.stringify(map)); toast(t('savedOffToast')); }
+    else { map[id] = 1; store.set(storeKey, JSON.stringify(map)); toast(t('savedToast')); questSave(); }
+    renderQuest();
+  }
+  function toggleBm(id) {
+    if (state.bm[id]) { delete state.bm[id]; store.set(LS.bm, JSON.stringify(state.bm)); toast(t('bmToastOff')); }
+    else { state.bm[id] = 1; store.set(LS.bm, JSON.stringify(state.bm)); toast(t('bmToast')); questSave(); }
+    renderGlue(); renderQuest();
+  }
+
+  /* ═══════════════ 1 · PRON (45) ═══════════════ */
+  function renderPronPills() {
+    var box = $('#prPills'); if (!box) return;
+    var h = '<button class="pill' + (state.prGroup === 'all' ? ' is-active' : '') + '" type="button" data-pr-group="all">' + esc(t('prAll', { n: D.pron.items.length })) + '</button>';
+    D.pron.groups.forEach(function (g) {
+      var n = D.pron.items.filter(function (x) { return x.group === g.id; }).length;
+      h += '<button class="pill' + (state.prGroup === g.id ? ' is-active' : '') + '" type="button" data-pr-group="' + g.id + '">' + g.icon + ' ' + esc(dt(g.name)) + ' · ' + n + '</button>';
+    });
+    box.innerHTML = h;
+  }
+  function renderPron() {
+    var list = $('#prList'); if (!list) return;
+    renderPronPills();
+    var items = D.pron.items.filter(function (x) { return state.prGroup === 'all' || x.group === state.prGroup; });
+    var g = state.prGroup === 'all' ? null : catOf(D.pron.groups, state.prGroup);
+    var banner = $('#prBanner');
+    if (banner) banner.innerHTML = g ? '<span class="cat-ico" aria-hidden="true">' + g.icon + '</span><span class="cat-txt"><b>' + esc(dt(g.name)) + '</b><small>' + esc(dt(g.desc)) + '</small></span>' : '';
+    $('#prCount').textContent = t('prCount', { n: items.length });
+    var hint = $('#prHint'); if (hint) hint.textContent = t('metaHint', { s: items.length, p: 0 });
+    var show = items.slice(0, state.prPage * PR_PAGE);
+    list.innerHTML = show.map(function (it, i) {
+      var gr = catOf(D.pron.groups, it.group);
+      return '<article class="card voc-card pr-card" data-id="' + it.id + '">' +
+        '<div class="card-top"><span class="chip cat-chip">' + (gr ? gr.icon + ' ' + esc(dt(gr.name)) : '') + '</span><span class="chip pat-num">#' + (i + 1) + '</span></div>' +
+        '<div class="jp-row"><div class="jp-main"><div class="jp-big notranslate" lang="es" translate="no">' + esc(it.big) + '</div><div class="phonetic notranslate" lang="es" translate="no">' + esc(it.sub) + '</div></div>' +
+        '<button class="speak-big" type="button" data-speak="' + esc(it.ex) + '" data-rate="1" aria-label="' + esc(t('listen')) + '">🔊</button></div>' +
+        '<div class="meaning">' + esc(dt(it.t)) + '</div>' +
+        '<div class="voc-ex"><div class="voc-ex-lbl">' + esc(t('prExample')) + '</div><div class="pat-ex-h notranslate" lang="es" translate="no">' + esc(it.ex) + '</div><div class="voc-ex-t">' + esc(dt(it.exT)) + '</div>' +
+        '<div class="actions"><button class="act act-primary" type="button" data-speak="' + esc(it.ex) + '" data-rate="1">' + esc(t('listen')) + '</button>' +
+        '<button class="act act-soft" type="button" data-speak="' + esc(it.ex) + '" data-rate="0.8">' + esc(t('slow')) + '</button>' +
+        '<button class="act act-loop" type="button" data-loop3="' + esc(it.ex) + '" aria-label="' + esc(t('loopAria')) + '">' + esc(t('loop3')) + '</button>' +
+        '<button class="act act-soft srs-act" type="button" data-srs-add="pron:' + it.id + '">' + esc(t('srsAdd')) + '</button></div></div></article>';
+    }).join('');
+    var more = $('#prMore');
+    if (show.length < items.length) { more.hidden = false; more.textContent = t('moreBtn', { n: items.length - show.length }); } else more.hidden = true;
+    $('#prEmpty').hidden = items.length > 0;
+  }
+
+  /* ═══════════════ 2 · VOCAB (500) ═══════════════ */
+  function vocFiltered() {
+    var q = norm(state.vocQuery);
+    return D.vocab.items.filter(function (it) {
+      if (state.vocCat === 'saved') { if (!state.vocSaved[it.id]) return false; }
+      else if (state.vocCat !== 'all' && it.cat !== state.vocCat) return false;
+      if (!q) return true;
+      var hay = norm(it.es) + ' ' + norm(dt(it.t)) + ' ' + norm(it.ex.es) + ' ' + norm(dt(it.ex.t)) + ' ' + norm(it.t.en) + ' ' + norm(it.t.ko) + ' ' + norm(it.t.ja) + ' ' + norm(it.t.zh);
+      return hay.indexOf(q) >= 0;
+    });
+  }
+  function renderVocPills() {
+    var box = $('#vocPills'); if (!box) return;
+    var savedN = Object.keys(state.vocSaved).length;
+    var h = '<button class="pill' + (state.vocCat === 'all' ? ' is-active' : '') + '" type="button" data-voc-cat="all">' + esc(t('vocAll', { n: D.vocab.items.length })) + '</button>';
+    D.vocab.categories.forEach(function (c) {
+      h += '<button class="pill' + (state.vocCat === c.id ? ' is-active' : '') + '" type="button" data-voc-cat="' + c.id + '">' + c.icon + ' ' + esc(dt(c.name)) + '</button>';
+    });
+    h += '<button class="pill pill-saved' + (state.vocCat === 'saved' ? ' is-active' : '') + '" type="button" data-voc-cat="saved">' + esc(t('vocSaved', { n: savedN })) + '</button>';
+    box.innerHTML = h;
+  }
+  function renderVocab() {
+    var list = $('#vocList'); if (!list) return;
+    renderVocPills();
+    var items = vocFiltered();
+    var cat = state.vocCat !== 'all' && state.vocCat !== 'saved' ? catOf(D.vocab.categories, state.vocCat) : null;
+    $('#vocBanner').innerHTML = cat ? '<span class="cat-ico" aria-hidden="true">' + cat.icon + '</span><span class="cat-txt"><b>' + esc(dt(cat.name)) + '</b><small>' + esc(dt(cat.desc)) + '</small></span>' : '';
+    $('#vocCount').textContent = t('vocCount', { n: items.length });
+    var sN = items.filter(function (x) { return x.tier !== 'pro'; }).length, pN = items.length - sN;
+    $('#vocHint').textContent = t('metaHint', { s: sN, p: pN });
+    var show = items.slice(0, state.vocPage * VOC_PAGE);
+    list.innerHTML = show.map(function (it) {
+      var c = catOf(D.vocab.categories, it.cat); var open = isOpen(it); var saved = !!state.vocSaved[it.id];
+      return '<article class="card voc-card' + (open ? '' : ' is-locked') + '" data-id="' + it.id + '">' +
+        '<div class="card-top"><span class="chip cat-chip">' + (c ? c.icon + ' ' + esc(dt(c.name)) : '') + '</span>' + (open ? '<span class="sample-badge">' + esc(t(it.tier === 'pro' ? 'pro' : 'sample')) + '</span>' : '<span class="pro-badge">👑 PRO</span>') +
+        '<button class="star-btn" type="button" data-voc-star="' + it.id + '" aria-pressed="' + saved + '" aria-label="' + esc(saved ? t('starAriaOn') : t('starAria')) + '">' + (saved ? '★' : '☆') + '</button></div>' +
+        '<div class="jp-row"><div class="jp-main"><div class="jp-big notranslate" lang="es" translate="no">' + esc(it.es) + '</div></div>' +
+        '<button class="speak-big" type="button" data-speak="' + esc(it.es) + '" data-rate="1" aria-label="' + esc(t('listen')) + '">🔊</button></div>' +
+        '<div class="meaning">' + esc(dt(it.t)) + '</div>' +
+        '<div class="voc-ex"><div class="voc-ex-lbl">' + esc(t('vocEx')) + '</div><div class="pat-ex-h notranslate" lang="es" translate="no">' + esc(it.ex.es) + '</div><div class="voc-ex-t">' + esc(dt(it.ex.t)) + '</div>' +
+        '<div class="actions"><button class="act act-primary" type="button" data-speak="' + esc(it.ex.es) + '" data-rate="1">' + esc(t('listen')) + '</button>' +
+        '<button class="act act-soft" type="button" data-speak="' + esc(it.ex.es) + '" data-rate="0.8">' + esc(t('slow')) + '</button>' +
+        '<button class="act act-soft srs-act" type="button" data-srs-add="vocab:' + it.id + '">' + esc(t('srsAdd')) + '</button></div></div></article>';
+    }).join('');
+    var more = $('#vocMore');
+    if (show.length < items.length) { more.hidden = false; more.textContent = t('moreBtn', { n: items.length - show.length }); } else more.hidden = true;
+    var emp = $('#vocEmpty'); emp.hidden = items.length > 0; emp.textContent = state.vocCat === 'saved' ? t('revEmpty') : t('emptySearch');
+  }
+
+  /* ═══════════════ 3 · PATTERNS (300) ═══════════════ */
+  function patFormulaHtml(f) { return esc(f).replace(/\[([A-Z])\]/g, '<span class="slot">[$1]</span>'); }
+  function patFiltered() {
+    var q = norm(state.patQuery);
+    return D.patterns.items.filter(function (it) {
+      if (state.patLevel !== 'all' && it.level !== state.patLevel) return false;
+      if (!q) return true;
+      var hay = norm(it.formula) + ' ' + norm(dt(it.slot)) + ' ' + norm(dt(it.nuance)) + ' ' + norm(it.ex[0].es) + ' ' + norm(it.ex[1].es) + ' ' + norm(dt(it.ex[0].t)) + ' ' + norm(dt(it.ex[1].t)) + ' ' + norm(it.nuance.en) + ' ' + norm(it.slot.en);
+      return hay.indexOf(q) >= 0;
+    });
+  }
+  function renderPatPills() {
+    var box = $('#patPills'); if (!box) return;
+    var h = '<button class="pill' + (state.patLevel === 'all' ? ' is-active' : '') + '" type="button" data-pat-level="all">' + esc(t('patAll', { n: D.patterns.items.length })) + '</button>';
+    D.patterns.levels.forEach(function (l) {
+      var n = D.patterns.items.filter(function (x) { return x.level === l.id; }).length;
+      h += '<button class="pill' + (state.patLevel === l.id ? ' is-active' : '') + '" type="button" data-pat-level="' + l.id + '">' + l.icon + ' ' + esc(dt(l.name)) + ' · ' + n + '</button>';
+    });
+    box.innerHTML = h;
+  }
+  function exActions(text, srsId) {
+    return '<div class="pat-ex-acts"><button class="act act-primary" type="button" data-speak="' + esc(text) + '" data-rate="1">' + esc(t('listen')) + '</button>' +
+      '<button class="act act-soft" type="button" data-speak="' + esc(text) + '" data-rate="0.8">' + esc(t('slow')) + '</button>' +
+      '<button class="act act-loop" type="button" data-loop3="' + esc(text) + '" aria-label="' + esc(t('loopAria')) + '">' + esc(t('loop3')) + '</button>' +
+      (srsId ? '<button class="act act-soft srs-act" type="button" data-srs-add="' + srsId + '">' + esc(t('srsAdd')) + '</button>' : '') + '</div>';
+  }
+  function renderPatterns() {
+    var list = $('#patList'); if (!list) return;
+    renderPatPills();
+    var items = patFiltered();
+    var lv = state.patLevel !== 'all' ? catOf(D.patterns.levels, state.patLevel) : null;
+    $('#patBanner').innerHTML = lv ? '<span class="cat-ico" aria-hidden="true">' + lv.icon + '</span><span class="cat-txt"><b>' + esc(dt(lv.name)) + '</b><small>' + esc(dt(lv.desc)) + '</small></span>' : '';
+    $('#patCount').textContent = t('patCount', { n: items.length });
+    var sN = items.filter(function (x) { return x.tier !== 'pro'; }).length, pN = items.length - sN;
+    $('#patHint').textContent = t('metaHint', { s: sN, p: pN });
+    var show = items.slice(0, state.patPage * PAT_PAGE);
+    list.innerHTML = show.map(function (it) {
+      var l = catOf(D.patterns.levels, it.level); var open = isOpen(it);
+      return '<article class="card pat-card' + (open ? '' : ' is-locked') + '" data-id="' + it.id + '">' +
+        '<div class="pat-top"><span class="chip pat-lv">' + (l ? l.icon + ' ' + esc(dt(l.name)) : '') + '</span><span class="chip pat-num">' + it.id.split('-').pop() + '</span>' + (open ? '<span class="sample-badge">' + esc(t(it.tier === 'pro' ? 'pro' : 'sample')) + '</span>' : '<span class="pro-badge">👑 PRO</span>') + '</div>' +
+        '<div class="pat-formula notranslate" lang="es" translate="no">' + patFormulaHtml(it.formula) + '</div>' +
+        '<div class="pat-slot"><span class="pat-slot-lbl">' + esc(t('patSlot')) + '</span><p>' + esc(dt(it.slot)) + '</p></div>' +
+        '<div class="tip-box"><span class="tip-tag">' + esc(t('patNuance')) + '</span><p>' + esc(dt(it.nuance)) + '</p></div>' +
+        '<div class="pat-exs">' + it.ex.map(function (e, k) {
+          return '<div class="pat-ex"><div class="pat-ex-h notranslate" lang="es" translate="no">' + esc(e.es) + '</div><div class="pat-ex-t">' + esc(dt(e.t)) + '</div>' + exActions(e.es, k === 0 ? 'patterns:' + it.id : '') + '</div>';
+        }).join('') + '</div></article>';
+    }).join('');
+    var more = $('#patMore');
+    if (show.length < items.length) { more.hidden = false; more.textContent = t('moreBtn', { n: items.length - show.length }); } else more.hidden = true;
+    $('#patEmpty').hidden = items.length > 0; $('#patEmpty').textContent = t('emptySearch');
+  }
+
+  /* ═══════════════ 4 · SURVIVAL (240) + wallpaper + Klook ═══════════════ */
+  function survFiltered() {
+    var q = norm(state.survQuery);
+    return D.survival.items.filter(function (it) {
+      if (state.survCat === 'saved') { if (!state.saved[it.id]) return false; }
+      else if (state.survCat !== 'all' && it.cat !== state.survCat) return false;
+      if (!q) return true;
+      var hay = norm(it.es) + ' ' + norm(dt(it.t)) + ' ' + norm(dt(it.tip)) + ' ' + norm(it.t.en) + ' ' + norm(it.t.ko) + ' ' + norm(it.t.ja) + ' ' + norm(it.t.zh);
+      return hay.indexOf(q) >= 0;
+    });
+  }
+  function renderSurvPills() {
+    var box = $('#survPills'); if (!box) return;
+    var h = '<button class="pill' + (state.survCat === 'all' ? ' is-active' : '') + '" type="button" data-surv-cat="all">' + esc(t('survAll', { n: D.survival.items.length })) + '</button>';
+    D.survival.categories.forEach(function (c) {
+      var n = D.survival.items.filter(function (x) { return x.cat === c.id; }).length;
+      h += '<button class="pill' + (state.survCat === c.id ? ' is-active' : '') + '" type="button" data-surv-cat="' + c.id + '">' + c.icon + ' ' + esc(dt(c.name)) + ' · ' + n + '</button>';
+    });
+    var sn = Object.keys(state.saved).length;
+    h += '<button class="pill pill-saved' + (state.survCat === 'saved' ? ' is-active' : '') + '" type="button" data-surv-cat="saved">' + esc(t('vocSaved', { n: sn })) + '</button>';
+    box.innerHTML = h;
+  }
+  function renderSurvival() {
+    var list = $('#survList'); if (!list) return;
+    renderSurvPills();
+    var items = survFiltered();
+    var cat = state.survCat !== 'all' && state.survCat !== 'saved' ? catOf(D.survival.categories, state.survCat) : null;
+    $('#survBanner').innerHTML = cat ? '<span class="cat-ico" aria-hidden="true">' + cat.icon + '</span><span class="cat-txt"><b>' + esc(dt(cat.name)) + '</b><small>' + esc(dt(cat.desc)) + '</small></span>' : '';
+    $('#survCount').textContent = t('survCount', { n: items.length });
+    var sN = items.filter(function (x) { return x.tier !== 'pro'; }).length, pN = items.length - sN;
+    $('#survHint').textContent = t('metaHint', { s: sN, p: pN });
+    var show = items.slice(0, state.survPage * PAGE);
+    list.innerHTML = show.map(function (it) {
+      var c = catOf(D.survival.categories, it.cat); var open = isOpen(it); var saved = !!state.saved[it.id];
+      return '<article class="card surv-card' + (open ? '' : ' is-locked') + '" data-id="' + it.id + '">' +
+        '<div class="card-top"><span class="chip cat-chip">' + (c ? c.icon + ' ' + esc(dt(c.name)) : '') + '</span>' + (open ? '<span class="sample-badge">' + esc(t(it.tier === 'pro' ? 'pro' : 'sample')) + '</span>' : '<span class="pro-badge">👑 PRO</span>') +
+        '<button class="star-btn" type="button" data-star="' + it.id + '" aria-pressed="' + saved + '" aria-label="' + esc(saved ? t('starAriaOn') : t('starAria')) + '">' + (saved ? '★' : '☆') + '</button></div>' +
+        '<div class="jp-row"><div class="jp-main"><div class="jp-big notranslate" lang="es" translate="no">' + esc(it.es) + '</div></div>' +
+        '<button class="speak-big" type="button" data-speak="' + esc(it.es) + '" data-rate="1" aria-label="' + esc(t('listen')) + '">🔊</button></div>' +
+        '<div class="meaning">' + esc(dt(it.t)) + '</div>' +
+        '<div class="tip-box"><span class="tip-tag">' + esc(t('survTip')) + '</span><p>' + esc(dt(it.tip)) + '</p></div>' +
+        '<div class="actions"><button class="act act-primary" type="button" data-speak="' + esc(it.es) + '" data-rate="1">' + esc(t('listen')) + '</button>' +
+        '<button class="act act-soft" type="button" data-speak="' + esc(it.es) + '" data-rate="0.8">' + esc(t('slow')) + '</button>' +
+        '<button class="act act-loop" type="button" data-loop3="' + esc(it.es) + '" aria-label="' + esc(t('loopAria')) + '">' + esc(t('loop3')) + '</button>' +
+        '<button class="act act-soft srs-act" type="button" data-srs-add="survival:' + it.id + '">' + esc(t('srsAdd')) + '</button></div></article>';
+    }).join('');
+    var more = $('#survMore');
+    if (show.length < items.length) { more.hidden = false; more.textContent = t('moreBtn', { n: items.length - show.length }); } else more.hidden = true;
+    var emp = $('#survEmpty'); emp.hidden = items.length > 0; emp.textContent = state.survCat === 'saved' ? t('revEmpty') : t('emptySearch');
+  }
+
+  /* ── 9:16 emergency wallpaper (canvas) ── */
+  var WALL_OPT = {
+    nuts: ['Sin frutos secos', 'No nuts'], pork: ['Sin cerdo', 'No pork'], seafood: ['Sin marisco', 'No seafood'],
+    cilantro: ['Sin cilantro', 'No cilantro'], mild: ['No picante', 'Not spicy']
+  };
+  var mascotImg = null;
+  function loadMascot(cb) {
+    if (mascotImg && mascotImg.complete) { cb(); return; }
+    mascotImg = new Image(); mascotImg.onload = function () { cb(); }; mascotImg.onerror = function () { cb(); };
+    mascotImg.src = 'assets/malpop-mascot.webp';
+  }
+  function wrapText(ctx, text, x, y, maxW, lh) {
+    var words = String(text || '').split(' '), line = '', yy = y;
+    for (var i = 0; i < words.length; i++) {
+      var test = line ? line + ' ' + words[i] : words[i];
+      if (ctx.measureText(test).width > maxW && line) { ctx.fillText(line, x, yy); line = words[i]; yy += lh; }
+      else line = test;
+    }
+    if (line) ctx.fillText(line, x, yy);
+    return yy;
+  }
+  function drawWallpaper() {
+    var cv = $('#wallCanvas'); if (!cv || !cv.getContext) return;
+    var ctx = cv.getContext('2d'); var W = 1080, H = 1920;
+    ctx.fillStyle = '#FBF5EA'; ctx.fillRect(0, 0, W, H);
+    /* soft blobs */
+    ctx.fillStyle = '#FFE9DE'; ctx.beginPath(); ctx.arc(1010, 120, 300, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#E4F3EC'; ctx.beginPath(); ctx.arc(60, 1700, 280, 0, Math.PI * 2); ctx.fill();
+    /* top 28% left empty for the lock-screen clock */
+    var y = 590;
+    ctx.fillStyle = '#FF5E1A'; ctx.font = '800 44px system-ui, -apple-system, "Segoe UI", Arial, sans-serif'; ctx.textAlign = 'left';
+    ctx.fillText('ESPAÑA · MÉXICO', 80, y);
+    ctx.fillStyle = '#15243F'; ctx.font = '900 108px system-ui, -apple-system, "Segoe UI", Arial, sans-serif';
+    ctx.fillText('EMERGENCIAS', 80, y + 116);
+    /* numbers */
+    var nums = [['112', 'España / Europa · Spain / Europe'], ['911', 'México · Mexico'], ['091', 'Policía Nacional · Spain Police']];
+    y += 190;
+    nums.forEach(function (r) {
+      ctx.fillStyle = '#FFFFFF'; roundRect(ctx, 80, y, 920, 132, 26); ctx.fill();
+      ctx.strokeStyle = '#EFE5D3'; ctx.lineWidth = 3; roundRect(ctx, 80, y, 920, 132, 26); ctx.stroke();
+      ctx.fillStyle = '#FF5E1A'; ctx.font = '900 82px system-ui, -apple-system, "Segoe UI", Arial, sans-serif';
+      ctx.fillText(r[0], 112, y + 92);
+      ctx.fillStyle = '#4A5870'; ctx.font = '700 32px system-ui, -apple-system, "Segoe UI", Arial, sans-serif';
+      ctx.fillText(r[1], 112 + 250, y + 82);
+      y += 152;
+    });
+    /* phrases */
+    var opts = $$('#wallOpts input[type="checkbox"]').filter(function (c) { return c.checked; }).map(function (c) { return c.getAttribute('data-wall-opt'); });
+    y += 18;
+    if (opts.length) {
+      ctx.fillStyle = '#15243F'; ctx.font = '800 36px system-ui, -apple-system, "Segoe UI", Arial, sans-serif';
+      ctx.fillText('Para pedir en el restaurante', 80, y); y += 58;
+      opts.forEach(function (o) {
+        var es = WALL_OPT[o][0], en = WALL_OPT[o][1];
+        ctx.fillStyle = '#FFFFFF'; roundRect(ctx, 80, y, 920, 108, 22); ctx.fill();
+        ctx.fillStyle = '#15243F'; ctx.font = '900 46px system-ui, -apple-system, "Segoe UI", Arial, sans-serif';
+        ctx.fillText(es, 112, y + 62);
+        ctx.fillStyle = '#4A5870'; ctx.font = '600 26px system-ui, -apple-system, "Segoe UI", Arial, sans-serif';
+        ctx.fillText(en, 112, y + 96);
+        y += 122;
+      });
+    }
+    /* address */
+    var addr = ($('#wallAddress') && $('#wallAddress').value || '').trim();
+    if (addr) {
+      y += 6;
+      ctx.fillStyle = '#15243F'; ctx.font = '800 36px system-ui, -apple-system, "Segoe UI", Arial, sans-serif';
+      ctx.fillText('Lléveme a esta dirección', 80, y); y += 54;
+      ctx.fillStyle = '#FFFFFF'; roundRect(ctx, 80, y, 920, 118, 22); ctx.fill();
+      ctx.fillStyle = '#15243F'; ctx.font = '800 40px system-ui, -apple-system, "Segoe UI", Arial, sans-serif';
+      wrapText(ctx, addr, 112, y + 52, 850, 46);
+      y += 132;
+    }
+    /* footer */
+    ctx.fillStyle = '#15243F'; ctx.font = '900 42px system-ui, -apple-system, "Segoe UI", Arial, sans-serif';
+    ctx.fillText('es.malpop.com', 80, 1800);
+    ctx.fillStyle = '#5C6577'; ctx.font = '600 28px system-ui, -apple-system, "Segoe UI", Arial, sans-serif';
+    ctx.fillText('Comparte con tu compañero de viaje · es.malpop.com', 80, 1848);
+    if (mascotImg && mascotImg.complete && mascotImg.naturalWidth) { try { ctx.drawImage(mascotImg, 850, 1700, 160, 160); } catch (e) {} }
+    var st = $('#wallStatus'); if (st) st.textContent = '';
+  }
+  function roundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+  }
+  function wallInit() {
+    var card = $('#wallCard'); if (!card) return;
+    loadMascot(drawWallpaper);
+    $$('#wallOpts input[type="checkbox"]').forEach(function (c) { c.addEventListener('change', drawWallpaper); });
+    var addr = $('#wallAddress'); if (addr) addr.addEventListener('input', drawWallpaper);
+    drawWallpaper();
+    var dl = $('#wallDownload');
+    if (dl) dl.addEventListener('click', function () {
+      var cv = $('#wallCanvas');
+      try {
+        var url = cv.toDataURL('image/png'); var a = document.createElement('a'); a.href = url; a.download = 'malpop-spain-emergency-wallpaper.png';
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        $('#wallStatus').textContent = t('wallReady');
+      } catch (e) { $('#wallStatus').textContent = t('wallReady'); }
+    });
+    var sh = $('#wallShare');
+    if (sh) sh.addEventListener('click', function () {
+      var cv = $('#wallCanvas');
+      try {
+        cv.toBlob(function (blob) {
+          if (!blob) return;
+          var file = new File([blob], 'malpop-spain-emergency-wallpaper.png', { type: 'image/png' });
+          if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            navigator.share({ files: [file], title: 'MalPop Spanish — Travel Emergency Wallpaper', text: 'es.malpop.com' }).then(function () { $('#wallStatus').textContent = t('wallShared'); }, function () {});
+          } else if (dl) { dl.click(); }
+        }, 'image/png');
+      } catch (e) { if (dl) dl.click(); }
+    });
+  }
+
+  /* ═══════════════ 5 · DIALECTS (100) ═══════════════ */
+  function renderDialPills() {
+    var box = $('#dialPills'); if (!box) return;
+    var h = '<button class="pill' + (state.dialCat === 'all' ? ' is-active' : '') + '" type="button" data-dial-cat="all">' + esc(t('dialAll', { n: D.dialects.items.length })) + '</button>';
+    D.dialects.categories.forEach(function (c) {
+      var n = D.dialects.items.filter(function (x) { return x.cat === c.id; }).length;
+      h += '<button class="pill' + (state.dialCat === c.id ? ' is-active' : '') + '" type="button" data-dial-cat="' + c.id + '">' + c.icon + ' ' + esc(dt(c.name)) + ' · ' + n + '</button>';
+    });
+    box.innerHTML = h;
+  }
+  function renderDialects() {
+    var list = $('#dialList'); if (!list) return;
+    renderDialPills();
+    var items = D.dialects.items.filter(function (x) { return state.dialCat === 'all' || x.cat === state.dialCat; });
+    var cat = state.dialCat !== 'all' ? catOf(D.dialects.categories, state.dialCat) : null;
+    $('#dialBanner').innerHTML = cat ? '<span class="cat-ico" aria-hidden="true">' + cat.icon + '</span><span class="cat-txt"><b>' + esc(dt(cat.name)) + '</b><small>' + esc(dt(cat.desc)) + '</small></span>' : '';
+    $('#dialCount').textContent = t('dialCount', { n: items.length });
+    var sN = items.filter(function (x) { return x.tier !== 'pro'; }).length, pN = items.length - sN;
+    $('#dialHint').textContent = t('metaHint', { s: sN, p: pN });
+    list.innerHTML = items.map(function (it, i) {
+      var open = isOpen(it); var isOpenCard = state.dialOpen === it.id && open;
+      return '<article class="cmp-card dl-mx' + (isOpenCard ? ' is-open' : '') + (open ? '' : ' is-locked') + '" data-dial="' + it.id + '">' +
+        '<button class="cmp-head" type="button" data-dial-toggle="' + it.id + '" aria-expanded="' + isOpenCard + '"><span class="cmp-head-main"><span class="cmp-tags">' + '<span class="chip region-chip">📝 ' + esc(cat ? dt(cat.name) : '') + '</span>' +
+        '<span class="cmp-num">#' + ('0' + (i + 1)).slice(-2) + '</span>' + (open ? '<span class="sample-badge">' + esc(t(it.tier === 'pro' ? 'pro' : 'sample')) + '</span>' : '<span class="pro-badge">👑 PRO</span>') + '</span>' +
+        '<span class="cmp-title">' + esc(dt(it.scene)) + '</span><span class="cmp-preview notranslate" lang="es" translate="no">' + esc(it.a.es) + ' · ' + esc(it.b.es) + '</span></span><span class="cmp-chev" aria-hidden="true">▾</span></button>' +
+        '<div class="cmp-body">' +
+        '<div class="cmp-row cmpr-a"><span class="cmp-region">' + esc(t('dialSpain')) + '</span><span class="cmp-phrase"><span class="cmp-jp notranslate" lang="es-ES" translate="no">' + esc(it.a.es) + '</span></span><button class="cmp-listen" type="button" data-speak="' + esc(it.a.es) + '" data-rate="1" aria-label="' + esc(t('listen')) + '">🔊</button></div>' +
+        '<div class="cmp-row cmpr-dial"><span class="cmp-region">' + esc(t('dialLatam')) + '</span><span class="cmp-phrase"><span class="cmp-jp notranslate" lang="es-MX" translate="no">' + esc(it.b.es) + '</span></span><button class="cmp-listen" type="button" data-speak="' + esc(it.b.es) + '" data-rate="1" aria-label="' + esc(t('listen')) + '">🔊</button></div>' +
+        '<div class="cmp-meaning"><span class="cmp-mean-lbl">' + esc(t('dialMeaning')) + '</span> ' + esc(dt(it.meaning)) + '</div>' +
+        '<div class="tip-box"><span class="tip-tag">' + esc(t('dialNote')) + '</span><p>' + esc(dt(it.note)) + '</p></div>' +
+        '<div class="actions"><button class="act act-primary" type="button" data-speak="' + esc(it.b.es) + '" data-rate="1">' + esc(t('listen')) + '</button>' +
+        '<button class="act act-soft" type="button" data-speak="' + esc(it.b.es) + '" data-rate="0.8">' + esc(t('slow')) + '</button>' +
+        '<button class="act act-soft srs-act" type="button" data-srs-add="dialects:' + it.id + '">' + esc(t('srsAdd')) + '</button></div></div></article>';
+    }).join('');
+    $('#dialEmpty').hidden = items.length > 0;
+  }
+
+  /* ═══════════════ 6 · TEXTBOOK vs REAL (60) ═══════════════ */
+  function renderTextbook() {
+    var list = $('#textbookList'); if (!list) return;
+    var items = D.textbook.items;
+    $('#textbookCount').textContent = t('tbCount', { n: items.length });
+    var sN = items.filter(function (x) { return x.tier !== 'pro'; }).length, pN = items.length - sN;
+    $('#textbookHint').textContent = t('metaHint', { s: sN, p: pN });
+    var show = items.slice(0, state.tbPage * TB_PAGE);
+    list.innerHTML = show.map(function (it, i) {
+      var open = isOpen(it);
+      return '<article class="card tb-card' + (open ? '' : ' is-locked') + '" data-id="' + it.id + '">' +
+        '<div class="card-top"><span class="chip tb-num">#' + ('0' + (i + 1)).slice(-2) + '</span><span class="chip tb-scene">' + esc(dt(it.scene)) + '</span>' + (open ? '<span class="sample-badge">' + esc(t(it.tier === 'pro' ? 'pro' : 'sample')) + '</span>' : '<span class="pro-badge">👑 PRO</span>') + '</div>' +
+        '<div class="tb-row tb-textbook"><span class="tb-tag">' + esc(t('textbookTb')) + '</span><div class="tb-phrase"><div class="tb-jp notranslate" lang="es" translate="no">' + esc(it.textbook.es) + '</div></div><button class="cmp-listen" type="button" data-speak="' + esc(it.textbook.es) + '" data-rate="1" aria-label="' + esc(t('listen')) + '">🔊</button></div>' +
+        '<div class="tb-row tb-real"><span class="tb-tag">' + esc(t('textbookReal')) + '</span><div class="tb-phrase"><div class="tb-jp notranslate" lang="es" translate="no">' + esc(it.real.es) + '</div></div><button class="cmp-listen" type="button" data-speak="' + esc(it.real.es) + '" data-rate="1" aria-label="' + esc(t('listen')) + '">🔊</button></div>' +
+        '<div class="meaning">' + esc(dt(it.meaning)) + '</div>' +
+        '<div class="tip-box"><span class="tip-tag">' + esc(t('tbNote')) + '</span><p>' + esc(dt(it.note)) + '</p></div>' +
+        '<div class="actions"><button class="act act-primary" type="button" data-speak="' + esc(it.real.es) + '" data-rate="1">' + esc(t('listen')) + '</button>' +
+        '<button class="act act-soft" type="button" data-speak="' + esc(it.real.es) + '" data-rate="0.8">' + esc(t('slow')) + '</button>' +
+        '<button class="act act-loop" type="button" data-loop3="' + esc(it.real.es) + '" aria-label="' + esc(t('loopAria')) + '">' + esc(t('loop3')) + '</button>' +
+        '<button class="act act-soft srs-act" type="button" data-srs-add="textbook:' + it.id + '">' + esc(t('srsAdd')) + '</button></div></article>';
+    }).join('');
+    var more = $('#textbookMore');
+    if (show.length < items.length) { more.hidden = false; more.textContent = t('moreBtn', { n: items.length - show.length }); } else more.hidden = true;
+  }
+
+  /* ═══════════════ 7 · VIBE (50) + RIZZ (30) + LAB QUIZ ═══════════════ */
+  function renderVibePills() {
+    var box = $('#vibePills'); if (!box) return;
+    var h = '<button class="pill' + (state.vibeCat === 'all' ? ' is-active' : '') + '" type="button" data-vibe-cat="all">' + esc(t('vibeAll', { n: D.vibe.items.length })) + '</button>';
+    D.vibe.categories.forEach(function (c) {
+      var n = D.vibe.items.filter(function (x) { return x.cat === c.id; }).length;
+      h += '<button class="pill' + (state.vibeCat === c.id ? ' is-active' : '') + '" type="button" data-vibe-cat="' + c.id + '">' + c.icon + ' ' + esc(dt(c.name)) + ' · ' + n + '</button>';
+    });
+    box.innerHTML = h;
+  }
+  function vibeStageHtml(it) {
+    var lvIdx = state.vibeSel[it.id] == null ? 1 : state.vibeSel[it.id];
+    var L = it.levels[lvIdx]; var names = ['lv1', 'lv2', 'lv3']; var subs = ['lv1sub', 'lv2sub', 'lv3sub'];
+    var stops = '';
+    for (var k = 0; k < 3; k++) {
+      stops += '<button class="vb-stop vb-s' + k + (k === lvIdx ? ' is-active' : '') + '" type="button" data-vb-set="' + it.id + '" data-vb-lv="' + k + '" aria-pressed="' + (k === lvIdx) + '"><span class="vbs-name">' + esc(t(names[k])) + '</span><span class="vbs-sub">' + esc(t(subs[k])) + '</span></button>';
+    }
+    return '<div class="vb-slider-row"><input class="vb-range" type="range" min="0" max="2" step="1" value="' + lvIdx + '" data-vb-range="' + it.id + '" aria-label="Politeness level" aria-valuetext="' + esc(t(names[lvIdx])) + '"></div>' +
+      '<div class="vb-stops">' + stops + '</div>' +
+      '<div class="vb-stage"><div class="vb-lv-tag">' + esc(t(names[lvIdx])) + '</div><div class="vb-jp notranslate" lang="es" translate="no">' + esc(L.es) + '</div><div class="phonetic">' + esc(dt(L.t)) + '</div>' +
+      '<div class="actions"><button class="act act-primary" type="button" data-speak="' + esc(L.es) + '" data-rate="1">' + esc(t('listen')) + '</button>' +
+      '<button class="act act-soft" type="button" data-speak="' + esc(L.es) + '" data-rate="0.8">' + esc(t('slow')) + '</button>' +
+      '<button class="act act-loop" type="button" data-loop3="' + esc(L.es) + '" aria-label="' + esc(t('loopAria')) + '">' + esc(t('loop3')) + '</button>' +
+      '<button class="act act-soft srs-act" type="button" data-srs-add="vibe:' + it.id + '">' + esc(t('srsAdd')) + '</button></div></div>';
+  }
+  function renderVibe() {
+    var list = $('#vibeList'); if (!list) return;
+    renderVibePills();
+    var items = D.vibe.items.filter(function (x) { return state.vibeCat === 'all' || x.cat === state.vibeCat; });
+    var cat = state.vibeCat !== 'all' ? catOf(D.vibe.categories, state.vibeCat) : null;
+    $('#vibeBanner').innerHTML = cat ? '<span class="cat-ico" aria-hidden="true">' + cat.icon + '</span><span class="cat-txt"><b>' + esc(dt(cat.name)) + '</b></span>' : '';
+    $('#vibeCount').textContent = t('vibeCount', { n: items.length });
+    var sN = items.filter(function (x) { return x.tier !== 'pro'; }).length, pN = items.length - sN;
+    $('#vibeHint').textContent = t('metaHint', { s: sN, p: pN });
+    var show = items.slice(0, state.vibePage * VB_PAGE);
+    list.innerHTML = show.map(function (it) {
+      var c = catOf(D.vibe.categories, it.cat); var open = isOpen(it); var saved = !!state.vbSaved[it.id];
+      var lvIdx = state.vibeSel[it.id] == null ? 1 : state.vibeSel[it.id];
+      return '<article class="card vb-card vb-lv' + lvIdx + (open ? '' : ' is-locked') + '" data-id="' + it.id + '">' +
+        '<div class="card-top"><span class="chip cat-chip">' + (c ? c.icon + ' ' + esc(dt(c.name)) : '') + '</span><span class="chip pat-num">#' + it.id.split('-')[1] + '</span>' + (open ? '<span class="sample-badge">' + esc(t(it.tier === 'pro' ? 'pro' : 'sample')) + '</span>' : '<span class="pro-badge">👑 PRO</span>') +
+        '<button class="star-btn" type="button" data-vb-star="' + it.id + '" aria-pressed="' + saved + '" aria-label="' + esc(saved ? t('starAriaOn') : t('starAria')) + '">' + (saved ? '★' : '☆') + '</button></div>' +
+        '<div class="vb-scene">' + esc(dt(it.scene)) + '</div>' + (open ? vibeStageHtml(it) : '<div class="vb-stage"><div class="vb-jp notranslate" lang="es" translate="no">' + esc(it.levels[1].es) + '</div><div class="phonetic">' + esc(dt(it.levels[1].t)) + '</div></div>') + '</article>';
+    }).join('');
+    var more = $('#vibeMore');
+    if (show.length < items.length) { more.hidden = false; more.textContent = t('moreBtn', { n: items.length - show.length }); } else more.hidden = true;
+    $('#vibeEmpty').hidden = items.length > 0;
+  }
+  function renderRizzPills() {
+    var box = $('#rizzPills'); if (!box) return;
+    var h = '<button class="pill' + (state.rizzGroup === 'all' ? ' is-active' : '') + '" type="button" data-rizz-group="all">' + esc(t('rizzAll', { n: D.rizz.items.length })) + '</button>';
+    D.rizz.groups.forEach(function (g) {
+      var n = D.rizz.items.filter(function (x) { return x.group === g.id; }).length;
+      h += '<button class="pill' + (state.rizzGroup === g.id ? ' is-active' : '') + '" type="button" data-rizz-group="' + g.id + '">' + g.icon + ' ' + esc(dt(g.name)) + ' · ' + n + '</button>';
+    });
+    box.innerHTML = h;
+  }
+  function renderRizz() {
+    var list = $('#rizzList'); if (!list) return;
+    renderRizzPills();
+    var items = D.rizz.items.filter(function (x) { return state.rizzGroup === 'all' || x.group === state.rizzGroup; });
+    var g = state.rizzGroup !== 'all' ? catOf(D.rizz.groups, state.rizzGroup) : null;
+    $('#rizzBanner').innerHTML = g ? '<span class="cat-ico" aria-hidden="true">' + g.icon + '</span><span class="cat-txt"><b>' + esc(dt(g.name)) + '</b><small>' + esc(dt(g.desc)) + '</small></span>' : '';
+    $('#rizzCount').textContent = t('rizzCount', { n: items.length });
+    var sN = items.filter(function (x) { return x.tier !== 'pro'; }).length, pN = items.length - sN;
+    $('#rizzHint').textContent = t('metaHint', { s: sN, p: pN });
+    var show = items.slice(0, state.rizzPage * RZ_PAGE);
+    list.innerHTML = show.map(function (it) {
+      var gr = catOf(D.rizz.groups, it.group); var open = isOpen(it);
+      return '<article class="card rz-card' + (open ? '' : ' is-locked') + '" data-id="' + it.id + '">' +
+        '<div class="card-top"><span class="chip rz-group-chip">' + (gr ? gr.icon + ' ' + esc(dt(gr.name)) : '') + '</span>' + (open ? '<span class="sample-badge">' + esc(t(it.tier === 'pro' ? 'pro' : 'sample')) + '</span>' : '<span class="pro-badge">👑 PRO</span>') + '</div>' +
+        '<div class="rz-jp notranslate" lang="es" translate="no">' + esc(it.es) + '</div><div class="meaning">' + esc(dt(it.t)) + '</div>' +
+        '<div class="tip-box"><span class="tip-tag">' + esc(t('vibeUse')) + '</span><p>' + esc(dt(it.tip)) + '</p></div>' +
+        '<div class="actions"><button class="act act-primary" type="button" data-speak="' + esc(it.es) + '" data-rate="1">' + esc(t('listen')) + '</button>' +
+        '<button class="act act-soft" type="button" data-speak="' + esc(it.es) + '" data-rate="0.8">' + esc(t('slow')) + '</button>' +
+        '<button class="act act-loop" type="button" data-loop3="' + esc(it.es) + '" aria-label="' + esc(t('loopAria')) + '">' + esc(t('loop3')) + '</button>' +
+        '<button class="act act-soft srs-act" type="button" data-srs-add="rizz:' + it.id + '">' + esc(t('srsAdd')) + '</button></div></article>';
+    }).join('');
+    var more = $('#rizzMore');
+    if (show.length < items.length) { more.hidden = false; more.textContent = t('moreBtn', { n: items.length - show.length }); } else more.hidden = true;
+    $('#rizzEmpty').hidden = items.length > 0;
+  }
+  function setVibeMode(mode) {
+    state.vibeMode = mode;
+    $$('.seg-btn').forEach(function (b) { var on = b.getAttribute('data-vibe-mode') === mode; b.classList.toggle('is-active', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+    $('#vibeSliderWrap').hidden = mode !== 'slider';
+    $('#rizzWrap').hidden = mode !== 'rizz';
+    $('#labWrap').hidden = mode !== 'lab';
+    if (mode === 'slider') { $('#vibeTitleEl').textContent = t('vibeTitle', { vb: D.vibe.items.length }); $('#vibeSubEl').textContent = t('vibeSub'); }
+    else if (mode === 'rizz') { $('#vibeTitleEl').textContent = t('rizzCount', { n: D.rizz.items.length }) + ' — 💘 Love & Rizz'; $('#vibeSubEl').textContent = ''; }
+    else { $('#vibeTitleEl').textContent = t('labTitle'); $('#vibeSubEl').textContent = t('labSub'); startLab(); }
+    if (mode === 'slider') renderVibe(); else if (mode === 'rizz') renderRizz();
+  }
+  function buildLab() {
+    var pool = D.vibe.items.filter(function (x) { return x.tier !== 'pro'; });
+    var rand = rng(4242); var picks = shuffle(pool, rand).slice(0, 5); var qs = [];
+    picks.forEach(function (it) {
+      var target = Math.floor(rand() * 3);
+      var opts = shuffle([0, 1, 2], rand);
+      qs.push({ id: it.id, scene: dt(it.scene), target: target, opts: opts, correct: opts.indexOf(target), sentences: opts.map(function (k) { return it.levels[k].es; }),
+        why: dt(it.levels[target].t), lvName: t(['lv1', 'lv2', 'lv3'][target]) });
+    });
+    return qs;
+  }
+  function startLab() {
+    state.lab = { active: true, qs: buildLab(), idx: 0, answered: false, chosen: -1, score: 0, done: false };
+    renderLab();
+  }
+  function renderLab() {
+    var root = $('#labRoot'); if (!root) return;
+    var lab = state.lab;
+    if (!lab.qs.length) lab = state.lab = { active: true, qs: buildLab(), idx: 0, answered: false, chosen: -1, score: 0, done: false };
+    if (lab.done) {
+      root.innerHTML = '<div class="lab-card"><div class="lab-res"><div class="qz-res-emoji">🎉</div><h3>' + esc(t('labResultTitle')) + '</h3><p>' + esc(t('labResultScore', { s: lab.score, n: lab.qs.length })) + '</p><div class="lab-actions"><button class="btn-primary" type="button" data-lab-again="1">' + esc(t('labAgain')) + '</button></div></div></div>';
+      return;
+    }
+    var q = lab.qs[lab.idx];
+    root.innerHTML = '<div class="lab-card"><div class="lab-intro"><span class="count">' + esc(t('labQ', { i: lab.idx + 1, n: lab.qs.length })) + '</span><span class="chip">' + esc(q.lvName) + '</span></div>' +
+      '<div class="lab-scene">' + esc(q.scene) + '</div><p class="lab-prompt">' + esc(t('labPrompt')) + '</p>' +
+      '<div class="lab-opts">' + q.sentences.map(function (s, k) {
+        var cls = 'lab-opt';
+        if (lab.answered) { if (k === q.correct) cls += ' is-correct'; else if (k === lab.chosen) cls += ' is-wrong'; }
+        return '<button class="' + cls + '" type="button" data-lab-pick="' + k + '"' + (lab.answered ? ' disabled' : '') + '><span class="lab-opt-t notranslate" lang="es" translate="no">' + esc(s) + '</span></button>';
+      }).join('') + '</div>' +
+      (lab.answered ? '<div class="lab-answer"><b class="' + (lab.chosen === q.correct ? 'lab-ok' : 'lab-no') + '">' + esc(lab.chosen === q.correct ? t('labCorrect') : t('labWrong')) + '</b><div class="lab-why"><span class="hm-tag">' + esc(t('labWhy')) + '</span><p>' + esc(q.why) + '</p></div>' +
+        '<div class="lab-actions"><button class="btn-primary" type="button" data-lab-next="1">' + esc(lab.idx + 1 >= lab.qs.length ? t('labSeeResult') : t('labNext')) + '</button></div></div>' : '') + '</div>';
+  }
+  function labPick(k) {
+    var lab = state.lab; if (lab.answered) return; var q = lab.qs[lab.idx];
+    lab.answered = true; lab.chosen = k;
+    if (k === q.correct) lab.score++; else srsAdd('vibe:' + q.id);
+    renderLab();
+  }
+
+  /* ═══════════════ 8 · GLUE WORDS (100, lazy) ═══════════════ */
+  var glueCallbacks = [];
+  function ensureGlue(cb) {
+    if (D.glue) { state.glueLoaded = true; if (cb) cb(); return; }
+    if (cb) glueCallbacks.push(cb);
+    if (window.__esGlueLoading) return;
+    window.__esGlueLoading = true;
+    var s = document.createElement('script'); s.src = 'data-connectors-100.js?lazy=1';
+    s.onload = function () { D.glue = window.MALPOP_ES_GLUE || { items: [], categories: [] }; state.glueLoaded = true; fillCounts(); glueCallbacks.forEach(function (f) { try { f(); } catch (e) {} }); glueCallbacks = []; if (state.tab === 'connectors') renderGlue(); };
+    s.onerror = function () { window.__esGlueLoading = false; };
+    document.head.appendChild(s);
+  }
+  function renderGluePills() {
+    var box = $('#gluePills'); if (!box) return;
+    if (!D.glue) { box.innerHTML = ''; return; }
+    var h = '<button class="pill' + (state.glueCat === 'all' ? ' is-active' : '') + '" type="button" data-glue-cat="all">' + esc(t('glueAll', { n: D.glue.items.length })) + '</button>';
+    D.glue.categories.forEach(function (c) {
+      var n = D.glue.items.filter(function (x) { return x.cat === c.id; }).length;
+      h += '<button class="pill' + (state.glueCat === c.id ? ' is-active' : '') + '" type="button" data-glue-cat="' + c.id + '">' + c.icon + ' ' + esc(dt(c.name)) + ' · ' + n + '</button>';
+    });
+    box.innerHTML = h;
+  }
+  function renderGlue() {
+    var list = $('#glueList'); if (!list) return;
+    if (!D.glue) { ensureGlue(renderGlue); return; }
+    renderGluePills();
+    var items = D.glue.items.filter(function (x) { return state.glueCat === 'all' || x.cat === state.glueCat; });
+    var catObj = state.glueCat !== 'all' ? catOf(D.glue.categories, state.glueCat) : null;
+    var guide = $('#glueGuide');
+    if (guide) guide.hidden = !!catObj;
+    $('#glueCount').textContent = t('glueCount', { n: items.length });
+    var sN = items.filter(function (x) { return x.tier !== 'pro'; }).length, pN = items.length - sN;
+    $('#glueMetaHint').textContent = t('glueMetaHint');
+    var note = $('#glueProNote');
+    if (note) { note.hidden = false; note.innerHTML = '<p class="pro-note">' + esc(t('proNote', { p: pN, n: items.length, s: sN })) + '</p>'; }
+    var show = items.slice(0, state.gluePage * GLUE_PAGE);
+    list.innerHTML = show.map(function (it) {
+      var c = catOf(D.glue.categories, it.cat); var open = isOpen(it); var isBm = !!state.bm[it.id];
+      var pair = it.cat === 'pair';
+      return '<article class="card parity-card glue-card' + (open ? '' : ' is-locked') + '" data-glue-id="' + it.id + '">' +
+        '<div class="card-top"><span class="chip pat-num">#' + it.id.split('-')[1] + '</span><span class="chip sit-chip">' + (c ? c.icon + ' ' + esc(dt(c.name)) : '') + '</span>' + (open ? '<span class="pc-sample parity-sample">' + esc(t(it.tier === 'pro' ? 'pro' : 'sample')) + '</span>' : '<span class="pro-badge">👑 PRO</span>') + '</div>' +
+        (pair
+          ? '<div class="glue-pair"><div class="glue-pair-row glue-pair-casual"><span class="glue-pair-tag">' + esc(t('glueTu')) + '</span><span class="glue-pair-zh notranslate" lang="es" translate="no">' + esc(it.es) + '</span></div><div class="glue-pair-row glue-pair-polite"><span class="glue-pair-tag">' + esc(t('glueUsted')) + '</span><span class="glue-pair-zh notranslate" lang="es" translate="no">' + esc(it.polite) + '</span></div></div>' +
+             '<p class="parity-en">' + esc(dt(it.t)) + '</p>'
+          : '<h3 class="parity-zh notranslate" lang="es" translate="no">' + esc(it.es) + '</h3><p class="parity-en">' + esc(dt(it.t)) + '</p>') +
+        '<div class="glue-easy"><span class="hm-tag">' + esc(t('glueEasy')) + '</span><p>' + esc(dt(it.easy)) + '</p></div>' +
+        '<div class="glue-ex"><span class="hm-tag">' + esc(t('glueEx')) + '</span><p class="glue-ex-zh notranslate" lang="es" translate="no">' + esc(it.ex.es) + '</p><p class="glue-ex-t">' + esc(dt(it.ex.t)) + '</p></div>' +
+        '<div class="actions parity-acts"><button class="act act-primary parity-listen" type="button" data-speak="' + esc(it.ex.es) + '" data-rate="1">' + esc(t('listen')) + '</button>' +
+        '<button class="act act-soft parity-slow" type="button" data-speak="' + esc(it.ex.es) + '" data-rate="0.8">' + esc(t('slow')) + '</button>' +
+        '<button class="act act-soft parity-loop" type="button" data-loop3="' + esc(it.ex.es) + '" aria-label="' + esc(t('loopAria')) + '">' + esc(t('loop3')) + '</button>' +
+        '<button class="act parity-bm" type="button" data-bm="' + it.id + '" aria-pressed="' + isBm + '" aria-label="' + esc(t('bmAria')) + '">' + esc(isBm ? t('bmOn') : t('bmAdd')) + '</button>' +
+        '<button class="act act-soft srs-act" type="button" data-srs-add="glue:' + it.id + '">' + esc(t('srsAdd')) + '</button></div></article>';
+    }).join('');
+    var more = $('#glueMore');
+    if (show.length < items.length) { more.hidden = false; more.textContent = t('moreBtn', { n: items.length - show.length }); } else more.hidden = true;
+    $('#glueEmpty').hidden = items.length > 0;
+  }
+
+  /* ═══════════════ 9 · QUIZ (5 levels × 8) ═══════════════ */
+  var QUIZ_LV = [
+    { id: 'lv1', cls: 'ql-sky', ico: '🔤', name: 'quizLv1Name', desc: 'quizLv1Desc' },
+    { id: 'lv2', cls: 'ql-coral', ico: '🥘', name: 'quizLv2Name', desc: 'quizLv2Desc' },
+    { id: 'lv3', cls: 'ql-sand', ico: '🚕', name: 'quizLv3Name', desc: 'quizLv3Desc' },
+    { id: 'lv4', cls: 'ql-pink', ico: '🌎', name: 'quizLv4Name', desc: 'quizLv4Desc' },
+    { id: 'lv5', cls: 'ql-violet', ico: '📚', name: 'quizLv5Name', desc: 'quizLv5Desc' }
+  ];
+  function loadQuizBest() { try { return JSON.parse(store.get(LS.quiz) || '{}') || {}; } catch (e) { return {}; } }
+  function saveQuizBest(level, score) { var b = loadQuizBest(); if (!b[level] || score > b[level]) { b[level] = score; store.set(LS.quiz, JSON.stringify(b)); } }
+  function buildQuestions(lvId) {
+    var rand = rng(lvId === 'lv1' ? 101 : lvId === 'lv2' ? 202 : lvId === 'lv3' ? 303 : lvId === 'lv4' ? 404 : 505);
+    var qs = [], used = {}, i, it, opts, correct, pick;
+    if (lvId === 'lv1') {
+      var pool = D.pron.items.slice();
+      pool = shuffle(pool, rand);
+      for (i = 0; i < pool.length && qs.length < 8; i++) {
+        it = pool[i]; if (used[it.id]) continue; used[it.id] = 1;
+        var wrong = shuffle(D.pron.items.filter(function (x) { return x.id !== it.id && norm(dt(x.exT)) !== norm(dt(it.exT)); }), rand).slice(0, 3).map(function (x) { return dt(x.exT); });
+        opts = shuffle([dt(it.exT)].concat(wrong), rand); correct = opts.indexOf(dt(it.exT));
+        qs.push({ big: it.ex, prompt: qp('meaning'), opts: opts, correct: correct });
+      }
+    } else if (lvId === 'lv2' || lvId === 'lv3') {
+      var cats2 = lvId === 'lv2' ? ['food', 'shop'] : ['transport', 'hotel'];
+      var pool2 = D.survival.items.filter(function (x) { return cats2.indexOf(x.cat) >= 0 && x.tier !== 'pro'; });
+      var extra2 = D.survival.items.filter(function (x) { return x.cat === (lvId === 'lv2' ? 'food' : 'transport'); });
+      pool2 = shuffle(pool2.slice(), rand);
+      for (i = 0; i < pool2.length && qs.length < 8; i++) {
+        it = pool2[i]; if (used[it.id]) continue; used[it.id] = 1;
+        var others = shuffle(extra2.filter(function (x) { return x.id !== it.id; }), rand).slice(0, 3).map(function (x) { return x.es; });
+        opts = shuffle([it.es].concat(others), rand); correct = opts.indexOf(it.es);
+        qs.push({ big: it.t.en, prompt: qp('phrase'), opts: opts, correct: correct });
+      }
+    } else if (lvId === 'lv4') {
+      var pool4 = shuffle(D.dialects.items.filter(function (x) { return x.tier !== 'pro'; }).slice(), rand);
+      for (i = 0; i < pool4.length && qs.length < 8; i++) {
+        it = pool4[i]; if (used[it.id]) continue; used[it.id] = 1;
+        var w4 = shuffle(D.dialects.items.filter(function (x) { return x.id !== it.id && norm(x.b.es) !== norm(it.b.es); }), rand).slice(0, 3).map(function (x) { return x.b.es; });
+        opts = shuffle([it.b.es].concat(w4), rand); correct = opts.indexOf(it.b.es);
+        qs.push({ big: '🇪🇸 ' + it.a.es, prompt: qp('mx'), opts: opts, correct: correct });
+      }
+    } else {
+      var pool5 = shuffle(D.textbook.items.filter(function (x) { return x.tier !== 'pro'; }).slice(), rand);
+      for (i = 0; i < pool5.length && qs.length < 8; i++) {
+        it = pool5[i]; if (used[it.id]) continue; used[it.id] = 1;
+        var w5 = shuffle(D.textbook.items.filter(function (x) { return x.id !== it.id; }), rand).slice(0, 3).map(function (x) { return x.real.es; });
+        opts = shuffle([it.real.es].concat(w5), rand); correct = opts.indexOf(it.real.es);
+        qs.push({ big: it.textbook.es, prompt: qp('tb'), opts: opts, correct: correct });
+      }
+    }
+    return qs;
+  }
+  function renderQuiz() {
+    if (state.quiz.view === 'levels') {
+      var best = loadQuizBest();
+      $('#quizLevels').hidden = false; $('#quizPlay').hidden = true; $('#quizResult').hidden = true;
+      $('#quizLevels').innerHTML = '<div class="panel-head"><h2>' + esc(t('quizTitle')) + '</h2><p>' + esc(t('quizSub')) + '</p></div><div class="quiz-levels">' +
+        QUIZ_LV.map(function (lv) {
+          var b = best[lv.id];
+          return '<button class="quiz-lv ' + lv.cls + '" type="button" data-quiz-start="' + lv.id + '"><span class="ql-ico">' + lv.ico + '</span><span class="ql-main"><span class="ql-top"><span class="ql-badge">LV ' + lv.id.slice(2) + '</span><span class="ql-best">' + esc(b ? t('quizBest', { s: b, n: 8 }) : t('quizNoBest')) + '</span></span><b class="ql-name">' + esc(t(lv.name)) + '</b><small class="ql-desc">' + esc(t(lv.desc)) + '</small></span><span class="ql-go" aria-hidden="true">›</span></button>';
+        }).join('') + '</div>';
+    } else if (state.quiz.view === 'play') {
+      $('#quizLevels').hidden = true; $('#quizPlay').hidden = false; $('#quizResult').hidden = true;
+      var q = state.quiz.qs[state.quiz.idx]; var lv = state.quiz.level;
+      var lvObj = QUIZ_LV.filter(function (x) { return x.id === lv; })[0];
+      $('#quizPlay').innerHTML = '<div class="qz-top"><button class="qz-back" type="button" data-quiz-back="1">← ' + esc(t('quizBack')) + '</button><span class="qz-meta">' + esc(t('quizQof', { i: state.quiz.idx + 1, n: state.quiz.qs.length })) + '</span><span class="qz-score">' + esc(t('quizScore', { s: state.quiz.score })) + '</span></div>' +
+        '<div class="qz-progress"><span style="width:' + Math.round(state.quiz.idx / state.quiz.qs.length * 100) + '%"></span></div>' +
+        '<div class="qz-card"><div class="qz-badge">' + lvObj.ico + ' LV ' + lv.slice(2) + ' · ' + esc(t(lvObj.name)) + '</div>' +
+        '<div class="qz-big notranslate" lang="es" translate="no">' + esc(q.big) + '</div><div class="qz-prompt">' + esc(q.prompt) + '</div>' +
+        '<div class="qz-opts">' + q.opts.map(function (o, k) {
+          var cls = 'qz-opt';
+          if (state.quiz.answered) { if (k === q.correct) cls += ' is-correct'; else if (k === state.quiz.chosen) cls += ' is-wrong'; }
+          return '<button class="' + cls + '" type="button" data-quiz-opt="' + k + '"' + (state.quiz.answered ? ' disabled' : '') + '><span class="qz-key">' + 'ABCD'[k] + '</span><span class="qz-opt-main notranslate">' + esc(o) + '</span></button>';
+        }).join('') + '</div>' +
+        (state.quiz.answered ? '<div class="qz-feedback"><b>' + esc(state.quiz.chosen === q.correct ? t('quizCorrect') : t('quizWrong')) + '</b></div><div class="qz-next-row"><button class="btn-primary qz-next" type="button" data-quiz-next="1">' + esc(state.quiz.idx + 1 >= state.quiz.qs.length ? t('quizSeeResult') : t('quizNext')) + '</button></div>' : '') +
+        '</div>';
+    } else {
+      $('#quizLevels').hidden = true; $('#quizPlay').hidden = true; $('#quizResult').hidden = false;
+      var sc = state.quiz.score, n = state.quiz.qs.length; var lv2 = state.quiz.level;
+      var msg = sc === n ? t('quizResultPerfect') : (sc >= Math.ceil(n * 0.75) ? t('quizResultGreat') : (sc >= Math.ceil(n * 0.5) ? t('quizResultGood') : t('quizResultTry')));
+      $('#quizResult').innerHTML = '<div class="qz-rescard"><div class="qz-res-emoji">' + (sc === n ? '🏆' : sc >= 6 ? '🎉' : '💪') + '</div><h2 class="qz-res-level">' + esc(t('quizResultTitle')) + '</h2><div class="qz-res-score">' + esc(t('quizResultScore', { s: sc, n: n })) + '</div><p class="qz-res-msg">' + esc(msg) + '</p>' +
+        '<div class="qz-res-acts"><button class="btn-primary" type="button" data-quiz-share="1">' + esc(t('quizShare')) + '</button><button class="btn-ghost" type="button" data-quiz-start="' + lv2 + '">' + esc(t('quizPlayAgain')) + '</button>' +
+        (lv2 !== 'lv5' ? '<button class="btn-ghost" type="button" data-quiz-start="lv' + (parseInt(lv2.slice(2), 10) + 1) + '">' + esc(t('quizNextLevel')) + '</button>' : '') +
+        '<button class="btn-ghost" type="button" data-quiz-back="1">' + esc(t('quizAllLevels')) + '</button></div></div>';
+    }
+  }
+  function quizStart(lv) {
+    state.quiz = { view: 'play', level: lv, qs: buildQuestions(lv), idx: 0, score: 0, answered: false, chosen: -1 };
+    renderQuiz();
+  }
+  function quizPick(k) {
+    var q = state.quiz; if (q.answered) return;
+    q.answered = true; q.chosen = k;
+    if (k === q.qs[q.idx].correct) q.score++; else { /* auto SRS for missed */ }
+    renderQuiz();
+  }
+  function quizNext() {
+    var q = state.quiz;
+    if (q.idx + 1 >= q.qs.length) { saveQuizBest(q.level, q.score); questQuiz(); q.view = 'result'; renderQuiz(); return; }
+    q.idx++; q.answered = false; q.chosen = -1; renderQuiz();
+  }
+
+  /* ═══════════════ 10 · GLOBAL SEARCH ═══════════════ */
+  var GS_LABEL_KEY = { pron: 'gsPron', vocab: 'gsVocab', patterns: 'gsPatterns', survival: 'gsSurvival', dialects: 'gsDialects', textbook: 'gsTextbook', vibe: 'gsVibe', rizz: 'gsRizz', glue: 'gsGlue' };
+  var GS_ICON = { pron: '🔤', vocab: '📚', patterns: '🧩', survival: '🧳', dialects: '🌎', textbook: '📚', vibe: '🌡️', rizz: '💘', glue: '🔗' };
+  function buildIndex() {
+    if (state.gsIndex) return state.gsIndex;
+    var idx = [];
+    D.pron.items.forEach(function (it) { idx.push({ key: 'pron', id: it.id, es: it.ex, sub: it.big, t: it.t, extra: dt(it.exT) + ' ' + dt(it.t) }); });
+    D.vocab.items.forEach(function (it) { idx.push({ key: 'vocab', id: it.id, es: it.es, sub: '', t: it.t, extra: it.ex.es + ' ' + dt(it.ex.t) }); });
+    D.patterns.items.forEach(function (it) { idx.push({ key: 'patterns', id: it.id, es: it.ex[0].es, sub: it.formula, t: it.ex[0].t, extra: it.ex[1].es + ' ' + dt(it.ex[1].t) + ' ' + dt(it.nuance) + ' ' + dt(it.slot) }); });
+    D.survival.items.forEach(function (it) { idx.push({ key: 'survival', id: it.id, es: it.es, sub: '', t: it.t, extra: dt(it.tip) }); });
+    D.dialects.items.forEach(function (it) { idx.push({ key: 'dialects', id: it.id, es: it.a.es + ' · ' + it.b.es, sub: dt(it.scene), t: it.meaning, extra: dt(it.note) }); });
+    D.textbook.items.forEach(function (it) { idx.push({ key: 'textbook', id: it.id, es: it.real.es, sub: it.textbook.es, t: it.meaning, extra: dt(it.note) + ' ' + dt(it.scene) }); });
+    D.vibe.items.forEach(function (it) { idx.push({ key: 'vibe', id: it.id, es: it.levels[1].es, sub: dt(it.scene), t: it.levels[1].t, extra: it.levels[0].es + ' ' + it.levels[2].es + ' ' + dt(it.levels[0].t) + ' ' + dt(it.levels[2].t) }); });
+    D.rizz.items.forEach(function (it) { idx.push({ key: 'rizz', id: it.id, es: it.es, sub: '', t: it.t, extra: dt(it.tip) }); });
+    if (D.glue) D.glue.items.forEach(function (it) { idx.push({ key: 'glue', id: it.id, es: it.es, sub: it.polite ? it.polite : '', t: it.t, extra: it.ex.es + ' ' + dt(it.ex.t) + ' ' + dt(it.easy) }); });
+    idx.forEach(function (x) { x._h = norm(x.es) + ' ' + norm(x.sub) + ' ' + norm(dt(x.t)) + ' ' + norm(x.extra) + ' ' + norm(x.t.en) + ' ' + norm(x.t.ko) + ' ' + norm(x.t.ja) + ' ' + norm(x.t.zh); });
+    state.gsIndex = idx; return idx;
+  }
+  function openSearch() {
+    $('#gSearchModal').hidden = false; document.body.classList.add('modal-open');
+    var inp = $('#gSearchInput'); try { inp.focus(); } catch (e) {}
+    ensureGlue(function () { state.gsIndex = null; buildIndex(); if (inp.value) renderSearchResults(); });
+    renderSearchResults();
+  }
+  function closeSearch() { $('#gSearchModal').hidden = true; if ($('#proModal').hidden) document.body.classList.remove('modal-open'); }
+  function renderSearchResults() {
+    var box = $('#gsResults'); if (!box) return;
+    var q = norm(state.gsQuery); var meta = $('#gsMeta');
+    if (q.length < 2) { meta.textContent = ''; box.innerHTML = ''; return; }
+    var idx = buildIndex(); var hits = idx.filter(function (x) { return x._h.indexOf(q) >= 0; });
+    meta.textContent = t('gsMeta', { n: hits.length });
+    if (!hits.length) { box.innerHTML = '<div class="gs-empty">' + esc(t('gsNoRes')) + '</div>'; return; }
+    var groups = {}; hits.slice(0, 60).forEach(function (h) { (groups[h.key] = groups[h.key] || []).push(h); });
+    box.innerHTML = Object.keys(groups).map(function (k) {
+      var arr = groups[k];
+      return '<div class="gs-group"><div class="gs-ghead"><span class="gs-badge">' + GS_ICON[k] + ' ' + esc(t(GS_LABEL_KEY[k])) + '</span><span class="gs-gcount">' + arr.length + '</span></div>' +
+        arr.map(function (h) {
+          return '<div class="gs-item" data-gs-key="' + k + '" data-gs-id="' + h.id + '"><div class="gs-main"><div class="gs-zh notranslate" lang="es" translate="no">' + esc(h.es) + '</div>' + (h.sub ? '<div class="gs-py">' + esc(h.sub) + '</div>' : '') + '<div class="gs-mean">' + esc(dt(h.t)) + '</div></div>' +
+            '<div class="gs-acts"><button class="gs-act" type="button" data-speak="' + esc(h.es) + '" data-rate="1" aria-label="' + esc(t('listen')) + '">🔊</button><button class="gs-slow" type="button" data-speak="' + esc(h.es) + '" data-rate="0.8" aria-label="' + esc(t('slow')) + '">🐢</button><button class="gs-go" type="button" data-gs-go="' + k + '">' + esc(t('gsGo')) + '</button></div></div>';
+        }).join('') + '</div>';
+    }).join('');
+  }
+  function gsGo(key) {
+    closeSearch();
+    var map = { pron: 'pron', vocab: 'vocab', patterns: 'patterns', survival: 'survival', dialects: 'dialects', textbook: 'textbook', vibe: 'vibe', rizz: 'vibe', glue: 'connectors' };
+    showTab(map[key] || 'pron');
+    if (key === 'rizz') setVibeMode('rizz');
+    if (key === 'vibe') setVibeMode('slider');
+  }
+  var SR_LANG = { en: 'en-US', ko: 'ko-KR', ja: 'ja-JP', zh: 'zh-CN', vi: 'vi-VN', th: 'th-TH', fr: 'fr-FR', de: 'de-DE', id: 'id-ID', pt: 'pt-BR' };
+  function startMic() {
+    if (!state.pro) { toast(t('proNoteMic')); openPro(); return; }
+    var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    var st = $('#gsMicStatus');
+    if (!SR) { toast(t('micUnsupported')); return; }
+    try {
+      var rec = new SR(); rec.lang = SR_LANG[state.lang] || 'en-US'; rec.interimResults = false; rec.maxAlternatives = 1;
+      st.hidden = false; $('#gMicBtn').classList.add('is-listening'); $('#gMicBtn').setAttribute('aria-pressed', 'true');
+      rec.onresult = function (ev) { var txt = ev.results && ev.results[0] && ev.results[0][0] && ev.results[0][0].transcript || ''; var inp = $('#gSearchInput'); inp.value = txt; state.gsQuery = txt; renderSearchResults(); toast(t('micDone')); };
+      rec.onerror = function (ev) { toast(ev && ev.error === 'not-allowed' ? t('micDenied') : t('micError')); };
+      rec.onend = function () { st.hidden = true; $('#gMicBtn').classList.remove('is-listening'); $('#gMicBtn').setAttribute('aria-pressed', 'false'); };
+      rec.start();
+    } catch (e) { toast(t('micError')); }
+  }
+
+  /* ═══════════════ 11 · HANDS-FREE ═══════════════ */
+  var HF = { list: [], idx: 0, playing: false, rate: 1, step: 0, timer: null, src: '' };
+  function hfListFor(kind) {
+    var out = [];
+    if (kind === 'vocab') D.vocab.items.filter(function (x) { return isOpen(x); }).forEach(function (x) { out.push({ es: x.es, mean: dt(x.t) }); });
+    else if (kind === 'patterns') D.patterns.items.filter(function (x) { return isOpen(x); }).forEach(function (x) { out.push({ es: x.ex[0].es, mean: dt(x.ex[0].t) }); });
+    else if (kind === 'survival') D.survival.items.filter(function (x) { return isOpen(x); }).forEach(function (x) { out.push({ es: x.es, mean: dt(x.t) }); });
+    else if (kind === 'vibe') D.vibe.items.filter(function (x) { return isOpen(x); }).forEach(function (x) { out.push({ es: x.levels[1].es, mean: dt(x.levels[1].t) }); });
+    else if (kind === 'rizz') D.rizz.items.filter(function (x) { return isOpen(x); }).forEach(function (x) { out.push({ es: x.es, mean: dt(x.t) }); });
+    else if (kind === 'textbook') D.textbook.items.filter(function (x) { return isOpen(x); }).forEach(function (x) { out.push({ es: x.real.es, mean: dt(x.meaning) }); });
+    else if (kind === 'connectors' && D.glue) D.glue.items.filter(function (x) { return isOpen(x); }).forEach(function (x) { out.push({ es: x.ex.es, mean: dt(x.ex.t) }); });
+    else D.pron.items.forEach(function (x) { out.push({ es: x.ex, mean: dt(x.exT) }); });
+    return out;
+  }
+  function hfOpen(kind) {
+    var list = hfListFor(kind || 'pron');
+    if (!list.length) { toast(t('hfEmpty')); return; }
+    HF.list = list; HF.idx = 0; HF.rate = 1; HF.playing = false; HF.step = 0; HF.src = kind || 'pron';
+    $('#hfBar').hidden = false; $('#hfTrial').hidden = true;
+    hfRender(); hfPlay();
+  }
+  function hfRender() {
+    var cur = HF.list[HF.idx]; if (!cur) return;
+    $('#hfZh').textContent = cur.es; $('#hfPy').textContent = ''; $('#hfMean').textContent = cur.mean;
+    $('#hfCount').textContent = (HF.idx + 1) + ' / ' + HF.list.length;
+    $('#hfStep').textContent = HF.step === 1 ? t('hfStepMeaning') : (HF.step === 2 ? t('hfStepSlow') : t('hfStepEs'));
+    $('#hfSpeed').textContent = (HF.rate === 0.8 ? '0.8x' : '1.0x');
+    $('#hfPlay').textContent = HF.playing ? '⏸' : '▶'; $('#hfPlay').setAttribute('aria-pressed', HF.playing ? 'true' : 'false');
+    var trialShown = !state.pro && HF.idx >= 3;
+    $('#hfTrial').hidden = !trialShown; if (trialShown) $('#hfTrial').textContent = t('hfTrialEnd');
+  }
+  function hfStop(silent) {
+    HF.playing = false; if (HF.timer) { clearTimeout(HF.timer); HF.timer = null; }
+    try { if (synth) synth.cancel(); } catch (e) {}
+    if (!silent) hfRender();
+  }
+  function hfPlay() {
+    if (!state.pro && HF.idx >= 3) { hfStop(); $('#hfBar').hidden = false; hfRender(); toast(t('hfTrialEnd')); return; }
+    HF.playing = true; HF.step = 0; hfRender(); hfStep();
+  }
+  function hfStep() {
+    if (!HF.playing) return;
+    var cur = HF.list[HF.idx]; if (!cur) { hfStop(); return; }
+    hfRender();
+    var r = HF.rate;
+    if (HF.step === 0) { speak(cur.es, r, function () { HF.step = 1; if (HF.playing) { HF.timer = setTimeout(hfStep, 800); } }); }
+    else if (HF.step === 1) { hfRender(); speak(cur.mean, 1, function () { HF.step = 2; if (HF.playing) { HF.timer = setTimeout(hfStep, 800); } }); }
+    else { hfRender(); speak(cur.es, r * 0.8, function () { if (!HF.playing) return; HF.idx++; if (!state.pro && HF.idx >= 3) { HF.idx = 3; hfStop(); hfRender(); toast(t('hfTrialEnd')); return; } if (HF.idx >= HF.list.length) { HF.idx = 0; } HF.step = 0; HF.timer = setTimeout(hfStep, 800); }); }
+  }
+
+  /* ═══════════════ Pro modal ═══════════════ */
+  function openPro() { $('#proModal').hidden = false; document.body.classList.add('modal-open'); fillCounts(); }
+  function closePro() { $('#proModal').hidden = true; if ($('#gSearchModal').hidden) document.body.classList.remove('modal-open'); }
+  function setPro(v) {
+    state.pro = !!v; store.set(LS.pro, state.pro ? '1' : '0');
+    closePro(); renderPron(); renderVocab(); renderPatterns(); renderSurvival(); renderDialects(); renderTextbook(); renderVibe(); renderRizz();
+    if (state.glueLoaded) renderGlue();
+    renderQuest();
+  }
+
+  /* ═══════════════ Event wiring ═══════════════ */
+  function onClick(e) {
+    var el;
+    if ((el = e.target.closest('[data-speak]'))) { e.preventDefault(); speak(el.getAttribute('data-speak'), parseFloat(el.getAttribute('data-rate') || '1')); return; }
+    if ((el = e.target.closest('[data-loop3]'))) { e.preventDefault(); loop3(el.getAttribute('data-loop3')); return; }
+    if ((el = e.target.closest('[data-srs-add]'))) { e.preventDefault(); srsAdd(el.getAttribute('data-srs-add')); return; }
+    if ((el = e.target.closest('[data-voc-star]'))) { e.preventDefault(); toggleSave(LS.vocSaved, 'vocSaved', el.getAttribute('data-voc-star')); renderVocab(); return; }
+    if ((el = e.target.closest('[data-star]'))) { e.preventDefault(); toggleSave(LS.saved, 'saved', el.getAttribute('data-star')); renderSurvival(); return; }
+    if ((el = e.target.closest('[data-vb-star]'))) { e.preventDefault(); toggleSave(LS.vbSaved, 'vbSaved', el.getAttribute('data-vb-star')); renderVibe(); return; }
+    if ((el = e.target.closest('[data-bm]'))) { e.preventDefault(); toggleBm(el.getAttribute('data-bm')); return; }
+    if ((el = e.target.closest('.lang-btn'))) { setLang(el.getAttribute('data-lang')); return; }
+    if ((el = e.target.closest('.mode-tab'))) { showTab(el.getAttribute('data-tab')); return; }
+    if ((el = e.target.closest('[data-pr-group]'))) { state.prGroup = el.getAttribute('data-pr-group'); state.prPage = 1; renderPron(); return; }
+    if ((el = e.target.closest('[data-voc-cat]'))) { state.vocCat = el.getAttribute('data-voc-cat'); state.vocPage = 1; renderVocab(); return; }
+    if ((el = e.target.closest('[data-pat-level]'))) { state.patLevel = el.getAttribute('data-pat-level'); state.patPage = 1; renderPatterns(); return; }
+    if ((el = e.target.closest('[data-surv-cat]'))) { state.survCat = el.getAttribute('data-surv-cat'); state.survPage = 1; renderSurvival(); return; }
+    if ((el = e.target.closest('[data-dial-cat]'))) { state.dialCat = el.getAttribute('data-dial-cat'); state.dialOpen = null; renderDialects(); return; }
+    if ((el = e.target.closest('[data-dial-toggle]'))) {
+      var card = el.closest('.cmp-card');
+      if (card && card.classList.contains('is-locked')) { openPro(); return; }
+      var id = el.getAttribute('data-dial-toggle'); state.dialOpen = state.dialOpen === id ? null : id; renderDialects(); return;
+    }
+    if ((el = e.target.closest('[data-vibe-cat]'))) { state.vibeCat = el.getAttribute('data-vibe-cat'); state.vibePage = 1; renderVibe(); return; }
+    if ((el = e.target.closest('[data-rizz-group]'))) { state.rizzGroup = el.getAttribute('data-rizz-group'); state.rizzPage = 1; renderRizz(); return; }
+    if ((el = e.target.closest('[data-vibe-mode]'))) { setVibeMode(el.getAttribute('data-vibe-mode')); return; }
+    if ((el = e.target.closest('[data-vb-set]'))) {
+      var c2 = el.closest('.card'); if (c2 && c2.classList.contains('is-locked')) { openPro(); return; }
+      var vid = el.getAttribute('data-vb-set'); state.vibeSel[vid] = parseInt(el.getAttribute('data-vb-lv'), 10); renderVibe(); return;
+    }
+    if ((el = e.target.closest('[data-glue-cat]'))) { state.glueCat = el.getAttribute('data-glue-cat'); state.gluePage = 1; renderGlue(); return; }
+    if ((el = e.target.closest('[data-lab-pick]'))) { labPick(parseInt(el.getAttribute('data-lab-pick'), 10)); return; }
+    if ((el = e.target.closest('[data-lab-next]'))) { var lab = state.lab; if (lab.idx + 1 >= lab.qs.length) { lab.done = true; } else { lab.idx++; lab.answered = false; lab.chosen = -1; } renderLab(); return; }
+    if ((el = e.target.closest('[data-lab-again]'))) { startLab(); return; }
+    if ((el = e.target.closest('[data-quiz-start]'))) { quizStart(el.getAttribute('data-quiz-start')); return; }
+    if ((el = e.target.closest('[data-quiz-back]'))) { state.quiz.view = 'levels'; renderQuiz(); return; }
+    if ((el = e.target.closest('[data-quiz-opt]'))) { quizPick(parseInt(el.getAttribute('data-quiz-opt'), 10)); return; }
+    if ((el = e.target.closest('[data-quiz-next]'))) { quizNext(); return; }
+    if ((el = e.target.closest('[data-quiz-share]'))) {
+      var sc = state.quiz.score, n = state.quiz.qs.length, lv = state.quiz.level;
+      var lvObj = QUIZ_LV.filter(function (x) { return x.id === lv; })[0];
+      var line = t('quizShareTitle') + ' — ' + t('quizShareLine', { lv: 'LV ' + lv.slice(2), name: t(lvObj.name), s: sc, n: n });
+      try { if (navigator.share) navigator.share({ title: t('quizShareTitle'), text: line }); else if (navigator.clipboard) { navigator.clipboard.writeText(line); } } catch (e) {}
+      toast(t('quizShareCopied')); return;
+    }
+    if ((el = e.target.closest('[data-rev-start]'))) { revStart(); return; }
+    if ((el = e.target.closest('[data-rev-show]'))) { state.review.revealed = true; renderReview(); return; }
+    if ((el = e.target.closest('[data-rev-grade]'))) { revGrade(el.getAttribute('data-rev-grade') === '1'); return; }
+    if ((el = e.target.closest('[data-rev-again]'))) { state.review.active = false; renderReview(); return; }
+    if ((el = e.target.closest('[data-quest-go]'))) { showTab(el.getAttribute('data-quest-go')); return; }
+    if ((el = e.target.closest('[data-open-vibelab]'))) { showTab('vibe'); setVibeMode('lab'); return; }
+    if ((el = e.target.closest('[data-open-srs]'))) { showTab('review'); return; }
+    if ((el = e.target.closest('[data-hf-open]'))) { hfOpen(state.tab === 'connectors' ? 'connectors' : state.tab); return; }
+    if ((el = e.target.closest('[data-hf-start]'))) { hfOpen(el.getAttribute('data-hf-start')); return; }
+    if ((el = e.target.closest('.more-btn'))) {
+      var m = el.id;
+      if (m === 'prMore') state.prPage++; else if (m === 'vocMore') state.vocPage++; else if (m === 'patMore') state.patPage++;
+      else if (m === 'survMore') state.survPage++; else if (m === 'vibeMore') state.vibePage++; else if (m === 'rizzMore') state.rizzPage++;
+      else if (m === 'textbookMore') state.tbPage++; else if (m === 'glueMore') state.gluePage++;
+      if (m === 'prMore') renderPron(); else if (m === 'vocMore') renderVocab(); else if (m === 'patMore') renderPatterns(); else if (m === 'survMore') renderSurvival();
+      else if (m === 'vibeMore') renderVibe(); else if (m === 'rizzMore') renderRizz(); else if (m === 'textbookMore') renderTextbook(); else if (m === 'glueMore') renderGlue();
+      return;
+    }
+    if ((el = e.target.closest('#gSearchBtn'))) { openSearch(); return; }
+    if ((el = e.target.closest('#gSearchClose')) || e.target.id === 'gSearchBackdrop') { closeSearch(); return; }
+    if ((el = e.target.closest('[data-gs-go]'))) { gsGo(el.getAttribute('data-gs-go')); return; }
+    if ((el = e.target.closest('#gMicBtn'))) { startMic(); return; }
+    if ((el = e.target.closest('.gs-item'))) { var g2 = e.target.closest('[data-gs-go]'); if (!g2) gsGo(el.getAttribute('data-gs-key')); return; }
+    if ((el = e.target.closest('#proTopBtn'))) { openPro(); return; }
+    if ((el = e.target.closest('#proCloseBtn')) || e.target.id === 'proBackdrop') { closePro(); return; }
+    if ((el = e.target.closest('#qaToggleBtn'))) { setPro(!state.pro); return; }
+    if ((el = e.target.closest('.price-card'))) { $$('.price-card').forEach(function (c) { c.classList.toggle('is-selected', c === el); c.setAttribute('aria-pressed', c === el ? 'true' : 'false'); }); return; }
+    if ((el = e.target.closest('#proCtaBtn'))) { toast(t('proCta')); return; }
+    if ((el = e.target.closest('#hfPlay'))) { if (HF.playing) { hfStop(); } else hfPlay(); return; }
+    if ((el = e.target.closest('#hfPrev'))) { HF.idx = Math.max(0, HF.idx - 1); hfStop(true); HF.playing = true; hfStep(); return; }
+    if ((el = e.target.closest('#hfNext'))) { HF.idx = Math.min(HF.list.length - 1, HF.idx + 1); hfStop(true); HF.playing = true; hfStep(); return; }
+    if ((el = e.target.closest('#hfSpeed'))) { HF.rate = HF.rate === 0.8 ? 1 : 0.8; hfRender(); return; }
+    if ((el = e.target.closest('#hfClose'))) { hfStop(); $('#hfBar').hidden = true; return; }
+    if ((el = e.target.closest('.card.is-locked')) || (e.target.closest('.surv-card.is-locked'))) { openPro(); return; }
+    if ((el = e.target.closest('#vocSearchClear'))) { state.vocQuery = ''; state.vocPage = 1; $('#vocSearch').value = ''; $('#vocSearchClear').hidden = true; renderVocab(); return; }
+    if ((el = e.target.closest('#patSearchClear'))) { state.patQuery = ''; state.patPage = 1; $('#patSearch').value = ''; $('#patSearchClear').hidden = true; renderPatterns(); return; }
+    if ((el = e.target.closest('#survSearchClear'))) { state.survQuery = ''; state.survPage = 1; $('#survSearch').value = ''; $('#survSearchClear').hidden = true; renderSurvival(); return; }
+  }
+  function onInput(e) {
+    var id = e.target && e.target.id;
+    if (id === 'vocSearch') { state.vocQuery = e.target.value; state.vocPage = 1; $('#vocSearchClear').hidden = !state.vocQuery; renderVocab(); }
+    else if (id === 'patSearch') { state.patQuery = e.target.value; state.patPage = 1; $('#patSearchClear').hidden = !state.patQuery; renderPatterns(); }
+    else if (id === 'survSearch') { state.survQuery = e.target.value; state.survPage = 1; $('#survSearchClear').hidden = !state.survQuery; renderSurvival(); }
+    else if (id === 'gSearchInput') { state.gsQuery = e.target.value; renderSearchResults(); }
+  }
+  function onChange(e) {
+    var id = e.target && e.target.id;
+    if (id === 'vocSearchClear') { state.vocQuery = ''; state.vocPage = 1; $('#vocSearch').value = ''; $('#vocSearchClear').hidden = true; renderVocab(); }
+    else if (id === 'patSearchClear') { state.patQuery = ''; state.patPage = 1; $('#patSearch').value = ''; $('#patSearchClear').hidden = true; renderPatterns(); }
+    else if (id === 'survSearchClear') { state.survQuery = ''; state.survPage = 1; $('#survSearch').value = ''; $('#survSearchClear').hidden = true; renderSurvival(); }
+  }
+  function onRange(e) {
+    var id = e.target && e.target.getAttribute('data-vb-range'); if (!id) return;
+    state.vibeSel[id] = parseInt(e.target.value, 10); renderVibe();
+  }
+  function onKey(e) { if (e.key === 'Escape') { if (!$('#gSearchModal').hidden) closeSearch(); else if (!$('#proModal').hidden) closePro(); } }
+
+  /* ═══════════════ Boot ═══════════════ */
+  function boot() {
+    var savedLang = store.get(LS.lang); if (savedLang && LANGS.indexOf(savedLang) >= 0) state.lang = savedLang;
+    state.pro = store.get(LS.pro) === '1';
+    loadSaved(); loadSrs(); loadQuest(); touchStreak();
+    applyI18n(); fillCounts(); renderStreak(); renderQuest();
+    renderPron(); renderVocab(); renderPatterns(); renderSurvival(); renderDialects(); renderTextbook(); renderVibe(); renderRizz();
+    wallInit();
+    document.addEventListener('click', onClick);
+    document.addEventListener('input', onInput);
+    document.addEventListener('change', onChange);
+    document.addEventListener('input', onRange);
+    document.addEventListener('keydown', onKey);
+    /* close search when tapping mic-status area etc. — nothing else needed */
+    window.MalPopES = {
+      _setPro: setPro, state: state,
+      pronData: function () { return D.pron; }, vocabData: function () { return D.vocab; }, patternsData: function () { return D.patterns; },
+      survivalData: function () { return D.survival; }, dialectData: function () { return D.dialects; }, textbookData: function () { return D.textbook; },
+      vibeData: function () { return D.vibe; }, rizzData: function () { return D.rizz; }, glueData: function () { return window.MALPOP_ES_GLUE || null; },
+      gsIndex: buildIndex, showTab: showTab, setLang: setLang, srsAdd: srsAdd, srsDueList: srsDueList, speak: speak, openSearch: openSearch
+    };
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+})();

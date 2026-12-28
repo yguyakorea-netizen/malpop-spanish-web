@@ -1,0 +1,449 @@
+<!doctype html>
+<html lang="en" translate="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="google" content="notranslate">
+<meta name="theme-color" content="#FBF5EA">
+<meta name="description" content="MalPop Spanish v1.0 — learn real Spanish, one pop at a time. 45 sound &amp; stress cards (ñ · ll · rr · tildes), 500 essential words (10 categories × 50), 300 Core Patterns with 600 examples, 240 Travel Survival phrases for Spain and Latin America, 100 Spain vs Mexico/LatAm comparisons, 60 Textbook vs Real cards, 50 Vibe Slider politeness trios + 30 Love &amp; Rizz lines, 100 Glue Words (connectors · adverbs · fillers · tú ↔ usted pairs), a 🔁 Review Notebook (SRS 1·3·7·14 days), 🎧 Hands-free continuous listening, 🎙️ Pro voice search, a 5-level quiz, an instant search of 1,425 items, one-tap emergency numbers (112 · 911 · 091), a 9:16 travel emergency wallpaper and Klook travel links — in 10 UI languages: English, 한국어, 日本語, 中文, Tiếng Việt, ไทย, Français, Deutsch, Bahasa Indonesia and Português.">
+<title>MalPop Spanish — Real Spanish: Sounds, Vocab, Vibe, Patterns &amp; Survival</title>
+<link rel="canonical" href="https://es.malpop.com/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="MalPop Spanish">
+<meta property="og:url" content="https://es.malpop.com/">
+<meta property="og:title" content="MalPop Spanish — Real Spanish: Sounds, Vocab, Vibe, Patterns &amp; Survival">
+<meta property="og:description" content="MalPop Spanish v1.0 — 45 sounds &amp; stress · 500 vocab · 300 core patterns · 240 survival phrases · 100 Spain vs LatAm · 60 textbook vs real · 50 vibe trios · 30 rizz · 100 glue words · SRS Review · 🎧 Hands-free · 🎙️ voice search. Spain + Mexico/Latin America.">
+<meta property="og:image" content="https://es.malpop.com/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="MalPop Spanish v1.0 — 500 vocab · 300 patterns · 240 survival · 100 ES vs LatAm · 100 Glue Words · 50 Vibe · 30 Rizz · Hands-free audio">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="ko_KR">
+<meta property="og:locale:alternate" content="ja_JP">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta property="og:locale:alternate" content="vi_VN">
+<meta property="og:locale:alternate" content="th_TH">
+<meta property="og:locale:alternate" content="fr_FR">
+<meta property="og:locale:alternate" content="de_DE">
+<meta property="og:locale:alternate" content="id_ID">
+<meta property="og:locale:alternate" content="pt_BR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="MalPop Spanish — Real Spanish: Sounds, Vocab, Vibe, Patterns &amp; Survival">
+<meta name="twitter:description" content="45 sounds &amp; stress · 500 vocab · 300 patterns · 240 survival · 100 Spain vs LatAm · 60 textbook vs real · 50 vibe · 30 rizz · 100 glue words · Hands-free audio · voice search.">
+<meta name="twitter:image" content="https://es.malpop.com/assets/og-card.png">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+<link rel="icon" type="image/png" sizes="64x64" href="assets/favicon-64.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app">
+
+  <!-- Live site bar -->
+  <div class="webpreview-bar" role="note">
+    <a class="wp-back notranslate" href="https://malpop.com/" target="_blank" rel="noopener" translate="no">← MalPop</a>
+    <span class="wp-txt" data-i18n="wpText">es.malpop.com · v1.0</span>
+  </div>
+
+  <header class="top">
+    <div class="brand">
+      <img class="logo-img" src="assets/malpop-logo.webp" alt="MalPop app icon" width="32" height="32" decoding="async">
+      <span class="brand-name">Mal<span class="pop">Pop</span></span>
+      <span class="brand-sub">Spanish</span>
+    </div>
+    <div class="top-right">
+      <button class="gsearch-btn" type="button" id="gSearchBtn" data-i18n-aria="gsearchAria" aria-label="Search all tabs"><span aria-hidden="true">🔍</span> <span data-i18n="gsearchBtn">Search</span></button>
+      <button class="pro-pill" type="button" id="proTopBtn" aria-pressed="false"><span aria-hidden="true">👑</span> <span>Pro</span></button>
+    </div>
+  </header>
+
+  <!-- 10 learner UI languages: en · ko · ja · zh · vi · th · fr · de · id · pt -->
+  <div class="lang-bar-wrap">
+    <div class="lang-switch" role="group" id="langSwitch" data-i18n-aria="langAria">
+      <button class="lang-btn is-active" type="button" data-lang="en" id="langEn" aria-pressed="true" lang="en" title="English">EN</button>
+      <button class="lang-btn" type="button" data-lang="ko" id="langKo" aria-pressed="false" lang="ko" title="한국어">한국어</button>
+      <button class="lang-btn" type="button" data-lang="ja" id="langJa" aria-pressed="false" lang="ja" title="日本語">日本語</button>
+      <button class="lang-btn" type="button" data-lang="zh" id="langZh" aria-pressed="false" lang="zh" title="中文">中文</button>
+      <button class="lang-btn" type="button" data-lang="vi" id="langVi" aria-pressed="false" lang="vi" title="Tiếng Việt">VI</button>
+      <button class="lang-btn" type="button" data-lang="th" id="langTh" aria-pressed="false" lang="th" title="ไทย">ไทย</button>
+      <button class="lang-btn" type="button" data-lang="fr" id="langFr" aria-pressed="false" lang="fr" title="Français">FR</button>
+      <button class="lang-btn" type="button" data-lang="de" id="langDe" aria-pressed="false" lang="de" title="Deutsch">DE</button>
+      <button class="lang-btn" type="button" data-lang="id" id="langId" aria-pressed="false" lang="id" title="Bahasa Indonesia">ID</button>
+      <button class="lang-btn" type="button" data-lang="pt" id="langPt" aria-pressed="false" lang="pt" title="Português">PT</button>
+    </div>
+  </div>
+
+  <section class="hero" aria-label="Welcome">
+    <div class="hero-main">
+      <div class="mascot"><img src="assets/malpop-mascot.webp" alt="MalPopi, the MalPop mascot holding a Spanish flag" width="76" height="76" decoding="async"></div>
+      <div class="hero-txt">
+        <span class="streak" id="streakBadge">🔥 Day 1 streak</span>
+        <h1 id="heroTitle" data-i18n-html="heroTitle">Speak real Spanish,<br>one pop at a time.</h1>
+        <p class="hero-sub" id="heroSub" data-i18n="heroSub">45 sounds &amp; stress · 500 vocab · 300 patterns · 240 survival · 100 ES vs LatAm · 60 textbook vs real · 50 vibe · 30 rizz · 100 glue words · 🔁 SRS</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 🔥 Today's 3-Min Course (JS-rendered: streak · freeze · 3 steps · 7-day flame calendar) -->
+  <section class="quest" id="questBar" aria-label="Today's 3-Min Course" data-i18n-aria="questAria"></section>
+
+  <div class="tabs-wrap">
+    <nav class="mode-tabs" role="tablist" id="modeTabs" data-i18n-aria="tabAria">
+      <button class="mode-tab is-active" type="button" role="tab" aria-selected="true" data-tab="pron" id="tab-pron" data-i18n="tabPron">🔤 Sounds (45)</button>
+      <button class="mode-tab" type="button" role="tab" aria-selected="false" data-tab="vocab" id="tab-vocab" data-i18n="tabVocab">📚 Vocab (500)</button>
+      <button class="mode-tab" type="button" role="tab" aria-selected="false" data-tab="patterns" id="tab-patterns" data-i18n="tabPatterns">🧩 Patterns (300)</button>
+      <button class="mode-tab" type="button" role="tab" aria-selected="false" data-tab="survival" id="tab-survival" data-i18n="tabSurvival">🧳 Survival (240)</button>
+      <button class="mode-tab" type="button" role="tab" aria-selected="false" data-tab="dialects" id="tab-dialects" data-i18n="tabDialects">🌎 ES vs LatAm (100)</button>
+      <button class="mode-tab" type="button" role="tab" aria-selected="false" data-tab="textbook" id="tab-textbook" data-i18n="tabTextbook">📚 Textbook vs Real (60)</button>
+      <button class="mode-tab" type="button" role="tab" aria-selected="false" data-tab="vibe" id="tab-vibe" data-i18n="tabVibe">🌡️ Vibe &amp; Rizz (80)</button>
+      <button class="mode-tab pack-tab" type="button" role="tab" aria-selected="false" data-tab="connectors" id="tab-connectors" data-i18n="tabConnectors">🔗 Glue Words (100)</button>
+      <button class="mode-tab" type="button" role="tab" aria-selected="false" data-tab="review" id="tab-review" data-i18n="tabReview">🔁 Review</button>
+      <button class="mode-tab" type="button" role="tab" aria-selected="false" data-tab="quiz" id="tab-quiz" data-i18n="tabQuiz">🎮 Quiz · 5 LV</button>
+    </nav>
+  </div>
+
+  <main>
+    <!-- ═══════════ TAB 1 · SOUNDS, LETTERS & STRESS (45) ═══════════ -->
+    <section class="panel" id="panel-pron" role="tabpanel" aria-labelledby="tab-pron">
+      <div class="panel-head">
+        <h2 data-i18n="prTitle">Sounds, letters &amp; stress — 45 cards</h2>
+        <p data-i18n="prSub">The 27 letters, the sounds learners ask about (ñ · ll · rr · j · c/z) and the stress rules — tap 🔊 to hear the example at 1.0x, 0.8x or 3×.</p>
+      </div>
+      <div class="pills" id="prPills" aria-label="Group filter"></div>
+      <div class="cat-banner" id="prBanner"></div>
+      <div class="list-meta">
+        <span class="count" id="prCount">45 cards</span>
+        <span id="prHint" data-i18n="metaHint"></span>
+        <button class="hf-start" type="button" data-hf-start="pron" data-i18n="hfStart" data-i18n-aria="hfStartAria">🎧 Hands-free</button>
+      </div>
+      <div class="card-list" id="prList"></div>
+      <div class="more-row"><button class="more-btn" type="button" id="prMore" hidden></button></div>
+      <div class="empty" id="prEmpty" hidden></div>
+    </section>
+
+    <!-- ═══════════ TAB 2 · VOCAB (500) ═══════════ -->
+    <section class="panel" id="panel-vocab" role="tabpanel" aria-labelledby="tab-vocab" hidden>
+      <div class="panel-head">
+        <h2 data-i18n="vocTitle">Vocab — 500 essential words</h2>
+        <p data-i18n="vocSub">10 categories × 50 high-frequency words. Tap 🔊 to hear the word, then the example phrase at 1.0x or 0.8x. ⭐ saves for later.</p>
+      </div>
+      <div class="search-wrap">
+        <span class="search-ico" aria-hidden="true">🔍</span>
+        <input id="vocSearch" class="search-input" type="search" inputmode="search" autocomplete="off" spellcheck="false" data-i18n-ph="vocSearch" placeholder="Search Spanish, a meaning or your language…" aria-label="Search vocabulary">
+        <button id="vocSearchClear" class="search-clear" type="button" hidden data-i18n-aria="survClear" aria-label="Clear search">✕</button>
+      </div>
+      <div class="pills" id="vocPills" aria-label="Category filter"></div>
+      <div class="cat-banner" id="vocBanner"></div>
+      <div class="list-meta">
+        <span class="count" id="vocCount">500 words</span>
+        <span id="vocHint" data-i18n="metaHint"></span>
+        <button class="hf-start" type="button" data-hf-start="vocab" data-i18n="hfStart" data-i18n-aria="hfStartAria">🎧 Hands-free</button>
+      </div>
+      <div class="card-list" id="vocList"></div>
+      <div class="more-row"><button class="more-btn" type="button" id="vocMore" hidden></button></div>
+      <div class="empty" id="vocEmpty" hidden></div>
+    </section>
+
+    <!-- ═══════════ TAB 3 · CORE PATTERNS (300) ═══════════ -->
+    <section class="panel" id="panel-patterns" role="tabpanel" aria-labelledby="tab-patterns" hidden>
+      <div class="panel-head">
+        <h2 data-i18n="patTitle">Core Patterns — 300 formulas</h2>
+        <p data-i18n="patSub">Beginner 100 · Travel/Daily 100 · Polite/Natural 100. Swap the slots and speak — every pattern comes with two plug-and-play examples.</p>
+      </div>
+      <div class="search-wrap">
+        <span class="search-ico" aria-hidden="true">🔎</span>
+        <input id="patSearch" class="search-input" type="search" inputmode="search" autocomplete="off" spellcheck="false" data-i18n-ph="patSearch" placeholder="Search patterns, a meaning or your language…" aria-label="Search patterns">
+        <button id="patSearchClear" class="search-clear" type="button" hidden data-i18n-aria="survClear" aria-label="Clear search">✕</button>
+      </div>
+      <div class="pills" id="patPills" aria-label="Level filter"></div>
+      <div class="cat-banner" id="patBanner"></div>
+      <div class="list-meta">
+        <span class="count" id="patCount">300 patterns</span>
+        <span id="patHint" data-i18n="metaHint"></span>
+        <button class="hf-start" type="button" data-hf-start="patterns" data-i18n="hfStart" data-i18n-aria="hfStartAria">🎧 Hands-free</button>
+      </div>
+      <div class="card-list pat-list" id="patList"></div>
+      <div class="more-row"><button class="more-btn" type="button" id="patMore" hidden></button></div>
+      <div class="empty" id="patEmpty" hidden></div>
+    </section>
+
+    <!-- ═══════════ TAB 4 · TRAVEL SURVIVAL (240) ═══════════ -->
+    <section class="panel" id="panel-survival" role="tabpanel" aria-labelledby="tab-survival" hidden>
+      <div class="panel-head">
+        <h2 data-i18n="survTitle">Travel Survival — 240 phrases</h2>
+        <p data-i18n="survSub">7 real-life situations: airport 40 · hotel 40 · restaurant &amp; tapas 40 · shopping 30 · transport 30 · doctor 30 · emergency 30. Tap 🔊 to listen, 🐢 for slow, ⭐ to save for later.</p>
+      </div>
+
+      <!-- 🚨 Spain + Mexico emergency numbers — one-tap tel: (112 Europe/Spain · 911 Mexico · 091 Spain National Police) -->
+      <div class="emerg-bar" id="emergBar" role="group" data-i18n-aria="emergAria" aria-label="Spain and Mexico emergency numbers — tap to call">
+        <div class="emerg-head">
+          <span class="emerg-ico" aria-hidden="true">🚨</span>
+          <div class="emerg-txt"><b data-i18n="emergTitle">🚨 Emergency Numbers · Spain &amp; Mexico</b><small data-i18n="emergHint">Official numbers · tap to call</small></div>
+        </div>
+        <div class="emerg-grid">
+          <a class="emerg-btn" id="emerg112" href="tel:112" data-tel="112"><span class="emerg-def" aria-hidden="true">🇪🇺</span><span class="emerg-lbl" data-i18n="emerg112">112 · Spain &amp; Europe</span><b class="emerg-num">112</b></a>
+          <a class="emerg-btn" id="emerg911" href="tel:911" data-tel="911"><span class="emerg-def" aria-hidden="true">🇲🇽</span><span class="emerg-lbl" data-i18n="emerg911">911 · Mexico</span><b class="emerg-num">911</b></a>
+          <a class="emerg-btn" id="emerg091" href="tel:091" data-tel="091"><span class="emerg-def" aria-hidden="true">👮</span><span class="emerg-lbl" data-i18n="emerg091">091 · Spain Police</span><b class="emerg-num">091</b></a>
+        </div>
+      </div>
+
+      <!-- 🖼️ 9:16 travel emergency wallpaper generator — client-side canvas (1080×1920 PNG), zero server -->
+      <div class="wall-card" id="wallCard">
+        <div class="wall-head">
+          <span class="wall-ico" aria-hidden="true">🖼️</span>
+          <div class="wall-txt"><b data-i18n="wallTitle">🖼️ Travel Emergency Wallpaper · 9:16</b><small data-i18n="wallHint">Lock-screen PNG · 1080×1920 · generated on your device</small></div>
+        </div>
+        <p class="wall-opts-lbl" data-i18n="wallOptsLabel">Put on your lock screen</p>
+        <div class="wall-opts" id="wallOpts" role="group" data-i18n-aria="wallOptsAria" aria-label="Dietary and allergy phrases to include">
+          <label class="wall-chk"><input type="checkbox" data-wall-opt="nuts"><span data-i18n="wallOptNuts">🥜 No nuts</span></label>
+          <label class="wall-chk"><input type="checkbox" data-wall-opt="pork"><span data-i18n="wallOptPork">🐷 No pork</span></label>
+          <label class="wall-chk"><input type="checkbox" data-wall-opt="seafood"><span data-i18n="wallOptSeafood">🦐 No seafood</span></label>
+          <label class="wall-chk"><input type="checkbox" data-wall-opt="cilantro"><span data-i18n="wallOptCilantro">🌿 No cilantro</span></label>
+          <label class="wall-chk"><input type="checkbox" data-wall-opt="mild"><span data-i18n="wallOptMild">🌶️ Not spicy</span></label>
+        </div>
+        <input id="wallAddress" class="wall-addr" type="text" maxlength="70" autocomplete="off" spellcheck="false" data-i18n-ph="wallAddrPh" data-i18n-aria="wallAddrAria" placeholder="Hotel / stay address (optional)" aria-label="Hotel or stay address">
+        <div class="wall-actions">
+          <button class="btn-primary wall-dl" id="wallDownload" type="button" data-i18n="wallDownload">⬇️ Download PNG</button>
+          <button class="wall-share" id="wallShare" type="button" data-i18n="wallShare">📤 Share</button>
+        </div>
+        <canvas id="wallCanvas" class="wall-canvas" width="1080" height="1920" role="img" data-i18n-aria="wallPreviewAria" aria-label="Travel emergency wallpaper preview (9:16)"></canvas>
+        <p class="wall-status" id="wallStatus" aria-live="polite"></p>
+      </div>
+      <div class="klook-banner" id="klookBanner" role="note">
+        <span class="klook-ico" aria-hidden="true">🎟️</span>
+        <div class="klook-txt"><b data-i18n="klookBannerTitle">🎟️ Travel tickets &amp; tours · Klook</b><small data-i18n="klookBannerSub">Airport trains, Alhambra tickets and day tours in Spain and Mexico — book ahead on Klook.</small></div>
+        <a class="klook-cta" id="klookSurvival" href="https://saleinfo.co.kr/rO5HgH" target="_blank" rel="noopener noreferrer sponsored" data-affiliate="klook"><span data-i18n="klookBannerBtn">Book on Klook ↗</span></a>
+      </div>
+      <div class="search-wrap">
+        <span class="search-ico" aria-hidden="true">🔍</span>
+        <input id="survSearch" class="search-input" type="search" inputmode="search" autocomplete="off" spellcheck="false" data-i18n-ph="survSearch" placeholder="Search Spanish, a meaning or your language…" aria-label="Search phrases">
+        <button id="survSearchClear" class="search-clear" type="button" hidden data-i18n-aria="survClear" aria-label="Clear search">✕</button>
+      </div>
+      <div class="pills" id="survPills" aria-label="Category filter"></div>
+      <div class="cat-banner" id="survBanner"></div>
+      <div class="list-meta">
+        <span class="count" id="survCount">240 phrases</span>
+        <span id="survHint" data-i18n="metaHint"></span>
+        <button class="hf-start" type="button" data-hf-start="survival" data-i18n="hfStart" data-i18n-aria="hfStartAria">🎧 Hands-free</button>
+      </div>
+      <div class="card-list" id="survList"></div>
+      <div class="more-row"><button class="more-btn" type="button" id="survMore" hidden></button></div>
+      <div class="empty" id="survEmpty" hidden></div>
+      <p class="kit-affiliate" id="survAffiliate" data-i18n="kitAffiliate">Affiliate link: we may earn a small commission at no extra cost to you.</p>
+    </section>
+
+    <!-- ═══════════ TAB 5 · SPAIN vs MEXICO / LATAM (100) ═══════════ -->
+    <section class="panel" id="panel-dialects" role="tabpanel" aria-labelledby="tab-dialects" hidden>
+      <div class="panel-head">
+        <h2 data-i18n="dialTitle">Spain vs Mexico / LatAm — 100 comparisons</h2>
+        <p data-i18n="dialSub">Everyday words · phrases · grammar · slang. Same meaning, different side of the Atlantic — tap a card for the full note.</p>
+      </div>
+      <div class="pills" id="dialPills" aria-label="Category filter"></div>
+      <div class="cat-banner" id="dialBanner"></div>
+      <div class="list-meta">
+        <span class="count" id="dialCount">100</span>
+        <span id="dialHint" data-i18n="metaHint"></span>
+      </div>
+      <div class="card-list cmp-list" id="dialList"></div>
+      <div class="empty" id="dialEmpty" hidden data-i18n="dialEmpty">No comparisons in this category yet.</div>
+    </section>
+
+    <!-- ═══════════ TAB 6 · TEXTBOOK vs REAL (60) ═══════════ -->
+    <section class="panel" id="panel-textbook" role="tabpanel" aria-labelledby="tab-textbook" hidden>
+      <div class="panel-head">
+        <h2 data-i18n="textbookTitle">Textbook vs Real Spanish — 60 cards</h2>
+        <p data-i18n="textbookSub">What the textbook teaches… and what Spanish speakers actually say in Spain and Latin America.</p>
+      </div>
+      <div class="list-meta">
+        <span class="count" id="textbookCount">60</span>
+        <span id="textbookHint" data-i18n="metaHint"></span>
+        <button class="hf-start" type="button" data-hf-start="textbook" data-i18n="hfStart" data-i18n-aria="hfStartAria">🎧 Hands-free</button>
+      </div>
+      <div class="card-list" id="textbookList"></div>
+      <div class="more-row"><button class="more-btn" type="button" id="textbookMore" hidden></button></div>
+    </section>
+
+    <!-- ═══════════ TAB 7 · VIBE SLIDER (50) + RIZZ (30) + LAB QUIZ ═══════════ -->
+    <section class="panel" id="panel-vibe" role="tabpanel" aria-labelledby="tab-vibe" hidden>
+      <div class="panel-head">
+        <h2 id="vibeTitleEl" data-i18n="vibeTitle">Vibe Slider — 50 politeness trios</h2>
+        <p id="vibeSubEl" data-i18n="vibeSub">One situation at three social temperatures: casual → polite → formal. Move the slider and hear the difference.</p>
+      </div>
+      <div class="seg" role="group" id="vibeSeg" data-i18n-aria="vibeSegAria">
+        <button class="seg-btn is-active" type="button" data-vibe-mode="slider" id="vibeSegSlider" aria-pressed="true" data-i18n="vibeSegSlider">🌡️ Slider · 50</button>
+        <button class="seg-btn" type="button" data-vibe-mode="rizz" id="vibeSegRizz" aria-pressed="false" data-i18n="vibeSegRizz">💘 Love &amp; Rizz · 30</button>
+        <button class="seg-btn" type="button" data-vibe-mode="lab" id="vibeSegLab" aria-pressed="false" data-i18n="vibeSegLab">🌡️ Lab Quiz</button>
+      </div>
+      <div id="vibeSliderWrap">
+        <div class="pills" id="vibePills" aria-label="Category filter"></div>
+        <div class="cat-banner" id="vibeBanner"></div>
+        <div class="list-meta">
+          <span class="count" id="vibeCount">50</span>
+          <span id="vibeHint" data-i18n="metaHint"></span>
+          <button class="hf-start" type="button" data-hf-start="vibe" data-i18n="hfStart" data-i18n-aria="hfStartAria">🎧 Hands-free</button>
+        </div>
+        <div class="card-list" id="vibeList"></div>
+        <div class="more-row"><button class="more-btn" type="button" id="vibeMore" hidden></button></div>
+        <div class="empty" id="vibeEmpty" hidden></div>
+      </div>
+      <div id="labWrap" hidden><div id="labRoot"></div></div>
+      <div id="rizzWrap" hidden>
+        <div class="pills" id="rizzPills" aria-label="Group filter"></div>
+        <div class="cat-banner" id="rizzBanner"></div>
+        <div class="list-meta">
+          <span class="count" id="rizzCount">30</span>
+          <span id="rizzHint" data-i18n="metaHint"></span>
+          <button class="hf-start" type="button" data-hf-start="rizz" data-i18n="hfStart" data-i18n-aria="hfStartAria">🎧 Hands-free</button>
+        </div>
+        <div class="card-list" id="rizzList"></div>
+        <div class="more-row"><button class="more-btn" type="button" id="rizzMore" hidden></button></div>
+        <div class="empty" id="rizzEmpty" hidden></div>
+      </div>
+    </section>
+
+    <!-- ═══════════ TAB 8 · GLUE WORDS (100) ═══════════ -->
+    <section class="panel" id="panel-connectors" role="tabpanel" aria-labelledby="tab-connectors" hidden>
+      <h2 class="sr-only" data-i18n="tabConnectors">🔗 Glue Words (100)</h2>
+      <header class="parity-hero glue-hero">
+        <span class="parity-hero-kicker" data-i18n="glueHeroKicker">🔗 GLUE WORDS · 100 CONNECTORS, ADVERBS &amp; FILLERS</span>
+        <h3 class="parity-hero-title" data-i18n="glueHeroTitle">The little words that glue a sentence together</h3>
+        <p class="parity-hero-sub" data-i18n="glueHeroSub">100 glue words — connectors, adverbs, fillers and tú ↔ usted pairs. Each card gives a one-line plain meaning and a real example.</p>
+        <span class="parity-hero-stats" data-i18n="glueHeroStats">100 glue words · 4 categories · 16 sample words</span>
+      </header>
+      <div class="glue-guide" id="glueGuide" role="note">
+        <div class="glue-guide-head"><span class="glue-guide-ico" aria-hidden="true">🔎</span><b data-i18n="glueGuideTitle">What is it? — plain and simple</b></div>
+        <ul class="glue-guide-list">
+          <li><span class="glue-g-ico" aria-hidden="true">🔗</span><span class="glue-g-txt"><b data-i18n="glueCat_conector">Connectors</b><em data-i18n="glueGuide_conector">Sentence glue — words like pero and porque that stick two sentences together, like glue.</em></span></li>
+          <li><span class="glue-g-ico" aria-hidden="true">✨</span><span class="glue-g-txt"><b data-i18n="glueCat_adverbio">Adverbs</b><em data-i18n="glueGuide_adverbio">A light touch that decorates an action or feeling — like ya or casi.</em></span></li>
+          <li><span class="glue-g-ico" aria-hidden="true">🗣️</span><span class="glue-g-txt"><b data-i18n="glueCat_muletilla">Fillers</b><em data-i18n="glueGuide_muletilla">A natural cushion word while you get your words out — like bueno or pues.</em></span></li>
+          <li><span class="glue-g-ico" aria-hidden="true">⚖️</span><span class="glue-g-txt"><b data-i18n="glueCat_pair">Tú ↔ Usted</b><em data-i18n="glueGuide_pair">The same sentence to a friend and to a stranger — ¿Cómo estás? ↔ ¿Cómo está usted?</em></span></li>
+        </ul>
+      </div>
+      <div class="pills parity-pills" id="gluePills" aria-label="Category filter"></div>
+      <div class="list-meta">
+        <span class="count" id="glueCount">100 words</span>
+        <span id="glueMetaHint" data-i18n="glueMetaHint">16 sample words open to try · 84 more with Pro</span>
+        <button class="hf-start" type="button" data-hf-start="connectors" data-i18n="hfStart" data-i18n-aria="hfStartAria">🎧 Hands-free</button>
+      </div>
+      <p class="parity-data-note" id="glueDataNote" hidden data-i18n="glueDataNote">One-line meanings and examples are shown in English.</p>
+      <div id="glueProNote" hidden></div>
+      <div class="card-list parity-list" id="glueList"></div>
+      <div class="more-row"><button class="more-btn" type="button" id="glueMore" hidden></button></div>
+      <div class="empty" id="glueEmpty" hidden data-i18n="glueEmpty">No glue words match that filter.</div>
+    </section>
+
+    <!-- ═══════════ TAB 9 · 🔁 REVIEW NOTEBOOK (SRS) ═══════════ -->
+    <section class="panel" id="panel-review" role="tabpanel" aria-labelledby="tab-review" hidden>
+      <div id="reviewRoot"></div>
+    </section>
+
+    <!-- ═══════════ TAB 10 · 5-LEVEL QUIZ ═══════════ -->
+    <section class="panel" id="panel-quiz" role="tabpanel" aria-labelledby="tab-quiz" hidden>
+      <div id="quizLevels"></div>
+      <div id="quizPlay" hidden></div>
+      <div id="quizResult" hidden></div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p class="foot-brand"><b>Mal<span class="pop">Pop</span></b> Spanish v1.0</p>
+    <p class="foot-terms" data-i18n="footTerms">Terms</p>
+    <p class="foot-links">
+      <a href="privacy.html" data-i18n="footPrivacy">Privacy Policy</a>
+      <span>·</span>
+      <a href="mailto:onviatrading365@gmail.com" data-i18n="footContact">Contact</a>
+    </p>
+    <p class="foot-copy" data-i18n="footCopy">© 2026 Onvia Trading Inc. · MalPop Spanish v1.0</p>
+  </footer>
+</div>
+
+<!-- Pro modal -->
+<div class="modal" id="proModal" hidden role="dialog" aria-modal="true" aria-labelledby="proTitle">
+  <div class="modal-backdrop" id="proBackdrop"></div>
+  <div class="sheet" role="document">
+    <button class="sheet-close" id="proCloseBtn" type="button" data-i18n-aria="close" aria-label="Close">✕</button>
+    <div class="sheet-head">
+      <span class="sheet-ico" aria-hidden="true">👑</span>
+      <h2 id="proTitle" data-i18n="proTitle">MalPop Pro</h2>
+      <p data-i18n="proSub">Unlock every PRO word, phrase, pattern, comparison card, textbook-vs-real card, vibe set and rizz line.</p>
+    </div>
+    <p class="pro-note" id="proNote"></p>
+    <div class="price-grid">
+      <button class="price-card" type="button" data-plan="monthly" aria-pressed="false">
+        <span class="price-tag" data-i18n="priceMonthly">Monthly</span>
+        <span class="price"><b>$6.99</b><small data-i18n="perMo">/mo</small></span>
+        <span class="price-sub" data-i18n="priceMonthlySub">Cancel anytime</span>
+      </button>
+      <button class="price-card is-selected" type="button" data-plan="yearly" aria-pressed="true">
+        <span class="ribbon" data-i18n="saveBadge">SAVE 40%</span>
+        <span class="price-tag" data-i18n="priceYearly">Yearly</span>
+        <span class="price"><b>$49.99</b><small data-i18n="perYr">/yr</small></span>
+        <span class="price-sub" data-i18n="priceYearlySub">7-day trial at launch · $4.17/mo</span>
+      </button>
+      <button class="price-card price-card-wide" type="button" data-plan="lifetime" aria-pressed="false">
+        <span class="price-tag" data-i18n="priceLifetime">Launch Lifetime</span>
+        <span class="price"><b>$24.99</b><small data-i18n="once">once</small></span>
+        <span class="price-sub" data-i18n="priceLifetimeSub">Launch price · keep forever</span>
+      </button>
+    </div>
+    <button class="btn-primary big pro-cta" id="proCtaBtn" type="button" data-i18n="proCta">Pro opens at Google Play launch</button>
+    <p class="pro-fine" data-i18n="proFine">This web preview is open to browse. Pro unlocks with Google Play billing when the app launches.</p>
+    <button class="qa-link" id="qaToggleBtn" type="button">QA preview: unlock everything on this device</button>
+  </div>
+</div>
+
+<!-- Global instant search (all tabs at once) -->
+<div class="modal" id="gSearchModal" hidden role="dialog" aria-modal="true" aria-labelledby="gSearchTitle">
+  <div class="modal-backdrop" id="gSearchBackdrop"></div>
+  <div class="sheet gs-sheet" role="document">
+    <button class="sheet-close" id="gSearchClose" type="button" data-i18n-aria="close" aria-label="Close">✕</button>
+    <h2 id="gSearchTitle" class="gs-title" data-i18n="gsearchTitle">🔍 Search everything</h2>
+    <div class="search-wrap gs-search-wrap">
+      <span class="search-ico" aria-hidden="true">🔍</span>
+      <input id="gSearchInput" class="search-input" type="search" inputmode="search" autocomplete="off" spellcheck="false" data-i18n-ph="gsearchPh" placeholder="Search Spanish or your language…" aria-label="Search all tabs">
+      <button id="gMicBtn" class="mic-btn" type="button" data-i18n-aria="micAria" aria-label="Voice search" aria-pressed="false"><span aria-hidden="true">🎙️</span><span class="mic-pro" aria-hidden="true">👑</span></button>
+    </div>
+    <p class="gs-meta" id="gsMeta" aria-live="polite"></p>
+    <p class="gs-mic-row"><span id="gsMicStatus" class="gs-mic-status" hidden><i class="mic-dot" aria-hidden="true"></i><span data-i18n="micListening">Listening…</span></span></p>
+    <div class="gs-results" id="gsResults"></div>
+  </div>
+</div>
+
+<!-- 🎧 Hands-free continuous listening — fixed bottom mini player -->
+<div class="hf-bar" id="hfBar" hidden role="region" aria-label="Hands-free player">
+  <div class="hf-info">
+    <span class="hf-label" data-i18n="hfLabel">Hands-free</span>
+    <span class="hf-step" id="hfStep">Spanish</span>
+    <span class="hf-count" id="hfCount">1 / 1</span>
+  </div>
+  <div class="hf-now">
+    <div class="hf-zh notranslate" id="hfZh" lang="es-ES" translate="no"></div>
+    <div class="hf-py notranslate" id="hfPy" lang="es-ES" translate="no"></div>
+    <div class="hf-mean" id="hfMean"></div>
+  </div>
+  <div class="hf-ctrl">
+    <button class="hf-btn" id="hfPrev" type="button" data-i18n-aria="hfPrev" aria-label="Previous sentence">⏮</button>
+    <button class="hf-btn hf-play" id="hfPlay" type="button" aria-label="Play" aria-pressed="false">▶</button>
+    <button class="hf-btn" id="hfNext" type="button" data-i18n-aria="hfNext" aria-label="Next sentence">⏭</button>
+    <button class="hf-btn hf-speed" id="hfSpeed" type="button" data-i18n-aria="hfSpeed" aria-label="Speed">1.0x</button>
+    <button class="hf-btn hf-close" id="hfClose" type="button" data-i18n-aria="hfClose" aria-label="Close player">✕</button>
+  </div>
+  <p class="hf-trial" id="hfTrial" hidden></p>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="data-pron.js"></script>
+<script src="data-vocab.js"></script>
+<script src="data-patterns.js"></script>
+<script src="data-survival.js"></script>
+<script src="data-dialects.js"></script>
+<script src="data-textbook.js"></script>
+<script src="data-vibe.js"></script>
+<script src="data-rizz.js"></script>
+<script src="i18n.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

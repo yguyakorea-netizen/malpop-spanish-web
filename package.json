@@ -1,0 +1,12 @@
+{
+  "name": "malpop-spanish-web",
+  "version": "1.0.0",
+  "private": true,
+  "description": "MalPop Spanish — es.malpop.com v1.0. 1,425 items: 45 sounds & stress · 500 vocab · 300 core patterns · 240 travel survival · 100 Spain vs LatAm · 60 textbook vs real · 50 vibe trios · 30 rizz · 100 glue words. 10 learner UI languages.",
+  "scripts": {
+    "qa": "python3 qa/verify_v1.py",
+    "serve": "python3 -m http.server 8080"
+  },
+  "license": "UNLICENSED",
+  "author": "Onvia Trading Inc."
+}

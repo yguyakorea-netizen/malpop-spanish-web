@@ -1,0 +1,183 @@
+MalPop Spanish v1.0 — QA report
+PASS 175 / 175
+
+PASS data · counts 45/500/300/240/100/60/50/30/100 — {'pron': 45, 'voc': 500, 'pat': 300, 'surv': 240, 'dial': 100, 'tb': 60, 'vb': 50, 'rz': 30, 'glue': 100}
+PASS data · search index = 1,425 — 1425
+PASS data · index groups (45·500·300·240·100·60·50·30·100) — {'pron': 45, 'vocab': 500, 'patterns': 300, 'survival': 240, 'dialects': 100, 'textbook': 60, 'vibe': 50, 'rizz': 30, 'glue': 100}
+PASS pron · groups 27 alphabet + 12 sound + 6 stress — [27, 12, 6]
+PASS pron · unique 45 ids / 45 big / 45 examples / 4-lang — (45, 45, 45, True)
+PASS pron · ñ · ll · rr present — (True, True, True)
+PASS vocab · 10 cats × 50 — ['saludos:50', 'comida:50', 'bebida:50', 'viaje:50', 'hotel:50', 'compras:50', 'gente:50', 'tiempo:50', 'salud:50', 'verbos:50']
+PASS vocab · unique 500 ids / 500 es / 4-lang — (500, 500, True)
+PASS vocab · sample 50 (5/cat) · pro 450 — (50, 450, [5, 5, 5, 5, 5, 5, 5, 5, 5, 5])
+PASS patterns · 3 levels × 100 — ['beginner:100', 'travel:100', 'daily:100']
+PASS patterns · unique 300 ids / 300 formulas — (300, 300)
+PASS patterns · 600 unique examples (2 each) — (600, 600)
+PASS patterns · 4-lang slot/nuance/examples — True
+PASS patterns · sample 30 (10/lv) · pro 270 — (30, 270, [10, 10, 10])
+PASS survival · 7 cats 40/40/40/30/30/30/30 — ['airport:40', 'hotel:40', 'food:40', 'shop:30', 'transport:30', 'health:30', 'emergency:30']
+PASS survival · unique 240 ids / 240 phrases / 4-lang — (240, 240, True)
+PASS survival · sample 35 (5/cat) · pro 205 — (35, 205, [5, 5, 5, 5, 5, 5, 5])
+PASS dialects · 4 cats 30/25/25/20 — ['palabra:30', 'frase:25', 'gramatica:25', 'jerga:20']
+PASS dialects · unique 100 ids / 100 pairs / all differ — (100, 100, 100)
+PASS dialects · 4-lang scene/meaning/note — True
+PASS dialects · sample 20 (5/cat) · pro 80 — (20, 80)
+PASS textbook · 60 unique / 60 real lines / differ from textbook — (60, 60, 60)
+PASS textbook · 4-lang scene/meaning/note — True
+PASS textbook · sample 12 · pro 48 — (12, 48)
+PASS vibe · 10 cats × 5 — ['greeting:5', 'cafe:5', 'shopping:5', 'request:5', 'refusal:5', 'friends:5', 'restaurant:5', 'transport:5', 'phone:5', 'opinion:5']
+PASS vibe · 50 ids / 150 unique level lines / 3 levels — (50, 150, 150)
+PASS vibe · 4-lang scene + 150 meaning lines — True
+PASS vibe · sample 10 · pro 40 — (10, 40)
+PASS rizz · 3 groups × 10 / 30 unique / 4-lang — ['cute:10', 'smooth:10', 'sincere:10']
+PASS rizz · sample 6 · pro 24 — (6, 24)
+PASS glue · 4 cats × 25 (conector · adverbio · muletilla · pair) — ['conector:25', 'adverbio:25', 'muletilla:25', 'pair:25']
+PASS glue · 100 unique ids / 100 es / 100 examples — (100, 100, 100)
+PASS glue · 25 tú↔usted pairs have polite form + 4-lang meaning — (25, True)
+PASS glue · 4-lang t/easy/ex + 4-lang guide — (True, True)
+PASS glue · sample 16 (4/cat, one cat at least) · pro 84 — (16, 84, [4, 4, 4, 4])
+PASS html · translate="no" + notranslate elements
+PASS cream #FBF5EA app background — rgb(251, 245, 234)
+PASS top bar ← MalPop → https://malpop.com/
+PASS 10 UI language buttons
+PASS 10 mode tabs
+PASS CNAME file = es.malpop.com
+PASS favicon / manifest / og image present
+PASS no third-party brand mention in page text
+PASS no fake FREE/무료/gratis text (desktop)
+PASS desktop tab pron visible · overflow 0 — overflow=0
+PASS desktop tab vocab visible · overflow 0 — overflow=0
+PASS desktop tab patterns visible · overflow 0 — overflow=0
+PASS desktop tab survival visible · overflow 0 — overflow=0
+PASS desktop tab dialects visible · overflow 0 — overflow=0
+PASS desktop tab textbook visible · overflow 0 — overflow=0
+PASS desktop tab vibe visible · overflow 0 — overflow=0
+PASS desktop tab connectors visible · overflow 0 — overflow=0
+PASS desktop tab review visible · overflow 0 — overflow=0
+PASS desktop tab quiz visible · overflow 0 — overflow=0
+PASS pron · show-more reaches 45 cards — (9, 45)
+PASS pron · stress filter = 6 cards — 6
+PASS vocab · 10 category pills + all + saved — 12
+PASS vocab · comida → 50 cards after show-more — 50
+PASS vocab · search "café" gives matches — 11
+PASS vocab · clear button resets search — 12
+PASS vocab · pro mode: 12 cards on page 1, 0 locked, 12 badges — (0, 12)
+PASS patterns · 3 level pills + all
+PASS patterns · beginner filter = 100 — 100 patterns
+PASS patterns · search "¿Dónde" matches — 6
+PASS patterns · card has formula + 2 examples + 4 actions
+PASS survival · emergency tel: 112 · 911 · 091 — ['tel:112|112', 'tel:911|911', 'tel:091|091']
+PASS survival · Klook affiliate link (https://saleinfo.co.kr/rO5HgH, sponsored, _blank)
+PASS survival · 9:16 wallpaper canvas 1080×1920 drawn — {'w': 1080, 'h': 1920, 'nonBg': 713, 'url': 232846}
+PASS survival · wallpaper redraws with options + address — (232846, 281582)
+PASS survival · Share button present
+PASS survival · 7 cat pills + all + saved — 9
+PASS survival · food filter = 40 — 40 phrases
+PASS survival · star saves to Saved pill — ⭐ Saved · 1
+PASS dialects · 100 cards, 0 open by default — 100
+PASS dialects · accordion opens with 🇪🇸/🇲🇽 rows + meaning + note
+PASS dialects · accent flags label
+PASS textbook · 12 per page with textbook + real rows — 12
+PASS vibe · 50 cards, 10 on page 1 with slider
+PASS vibe · slider valve switches tone line — ('¡Qué alegría verte! ¿Qué tal todo?', '¡Hombre, cuánto tiempo!')
+PASS vibe · rizz mode → 12 cards on page 1 of 30 — 12
+PASS vibe · lab shows a scene + 3 options
+PASS vibe lab Q1 shows feedback
+PASS vibe lab Q2 shows feedback
+PASS vibe lab Q3 shows feedback
+PASS vibe lab Q4 shows feedback
+PASS vibe lab Q5 shows feedback
+PASS vibe lab result screen — 🎉
+Lab complete!
+
+2 / 5 correct
+
+Play again
+PASS vibe lab wrong answers auto-added to SRS
+PASS glue · guide box + 5 pills — 5
+PASS glue · 12 cards on page 1 · SAMPLE badges
+PASS glue · card has easy line + example
+PASS glue · pair filter → 25 cards with tú/usted rows — 25 words
+PASS glue · bookmark toggle saved — 🔖 Bookmarked
+PASS review · due count 1 + Start button + 1 row — 1 due today
+PASS review · card shows front + Show meaning
+PASS review · meaning revealed + Got it / Forgot
+PASS review · Got it → box 1 · next due +3 days — {'box': 1, 'due': '2026-12-31'}
+PASS review · completion screen — 🎉 Review complete!  Come back tomorrow for the next box.  Re
+PASS review · Forgot → box 0 · next due +1 day — ('survival:sv-food-01', {'box': 0, 'due': '2026-12-29'})
+PASS quiz · 5 level cards
+PASS quiz · lv1 shows 4 options + big prompt
+PASS quiz · answer reveals feedback + next button
+PASS quiz · result card + best score saved — 2 / 8 correct
+PASS quiz · best score shown on level card — Best 2/8
+PASS quest · quiz step marked done after quiz
+PASS tts · es-ES 1.0x / 0.8x / 3× loop (1.0, 0.8, 1.0) — [(1, 'es-ES'), (0.8, 'es-ES'), (1, 'es-ES'), (0.8, 'es-ES'), (1, 'es-ES')]
+PASS hands-free · bar opens · sentence 1 shown — 1 / 45
+PASS hands-free · speaks Spanish → meaning → slow — [{'text': 'agua', 'lang': 'es-ES', 'rate': 1}, {'text': 'water', 'lang': 'es-ES', 'rate': 1}]
+PASS hands-free · close hides bar
+PASS search · modal opens with total index 1,425 — 1425
+PASS search · "café" shows results + count text — 34 results
+PASS search · "pluma" → vocab+cmp hits — 1 results
+PASS search · no-match message — No matches — try another word.
+PASS search · group badges are translated labels (no raw gs* keys) — ['🔤 Sounds', '🧩 Patterns', '🌡️ Vibe', '🔗 Glue Words']
+PASS search · "Open tab ›" jumps to the tab (glue → connectors) — pron
+PASS search · mic is Pro-gated (non-pro opens Pro modal)
+PASS pro modal · QA unlock → pro true · modal closed
+PASS search · mic (Pro) listens in learner language (en-US) → query filled — ['en-US']
+PASS search · Escape closes modal
+PASS pro modal · 3 price cards $6.99 / $49.99 / $24.99
+PASS lang en · no "undefined" · no raw keys · no empty headings — (False, False, 0)
+PASS lang en · banned word 0
+PASS lang ko · no "undefined" · no raw keys · no empty headings — (False, False, 0)
+PASS lang ko · banned word 0
+PASS lang ko · tab label localized — 📚 단어 (500)
+PASS lang ja · no "undefined" · no raw keys · no empty headings — (False, False, 0)
+PASS lang ja · banned word 0
+PASS lang ja · tab label localized — 📚 単語 (500)
+PASS lang zh · no "undefined" · no raw keys · no empty headings — (False, False, 0)
+PASS lang zh · banned word 0
+PASS lang vi · no "undefined" · no raw keys · no empty headings — (False, False, 0)
+PASS lang vi · banned word 0
+PASS lang vi · tab label localized — 📚 Từ vựng (500)
+PASS lang th · no "undefined" · no raw keys · no empty headings — (False, False, 0)
+PASS lang th · banned word 0
+PASS lang th · tab label localized — 📚 คำศัพท์ (500)
+PASS lang fr · no "undefined" · no raw keys · no empty headings — (False, False, 0)
+PASS lang fr · banned word 0
+PASS lang fr · tab label localized — 📚 Vocabulaire (500)
+PASS lang de · no "undefined" · no raw keys · no empty headings — (False, False, 0)
+PASS lang de · banned word 0
+PASS lang de · tab label localized — 📚 Wortschatz (500)
+PASS lang id · no "undefined" · no raw keys · no empty headings — (False, False, 0)
+PASS lang id · banned word 0
+PASS lang id · tab label localized — 📚 Kosakata (500)
+PASS lang pt · no "undefined" · no raw keys · no empty headings — (False, False, 0)
+PASS lang pt · banned word 0
+PASS lang pt · tab label localized — 📚 Vocabulário (500)
+PASS search · mic follows UI language (ko → ko-KR) — ['ko-KR']
+PASS i18n · every DOM key exists in all 10 languages — []
+PASS color-scheme light only — dark emulation keeps cream — rgb(251, 245, 234)
+PASS desktop · console errors 0 — []
+PASS desktop · page errors 0 — []
+PASS desktop · failed requests 0 — []
+PASS desktop · broken images 0 — []
+PASS desktop · mascot + logo images loaded — 2
+PASS mobile · 10 tabs in 2 columns (5 rows) — (2, 2)
+PASS mobile · 10 language buttons in 5 × 2 grid — (5, 5)
+PASS mobile · no horizontal overflow on load — 0
+PASS mobile tab pron · overflow 0 (doc + widest child) — doc=0 widest=186
+PASS mobile tab vocab · overflow 0 (doc + widest child) — doc=0 widest=1250
+PASS mobile tab patterns · overflow 0 (doc + widest child) — doc=0 widest=175
+PASS mobile tab survival · overflow 0 (doc + widest child) — doc=0 widest=954
+PASS mobile tab dialects · overflow 0 (doc + widest child) — doc=0 widest=436
+PASS mobile tab textbook · overflow 0 (doc + widest child) — doc=0 widest=0
+PASS mobile tab vibe · overflow 0 (doc + widest child) — doc=0 widest=1320
+PASS mobile tab connectors · overflow 0 (doc + widest child) — doc=0 widest=230
+PASS mobile tab review · overflow 0 (doc + widest child) — doc=0 widest=0
+PASS mobile tab quiz · overflow 0 (doc + widest child) — doc=0 widest=0
+PASS mobile · no "undefined" / banned words
+PASS mobile · console errors 0 — []
+PASS mobile lang ko · overflow 0
+PASS mobile lang ja · overflow 0
+PASS mobile lang th · overflow 0
+PASS preview composite written — /workspace/downloads/malpop-es-v1-0-preview-2026-12-28.png 626827
