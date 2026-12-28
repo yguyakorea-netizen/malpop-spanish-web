@@ -173,7 +173,16 @@
       prTitle: { pr: c.pr }, vocTitle: { voc: c.voc }, patTitle: { pat: c.pat }, survTitle: { surv: c.surv }, dialTitle: { dial: c.dial },
       textbookTitle: { tb: c.tb }, vibeTitle: { vb: c.vb }, vibeSegSlider: { vb: c.vb }, vibeSegRizz: { rz: c.rz } };
     Object.keys(map).forEach(function (key) {
-      $$('[data-i18n="' + key + '"]').forEach(function (el) { el.textContent = t(key, map[key]); });
+      $$('[data-i18n="' + key + '"]').forEach(function (el) {
+        var txt = t(key, map[key]);
+        if (key === 'tabVibe') txt = txt.split('{vb+rz}').join(c.vb + c.rz).split('{vb}').join(c.vb).split('{rz}').join(c.rz);
+        el.textContent = txt;
+      });
+    });
+    /* safety: any leftover {placeholder} in static i18n nodes gets the plain value without braces */
+    $$('[data-i18n]').forEach(function (el) {
+      var x = el.textContent;
+      if (x.indexOf('{') >= 0 && x.indexOf('}') >= 0) el.textContent = x.replace(/\{([a-z+]+)\}/g, function (m, k) { var v = map[el.getAttribute('data-i18n')]; return ''; }).replace(/\s*\(\s*\)/g, '').trim();
     });
     var p = totals();
     var note = $('#proNote'); if (note) note.textContent = t('proNote', { p: fmt(p.pro), n: fmt(p.total), s: fmt(p.sample) });

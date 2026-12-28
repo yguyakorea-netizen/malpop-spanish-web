@@ -215,6 +215,7 @@ def main():
         check('top bar ← MalPop → https://malpop.com/', pg.evaluate('''() => { const a = document.querySelector('.wp-back'); return !!a && a.textContent.trim() === '← MalPop' && a.href === 'https://malpop.com/'; }'''))
         check('10 UI language buttons', pg.evaluate('Array.from(document.querySelectorAll(".lang-btn")).map(b=>b.dataset.lang).join(",")') == ','.join(LANGS))
         check('10 mode tabs', pg.evaluate('Array.from(document.querySelectorAll(".mode-tab")).map(b=>b.dataset.tab).join(",")') == ','.join(TABS))
+        check('no unfilled {placeholders} in tab labels', pg.evaluate('Array.from(document.querySelectorAll(".mode-tab, .lang-btn")).every(b => !/[{}]/.test(b.textContent))'), pg.evaluate('Array.from(document.querySelectorAll(".mode-tab")).filter(b=>/[{}]/.test(b.textContent)).map(b=>b.textContent).join("|")'))
         check('CNAME file = es.malpop.com', open(os.path.join(ROOT, 'CNAME')).read().strip() == 'es.malpop.com')
         check('favicon / manifest / og image present', all(pg.evaluate('!!document.querySelector(\'link[href="%s"]\')' % s) for s in ['assets/favicon-32.png', 'manifest.json']) and pg.evaluate('!!document.querySelector(\'meta[property="og:image"][content*="og-card.png"]\')'))
         check('no third-party brand mention in page text', not BRANDS.search(pg.evaluate('document.body.innerText')), '')
@@ -429,6 +430,7 @@ def main():
             emp = pg.evaluate('''() => Array.from(document.querySelectorAll('.mode-tab, .panel-head h2, .panel-head p, #heroTitle, .quest-title, .count')).filter(e => !e.offsetParent ? false : !e.textContent.trim()).length''')
             check('lang %s · no "undefined" · no raw keys · no empty headings' % lg, not und and not rawk and emp == 0, (und, rawk, emp))
             check('lang %s · banned word 0' % lg, not BANNED.search(txt))
+            check('lang %s · no unfilled {placeholder}' % lg, pg.evaluate('!document.body.innerText.match(/\\{[^}]{1,12}\\}/)'), pg.evaluate('(document.body.innerText.match(/\\{[^}]{1,12}\\}/g)||[]).slice(0,3).join(",")'))
             if lg == 'ko':
                 check('lang ko · tab label localized', '단어' in pg.inner_text('#tab-vocab'), pg.inner_text('#tab-vocab'))
             if lg == 'ja':

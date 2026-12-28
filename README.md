@@ -43,12 +43,12 @@ data-connectors-100.js     100 glue words (lazy-loaded on first open of the tab 
 assets/                    mascot & logo WebP, apple-touch-icon, favicon 32/64, icon 192/512/maskable, og-card.png (1200×630)
 privacy.html               privacy policy
 manifest.json · capacitor.config.json · package.json · robots.txt · sitemap.xml · CNAME (es.malpop.com) · .nojekyll
-qa/verify_v1.py            local Playwright QA (175 checks) · qa/out/report_v1.txt + screenshots
+qa/verify_v1.py            local Playwright QA (186 checks) · qa/out/report_v1.txt + screenshots
 ```
 
 ## QA
 ```bash
-python3 qa/verify_v1.py           # 175 / 175 PASS · writes qa/out/report_v1.txt + qa/out/*.png
+python3 qa/verify_v1.py           # 186 / 186 PASS · writes qa/out/report_v1.txt + qa/out/*.png
 python3 -m http.server 8080       # then open http://localhost:8080/
 ```
 Checked: data integrity (counts, uniqueness, 4-language completeness, SAMPLE/PRO split) · 10 tabs × 10 languages ·

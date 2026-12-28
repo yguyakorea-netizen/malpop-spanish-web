@@ -1,5 +1,5 @@
 MalPop Spanish v1.0 — QA report
-PASS 175 / 175
+PASS 186 / 186
 
 PASS data · counts 45/500/300/240/100/60/50/30/100 — {'pron': 45, 'voc': 500, 'pat': 300, 'surv': 240, 'dial': 100, 'tb': 60, 'vb': 50, 'rz': 30, 'glue': 100}
 PASS data · search index = 1,425 — 1425
@@ -41,6 +41,7 @@ PASS cream #FBF5EA app background — rgb(251, 245, 234)
 PASS top bar ← MalPop → https://malpop.com/
 PASS 10 UI language buttons
 PASS 10 mode tabs
+PASS no unfilled {placeholders} in tab labels
 PASS CNAME file = es.malpop.com
 PASS favicon / manifest / og image present
 PASS no third-party brand mention in page text
@@ -128,31 +129,41 @@ PASS search · Escape closes modal
 PASS pro modal · 3 price cards $6.99 / $49.99 / $24.99
 PASS lang en · no "undefined" · no raw keys · no empty headings — (False, False, 0)
 PASS lang en · banned word 0
+PASS lang en · no unfilled {placeholder}
 PASS lang ko · no "undefined" · no raw keys · no empty headings — (False, False, 0)
 PASS lang ko · banned word 0
+PASS lang ko · no unfilled {placeholder}
 PASS lang ko · tab label localized — 📚 단어 (500)
 PASS lang ja · no "undefined" · no raw keys · no empty headings — (False, False, 0)
 PASS lang ja · banned word 0
+PASS lang ja · no unfilled {placeholder}
 PASS lang ja · tab label localized — 📚 単語 (500)
 PASS lang zh · no "undefined" · no raw keys · no empty headings — (False, False, 0)
 PASS lang zh · banned word 0
+PASS lang zh · no unfilled {placeholder}
 PASS lang vi · no "undefined" · no raw keys · no empty headings — (False, False, 0)
 PASS lang vi · banned word 0
+PASS lang vi · no unfilled {placeholder}
 PASS lang vi · tab label localized — 📚 Từ vựng (500)
 PASS lang th · no "undefined" · no raw keys · no empty headings — (False, False, 0)
 PASS lang th · banned word 0
+PASS lang th · no unfilled {placeholder}
 PASS lang th · tab label localized — 📚 คำศัพท์ (500)
 PASS lang fr · no "undefined" · no raw keys · no empty headings — (False, False, 0)
 PASS lang fr · banned word 0
+PASS lang fr · no unfilled {placeholder}
 PASS lang fr · tab label localized — 📚 Vocabulaire (500)
 PASS lang de · no "undefined" · no raw keys · no empty headings — (False, False, 0)
 PASS lang de · banned word 0
+PASS lang de · no unfilled {placeholder}
 PASS lang de · tab label localized — 📚 Wortschatz (500)
 PASS lang id · no "undefined" · no raw keys · no empty headings — (False, False, 0)
 PASS lang id · banned word 0
+PASS lang id · no unfilled {placeholder}
 PASS lang id · tab label localized — 📚 Kosakata (500)
 PASS lang pt · no "undefined" · no raw keys · no empty headings — (False, False, 0)
 PASS lang pt · banned word 0
+PASS lang pt · no unfilled {placeholder}
 PASS lang pt · tab label localized — 📚 Vocabulário (500)
 PASS search · mic follows UI language (ko → ko-KR) — ['ko-KR']
 PASS i18n · every DOM key exists in all 10 languages — []
@@ -180,4 +191,4 @@ PASS mobile · console errors 0 — []
 PASS mobile lang ko · overflow 0
 PASS mobile lang ja · overflow 0
 PASS mobile lang th · overflow 0
-PASS preview composite written — /workspace/downloads/malpop-es-v1-0-preview-2026-12-28.png 626781
+PASS preview composite written — /workspace/downloads/malpop-es-v1-0-preview-2026-12-28.png 625747
