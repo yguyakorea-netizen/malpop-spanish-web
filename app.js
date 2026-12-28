@@ -1,9 +1,13 @@
-/* MalPop Spanish v1.0 — app logic
+/* MalPop Spanish v2.0 — app logic
    Pure vanilla JS. No external requests, no CDN, no build step.
-   Data: data-pron.js (45) · data-vocab.js (500) · data-patterns.js (300) · data-survival.js (240) ·
+   Base data: data-pron.js (50) · data-vocab.js (500) · data-patterns.js (300) · data-survival.js (240) ·
          data-dialects.js (100) · data-textbook.js (60) · data-vibe.js (50) · data-rizz.js (30) ·
-         data-connectors-100.js (100, lazy)  →  1,425 searchable items
-   UI: 10 learner languages (i18n.js: EN · KO · JA · ZH · VI · TH · FR · DE · ID · PT) · data translations EN · KO · JA · ZH.
+         data-connectors-100.js (100, lazy)
+   Lazy v2.0 packs (loaded on first need): data-vocab-ext-1..5.js (+4,500 → 5,000) · data-patterns-ext.js + data-patterns-ext2.js (+3,000 → 3,300) ·
+         data-survival-ext.js (+760 → 1,000) · data-dialects-ext.js (+300 → 400) · data-glue-ext.js (+100 → 200) ·
+         data-textbook-ext.js (+240 → 300) · data-rizz-ext.js (+170 → 200) · data-business-200.js (200) · data-humor-300.js (300)
+         →  11,000 searchable items
+   UI: 10 learner languages (i18n.js: EN · KO · JA · ZH · VI · TH · FR · DE · ID · PT) · v2.0 packs carry 10-language meanings.
    TTS: Web Speech API (es-ES) with a safe silent fallback. */
 (function () {
   'use strict';
@@ -37,6 +41,8 @@
     vibeMode: 'slider', vibeCat: 'all', vibePage: 1, vibeSel: {}, vbSaved: {},
     rizzGroup: 'all', rizzPage: 1,
     glueCat: 'all', gluePage: 1, glueLoaded: false, bm: {},
+    bizCat: 'all', bizPage: 1, humCat: 'all', humPage: 1,
+    extLoaded: {}, extLoading: {}, extCbs: {},
     gsQuery: '', gsIndex: null,
     review: { active: false, queue: [], idx: 0, revealed: false, done: false },
     lab: { active: false, qs: [], idx: 0, answered: false, chosen: -1, score: 0, done: false },
@@ -105,20 +111,37 @@
     textbook: window.MALPOP_ES_TEXTBOOK || { items: [] },
     vibe: window.MALPOP_ES_VIBE || { items: [], categories: [] },
     rizz: window.MALPOP_ES_RIZZ || { items: [], groups: [] },
-    glue: window.MALPOP_ES_GLUE || null
+    glue: window.MALPOP_ES_GLUE || null,
+    business: null, humor: null
   };
+  var EXT = { vocab: 4500, patterns: 3000, survival: 760, dialects: 300, glue: 100, textbook: 240, rizz: 170, business: 200, humor: 300 };
+  var EXT_SAMPLE = { vocab: 155, patterns: 30, survival: 55, dialects: 20, glue: 20, textbook: 10, rizz: 15, business: 25, humor: 10 };
+  function extLeft(k) { return state.extLoaded[k] ? 0 : (EXT[k] || 0); }
   function counts() {
-    return { pr: D.pron.items.length, voc: D.vocab.items.length, pat: D.patterns.items.length, surv: D.survival.items.length,
-             dial: D.dialects.items.length, tb: D.textbook.items.length, vb: D.vibe.items.length, rz: D.rizz.items.length,
-             glue: D.glue ? D.glue.items.length : 100 };
+    return { pr: D.pron.items.length,
+             voc: D.vocab.items.length + extLeft('vocab'),
+             pat: D.patterns.items.length + extLeft('patterns'),
+             surv: D.survival.items.length + extLeft('survival'),
+             dial: D.dialects.items.length + extLeft('dialects'),
+             tb: D.textbook.items.length + extLeft('textbook'),
+             vb: D.vibe.items.length,
+             rz: D.rizz.items.length + extLeft('rizz'),
+             glue: (D.glue ? D.glue.items.length : 100) + extLeft('glue'),
+             biz: (D.business ? D.business.items.length : 0) + extLeft('business'),
+             hum: (D.humor ? D.humor.items.length : 0) + extLeft('humor') };
   }
   function totals() {
-    var c = counts(); var tot = c.pr + c.voc + c.pat + c.surv + c.dial + c.tb + c.vb + c.rz + c.glue;
-    var s = 0, p = 0;
-    function cnt(arr) { arr.forEach(function (x) { if (x.tier === 'pro') p++;
-      else s++; }); }
-    s += D.pron.items.length; cnt(D.vocab.items); cnt(D.patterns.items); cnt(D.survival.items); cnt(D.dialects.items);
-    cnt(D.textbook.items); cnt(D.vibe.items); cnt(D.rizz.items); cnt(D.glue ? D.glue.items : []);
+    var c = counts(); var tot = c.pr + c.voc + c.pat + c.surv + c.dial + c.tb + c.vb + c.rz + c.glue + c.biz + c.hum;
+    var s = D.pron.items.length, p = 0;
+    function cnt(arr) { arr.forEach(function (x) { if (x.tier === 'pro') p++; else s++; }); }
+    cnt(D.vocab.items); cnt(D.patterns.items); cnt(D.survival.items); cnt(D.dialects.items);
+    cnt(D.textbook.items); cnt(D.vibe.items); cnt(D.rizz.items);
+    if (D.glue) cnt(D.glue.items); else { s += 16; p += 84; }
+    if (D.business) cnt(D.business.items);
+    if (D.humor) cnt(D.humor.items);
+    ['vocab', 'patterns', 'survival', 'dialects', 'glue', 'textbook', 'rizz', 'business', 'humor'].forEach(function (k) {
+      if (!state.extLoaded[k] && EXT[k]) { s += EXT_SAMPLE[k] || 0; p += EXT[k] - (EXT_SAMPLE[k] || 0); }
+    });
     return { total: tot, sample: s, pro: p };
   }
   function isOpen(it) { return state.pro || it.tier !== 'pro'; }
@@ -166,12 +189,13 @@
     });
   }
   function fillCounts() {
-    var c = counts();
-    var map = { tabPron: { pr: c.pr }, tabVocab: { voc: c.voc }, tabPatterns: { pat: c.pat }, tabSurvival: { surv: c.surv },
-      tabDialects: { dial: c.dial }, tabTextbook: { tb: c.tb }, tabVibe: { vb: c.vb, rz: c.rz }, tabConnectors: { glue: c.glue },
-      heroSub: { pr: c.pr, voc: c.voc, pat: c.pat, surv: c.surv, dial: c.dial, tb: c.tb, vb: c.vb, rz: c.rz, glue: c.glue },
-      prTitle: { pr: c.pr }, vocTitle: { voc: c.voc }, patTitle: { pat: c.pat }, survTitle: { surv: c.surv }, dialTitle: { dial: c.dial },
-      textbookTitle: { tb: c.tb }, vibeTitle: { vb: c.vb }, vibeSegSlider: { vb: c.vb }, vibeSegRizz: { rz: c.rz } };
+    var c = counts(); var pt = totals();
+    var map = { tabPron: { pr: fmt(c.pr) }, tabVocab: { voc: fmt(c.voc) }, tabPatterns: { pat: fmt(c.pat) }, tabSurvival: { surv: fmt(c.surv) },
+      tabDialects: { dial: fmt(c.dial) }, tabTextbook: { tb: fmt(c.tb) }, tabVibe: { vb: c.vb, rz: c.rz }, tabConnectors: { glue: fmt(c.glue) },
+      tabBusiness: { biz: fmt(c.biz) }, tabHumor: { hum: fmt(c.hum) }, heroTotal: { n: fmt(pt.total) },
+      heroSub: { pr: fmt(c.pr), voc: fmt(c.voc), pat: fmt(c.pat), surv: fmt(c.surv), dial: fmt(c.dial), tb: fmt(c.tb), vb: fmt(c.vb), rz: fmt(c.rz), glue: fmt(c.glue), biz: fmt(c.biz), hum: fmt(c.hum) },
+      prTitle: { pr: fmt(c.pr) }, vocTitle: { voc: fmt(c.voc) }, patTitle: { pat: fmt(c.pat) }, survTitle: { surv: fmt(c.surv) }, dialTitle: { dial: fmt(c.dial) },
+      textbookTitle: { tb: fmt(c.tb) }, vibeTitle: { vb: fmt(c.vb) }, vibeSegSlider: { vb: fmt(c.vb) }, vibeSegRizz: { rz: fmt(c.rz) } };
     Object.keys(map).forEach(function (key) {
       $$('[data-i18n="' + key + '"]').forEach(function (el) {
         var txt = t(key, map[key]);
@@ -193,13 +217,15 @@
     applyI18n(); fillCounts(); renderQuest(); renderStreak();
     renderPron(); renderVocab(); renderPatterns(); renderSurvival(); renderDialects(); renderTextbook(); renderVibe(); renderRizz();
     if (state.glueLoaded) renderGlue();
+    if (D.business) renderBusiness();
+    if (D.humor) renderHumor();
     if (state.tab === 'review') renderReview();
     if (state.tab === 'quiz') renderQuiz();
     if (!$('#gSearchModal').hidden) renderSearchResults();
   }
 
   /* ═══════════════ Tabs ═══════════════ */
-  var TABS = ['pron', 'vocab', 'patterns', 'survival', 'dialects', 'textbook', 'vibe', 'connectors', 'review', 'quiz'];
+  var TABS = ['pron', 'vocab', 'patterns', 'survival', 'dialects', 'textbook', 'vibe', 'business', 'humor', 'connectors', 'review', 'quiz'];
   function showTab(name) {
     if (TABS.indexOf(name) < 0) name = 'pron';
     state.tab = name;
@@ -208,7 +234,15 @@
       b.classList.toggle('is-active', on); b.setAttribute('aria-selected', on ? 'true' : 'false');
     });
     $$('.panel').forEach(function (p) { p.hidden = p.id !== 'panel-' + name; });
-    if (name === 'connectors') { ensureGlue(function () { renderGlue(); }); }
+    if (name === 'connectors') { ensureExt('glue', renderGlue); }
+    if (name === 'vocab') { ensureExt('vocab', renderVocab); }
+    if (name === 'patterns') { ensureExt('patterns', renderPatterns); }
+    if (name === 'survival') { ensureExt('survival', renderSurvival); }
+    if (name === 'dialects') { ensureExt('dialects', renderDialects); }
+    if (name === 'textbook') { ensureExt('textbook', renderTextbook); }
+    if (name === 'business') { ensureExt('business', renderBusiness); }
+    if (name === 'humor') { ensureExt('humor', renderHumor); }
+    if (name === 'vibe') { ensureExt('rizz', renderRizz); }
     if (name === 'review') renderReview();
     if (name === 'quiz') renderQuiz();
     try { window.scrollTo({ top: 0, behavior: 'auto' }); } catch (e) {}
@@ -313,6 +347,8 @@
     if (k === 'glue') { it = (D.glue ? D.glue.items : []).filter(function (x) { return x.id === iid; })[0]; return it ? { front: it.es, back: dt(it.t), sub: it.ex.es } : null; }
     if (k === 'dialects') { it = D.dialects.items.filter(function (x) { return x.id === iid; })[0]; return it ? { front: it.a.es + ' / ' + it.b.es, back: dt(it.meaning), sub: dt(it.scene) } : null; }
     if (k === 'textbook') { it = D.textbook.items.filter(function (x) { return x.id === iid; })[0]; return it ? { front: it.real.es, back: dt(it.meaning) } : null; }
+    if (k === 'business') { it = (D.business ? D.business.items : []).filter(function (x) { return x.id === iid; })[0]; return it ? { front: it.es, back: dt(it.t) } : null; }
+    if (k === 'humor') { it = (D.humor ? D.humor.items : []).filter(function (x) { return x.id === iid; })[0]; return it ? { front: it.es, back: dt(it.real), sub: dt(it.literal) } : null; }
     return null;
   }
   function renderReview() {
@@ -380,7 +416,7 @@
   /* ═══════════════ 1 · PRON (45) ═══════════════ */
   function renderPronPills() {
     var box = $('#prPills'); if (!box) return;
-    var h = '<button class="pill' + (state.prGroup === 'all' ? ' is-active' : '') + '" type="button" data-pr-group="all">' + esc(t('prAll', { n: D.pron.items.length })) + '</button>';
+    var h = '<button class="pill' + (state.prGroup === 'all' ? ' is-active' : '') + '" type="button" data-pr-group="all">' + esc(t('prAll', { n: fmt(D.pron.items.length) })) + '</button>';
     D.pron.groups.forEach(function (g) {
       var n = D.pron.items.filter(function (x) { return x.group === g.id; }).length;
       h += '<button class="pill' + (state.prGroup === g.id ? ' is-active' : '') + '" type="button" data-pr-group="' + g.id + '">' + g.icon + ' ' + esc(dt(g.name)) + ' · ' + n + '</button>';
@@ -394,7 +430,7 @@
     var g = state.prGroup === 'all' ? null : catOf(D.pron.groups, state.prGroup);
     var banner = $('#prBanner');
     if (banner) banner.innerHTML = g ? '<span class="cat-ico" aria-hidden="true">' + g.icon + '</span><span class="cat-txt"><b>' + esc(dt(g.name)) + '</b><small>' + esc(dt(g.desc)) + '</small></span>' : '';
-    $('#prCount').textContent = t('prCount', { n: items.length });
+    $('#prCount').textContent = t('prCount', { n: fmt(items.length) });
     var hint = $('#prHint'); if (hint) hint.textContent = t('metaHint', { s: items.length, p: 0 });
     var show = items.slice(0, state.prPage * PR_PAGE);
     list.innerHTML = show.map(function (it, i) {
@@ -429,7 +465,7 @@
   function renderVocPills() {
     var box = $('#vocPills'); if (!box) return;
     var savedN = Object.keys(state.vocSaved).length;
-    var h = '<button class="pill' + (state.vocCat === 'all' ? ' is-active' : '') + '" type="button" data-voc-cat="all">' + esc(t('vocAll', { n: D.vocab.items.length })) + '</button>';
+    var h = '<button class="pill' + (state.vocCat === 'all' ? ' is-active' : '') + '" type="button" data-voc-cat="all">' + esc(t('vocAll', { n: fmt(D.vocab.items.length) })) + '</button>';
     D.vocab.categories.forEach(function (c) {
       h += '<button class="pill' + (state.vocCat === c.id ? ' is-active' : '') + '" type="button" data-voc-cat="' + c.id + '">' + c.icon + ' ' + esc(dt(c.name)) + '</button>';
     });
@@ -442,7 +478,7 @@
     var items = vocFiltered();
     var cat = state.vocCat !== 'all' && state.vocCat !== 'saved' ? catOf(D.vocab.categories, state.vocCat) : null;
     $('#vocBanner').innerHTML = cat ? '<span class="cat-ico" aria-hidden="true">' + cat.icon + '</span><span class="cat-txt"><b>' + esc(dt(cat.name)) + '</b><small>' + esc(dt(cat.desc)) + '</small></span>' : '';
-    $('#vocCount').textContent = t('vocCount', { n: items.length });
+    $('#vocCount').textContent = t('vocCount', { n: fmt(items.length) });
     var sN = items.filter(function (x) { return x.tier !== 'pro'; }).length, pN = items.length - sN;
     $('#vocHint').textContent = t('metaHint', { s: sN, p: pN });
     var show = items.slice(0, state.vocPage * VOC_PAGE);
@@ -471,13 +507,13 @@
     return D.patterns.items.filter(function (it) {
       if (state.patLevel !== 'all' && it.level !== state.patLevel) return false;
       if (!q) return true;
-      var hay = norm(it.formula) + ' ' + norm(dt(it.slot)) + ' ' + norm(dt(it.nuance)) + ' ' + norm(it.ex[0].es) + ' ' + norm(it.ex[1].es) + ' ' + norm(dt(it.ex[0].t)) + ' ' + norm(dt(it.ex[1].t)) + ' ' + norm(it.nuance.en) + ' ' + norm(it.slot.en);
+      var hay = norm(it.formula) + ' ' + norm(dt(it.slot)) + ' ' + norm(dt(it.nuance)) + ' ' + norm(it.ex[0].es) + ' ' + (it.ex[1] ? norm(it.ex[1].es) + ' ' + norm(dt(it.ex[1].t)) : '') + ' ' + norm(dt(it.ex[0].t)) + ' ' + norm(it.nuance.en) + ' ' + norm(it.slot.en);
       return hay.indexOf(q) >= 0;
     });
   }
   function renderPatPills() {
     var box = $('#patPills'); if (!box) return;
-    var h = '<button class="pill' + (state.patLevel === 'all' ? ' is-active' : '') + '" type="button" data-pat-level="all">' + esc(t('patAll', { n: D.patterns.items.length })) + '</button>';
+    var h = '<button class="pill' + (state.patLevel === 'all' ? ' is-active' : '') + '" type="button" data-pat-level="all">' + esc(t('patAll', { n: fmt(D.patterns.items.length) })) + '</button>';
     D.patterns.levels.forEach(function (l) {
       var n = D.patterns.items.filter(function (x) { return x.level === l.id; }).length;
       h += '<button class="pill' + (state.patLevel === l.id ? ' is-active' : '') + '" type="button" data-pat-level="' + l.id + '">' + l.icon + ' ' + esc(dt(l.name)) + ' · ' + n + '</button>';
@@ -496,7 +532,7 @@
     var items = patFiltered();
     var lv = state.patLevel !== 'all' ? catOf(D.patterns.levels, state.patLevel) : null;
     $('#patBanner').innerHTML = lv ? '<span class="cat-ico" aria-hidden="true">' + lv.icon + '</span><span class="cat-txt"><b>' + esc(dt(lv.name)) + '</b><small>' + esc(dt(lv.desc)) + '</small></span>' : '';
-    $('#patCount').textContent = t('patCount', { n: items.length });
+    $('#patCount').textContent = t('patCount', { n: fmt(items.length) });
     var sN = items.filter(function (x) { return x.tier !== 'pro'; }).length, pN = items.length - sN;
     $('#patHint').textContent = t('metaHint', { s: sN, p: pN });
     var show = items.slice(0, state.patPage * PAT_PAGE);
@@ -529,7 +565,7 @@
   }
   function renderSurvPills() {
     var box = $('#survPills'); if (!box) return;
-    var h = '<button class="pill' + (state.survCat === 'all' ? ' is-active' : '') + '" type="button" data-surv-cat="all">' + esc(t('survAll', { n: D.survival.items.length })) + '</button>';
+    var h = '<button class="pill' + (state.survCat === 'all' ? ' is-active' : '') + '" type="button" data-surv-cat="all">' + esc(t('survAll', { n: fmt(D.survival.items.length) })) + '</button>';
     D.survival.categories.forEach(function (c) {
       var n = D.survival.items.filter(function (x) { return x.cat === c.id; }).length;
       h += '<button class="pill' + (state.survCat === c.id ? ' is-active' : '') + '" type="button" data-surv-cat="' + c.id + '">' + c.icon + ' ' + esc(dt(c.name)) + ' · ' + n + '</button>';
@@ -544,7 +580,7 @@
     var items = survFiltered();
     var cat = state.survCat !== 'all' && state.survCat !== 'saved' ? catOf(D.survival.categories, state.survCat) : null;
     $('#survBanner').innerHTML = cat ? '<span class="cat-ico" aria-hidden="true">' + cat.icon + '</span><span class="cat-txt"><b>' + esc(dt(cat.name)) + '</b><small>' + esc(dt(cat.desc)) + '</small></span>' : '';
-    $('#survCount').textContent = t('survCount', { n: items.length });
+    $('#survCount').textContent = t('survCount', { n: fmt(items.length) });
     var sN = items.filter(function (x) { return x.tier !== 'pro'; }).length, pN = items.length - sN;
     $('#survHint').textContent = t('metaHint', { s: sN, p: pN });
     var show = items.slice(0, state.survPage * PAGE);
@@ -684,7 +720,7 @@
   /* ═══════════════ 5 · DIALECTS (100) ═══════════════ */
   function renderDialPills() {
     var box = $('#dialPills'); if (!box) return;
-    var h = '<button class="pill' + (state.dialCat === 'all' ? ' is-active' : '') + '" type="button" data-dial-cat="all">' + esc(t('dialAll', { n: D.dialects.items.length })) + '</button>';
+    var h = '<button class="pill' + (state.dialCat === 'all' ? ' is-active' : '') + '" type="button" data-dial-cat="all">' + esc(t('dialAll', { n: fmt(D.dialects.items.length) })) + '</button>';
     D.dialects.categories.forEach(function (c) {
       var n = D.dialects.items.filter(function (x) { return x.cat === c.id; }).length;
       h += '<button class="pill' + (state.dialCat === c.id ? ' is-active' : '') + '" type="button" data-dial-cat="' + c.id + '">' + c.icon + ' ' + esc(dt(c.name)) + ' · ' + n + '</button>';
@@ -697,7 +733,7 @@
     var items = D.dialects.items.filter(function (x) { return state.dialCat === 'all' || x.cat === state.dialCat; });
     var cat = state.dialCat !== 'all' ? catOf(D.dialects.categories, state.dialCat) : null;
     $('#dialBanner').innerHTML = cat ? '<span class="cat-ico" aria-hidden="true">' + cat.icon + '</span><span class="cat-txt"><b>' + esc(dt(cat.name)) + '</b><small>' + esc(dt(cat.desc)) + '</small></span>' : '';
-    $('#dialCount').textContent = t('dialCount', { n: items.length });
+    $('#dialCount').textContent = t('dialCount', { n: fmt(items.length) });
     var sN = items.filter(function (x) { return x.tier !== 'pro'; }).length, pN = items.length - sN;
     $('#dialHint').textContent = t('metaHint', { s: sN, p: pN });
     list.innerHTML = items.map(function (it, i) {
@@ -722,7 +758,7 @@
   function renderTextbook() {
     var list = $('#textbookList'); if (!list) return;
     var items = D.textbook.items;
-    $('#textbookCount').textContent = t('tbCount', { n: items.length });
+    $('#textbookCount').textContent = t('tbCount', { n: fmt(items.length) });
     var sN = items.filter(function (x) { return x.tier !== 'pro'; }).length, pN = items.length - sN;
     $('#textbookHint').textContent = t('metaHint', { s: sN, p: pN });
     var show = items.slice(0, state.tbPage * TB_PAGE);
@@ -746,7 +782,7 @@
   /* ═══════════════ 7 · VIBE (50) + RIZZ (30) + LAB QUIZ ═══════════════ */
   function renderVibePills() {
     var box = $('#vibePills'); if (!box) return;
-    var h = '<button class="pill' + (state.vibeCat === 'all' ? ' is-active' : '') + '" type="button" data-vibe-cat="all">' + esc(t('vibeAll', { n: D.vibe.items.length })) + '</button>';
+    var h = '<button class="pill' + (state.vibeCat === 'all' ? ' is-active' : '') + '" type="button" data-vibe-cat="all">' + esc(t('vibeAll', { n: fmt(D.vibe.items.length) })) + '</button>';
     D.vibe.categories.forEach(function (c) {
       var n = D.vibe.items.filter(function (x) { return x.cat === c.id; }).length;
       h += '<button class="pill' + (state.vibeCat === c.id ? ' is-active' : '') + '" type="button" data-vibe-cat="' + c.id + '">' + c.icon + ' ' + esc(dt(c.name)) + ' · ' + n + '</button>';
@@ -774,7 +810,7 @@
     var items = D.vibe.items.filter(function (x) { return state.vibeCat === 'all' || x.cat === state.vibeCat; });
     var cat = state.vibeCat !== 'all' ? catOf(D.vibe.categories, state.vibeCat) : null;
     $('#vibeBanner').innerHTML = cat ? '<span class="cat-ico" aria-hidden="true">' + cat.icon + '</span><span class="cat-txt"><b>' + esc(dt(cat.name)) + '</b></span>' : '';
-    $('#vibeCount').textContent = t('vibeCount', { n: items.length });
+    $('#vibeCount').textContent = t('vibeCount', { n: fmt(items.length) });
     var sN = items.filter(function (x) { return x.tier !== 'pro'; }).length, pN = items.length - sN;
     $('#vibeHint').textContent = t('metaHint', { s: sN, p: pN });
     var show = items.slice(0, state.vibePage * VB_PAGE);
@@ -792,7 +828,7 @@
   }
   function renderRizzPills() {
     var box = $('#rizzPills'); if (!box) return;
-    var h = '<button class="pill' + (state.rizzGroup === 'all' ? ' is-active' : '') + '" type="button" data-rizz-group="all">' + esc(t('rizzAll', { n: D.rizz.items.length })) + '</button>';
+    var h = '<button class="pill' + (state.rizzGroup === 'all' ? ' is-active' : '') + '" type="button" data-rizz-group="all">' + esc(t('rizzAll', { n: fmt(D.rizz.items.length) })) + '</button>';
     D.rizz.groups.forEach(function (g) {
       var n = D.rizz.items.filter(function (x) { return x.group === g.id; }).length;
       h += '<button class="pill' + (state.rizzGroup === g.id ? ' is-active' : '') + '" type="button" data-rizz-group="' + g.id + '">' + g.icon + ' ' + esc(dt(g.name)) + ' · ' + n + '</button>';
@@ -805,7 +841,7 @@
     var items = D.rizz.items.filter(function (x) { return state.rizzGroup === 'all' || x.group === state.rizzGroup; });
     var g = state.rizzGroup !== 'all' ? catOf(D.rizz.groups, state.rizzGroup) : null;
     $('#rizzBanner').innerHTML = g ? '<span class="cat-ico" aria-hidden="true">' + g.icon + '</span><span class="cat-txt"><b>' + esc(dt(g.name)) + '</b><small>' + esc(dt(g.desc)) + '</small></span>' : '';
-    $('#rizzCount').textContent = t('rizzCount', { n: items.length });
+    $('#rizzCount').textContent = t('rizzCount', { n: fmt(items.length) });
     var sN = items.filter(function (x) { return x.tier !== 'pro'; }).length, pN = items.length - sN;
     $('#rizzHint').textContent = t('metaHint', { s: sN, p: pN });
     var show = items.slice(0, state.rizzPage * RZ_PAGE);
@@ -826,12 +862,13 @@
   }
   function setVibeMode(mode) {
     state.vibeMode = mode;
+    if (mode === 'rizz') ensureExt('rizz', renderRizz);
     $$('.seg-btn').forEach(function (b) { var on = b.getAttribute('data-vibe-mode') === mode; b.classList.toggle('is-active', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
     $('#vibeSliderWrap').hidden = mode !== 'slider';
     $('#rizzWrap').hidden = mode !== 'rizz';
     $('#labWrap').hidden = mode !== 'lab';
     if (mode === 'slider') { $('#vibeTitleEl').textContent = t('vibeTitle', { vb: D.vibe.items.length }); $('#vibeSubEl').textContent = t('vibeSub'); }
-    else if (mode === 'rizz') { $('#vibeTitleEl').textContent = t('rizzCount', { n: D.rizz.items.length }) + ' — 💘 Love & Rizz'; $('#vibeSubEl').textContent = ''; }
+    else if (mode === 'rizz') { $('#vibeTitleEl').textContent = t('rizzCount', { n: fmt(D.rizz.items.length) }) + ' — 💘 Love & Rizz'; $('#vibeSubEl').textContent = ''; }
     else { $('#vibeTitleEl').textContent = t('labTitle'); $('#vibeSubEl').textContent = t('labSub'); startLab(); }
     if (mode === 'slider') renderVibe(); else if (mode === 'rizz') renderRizz();
   }
@@ -891,7 +928,7 @@
   function renderGluePills() {
     var box = $('#gluePills'); if (!box) return;
     if (!D.glue) { box.innerHTML = ''; return; }
-    var h = '<button class="pill' + (state.glueCat === 'all' ? ' is-active' : '') + '" type="button" data-glue-cat="all">' + esc(t('glueAll', { n: D.glue.items.length })) + '</button>';
+    var h = '<button class="pill' + (state.glueCat === 'all' ? ' is-active' : '') + '" type="button" data-glue-cat="all">' + esc(t('glueAll', { n: fmt(D.glue.items.length) })) + '</button>';
     D.glue.categories.forEach(function (c) {
       var n = D.glue.items.filter(function (x) { return x.cat === c.id; }).length;
       h += '<button class="pill' + (state.glueCat === c.id ? ' is-active' : '') + '" type="button" data-glue-cat="' + c.id + '">' + c.icon + ' ' + esc(dt(c.name)) + ' · ' + n + '</button>';
@@ -906,7 +943,7 @@
     var catObj = state.glueCat !== 'all' ? catOf(D.glue.categories, state.glueCat) : null;
     var guide = $('#glueGuide');
     if (guide) guide.hidden = !!catObj;
-    $('#glueCount').textContent = t('glueCount', { n: items.length });
+    $('#glueCount').textContent = t('glueCount', { n: fmt(items.length) });
     var sN = items.filter(function (x) { return x.tier !== 'pro'; }).length, pN = items.length - sN;
     $('#glueMetaHint').textContent = t('glueMetaHint');
     var note = $('#glueProNote');
@@ -932,6 +969,186 @@
     var more = $('#glueMore');
     if (show.length < items.length) { more.hidden = false; more.textContent = t('moreBtn', { n: items.length - show.length }); } else more.hidden = true;
     $('#glueEmpty').hidden = items.length > 0;
+  }
+
+
+  /* ═══════════════ v2.0 · Lazy extension packs (data-*.js) → 11,000 items ═══════════════ */
+  var EXT_FILES = {
+    vocab: ['data-vocab-ext-1.js', 'data-vocab-ext-2.js', 'data-vocab-ext-3.js', 'data-vocab-ext-4.js', 'data-vocab-ext-5.js'],
+    patterns: ['data-patterns-ext.js', 'data-patterns-ext2.js'],
+    survival: ['data-survival-ext.js'],
+    dialects: ['data-dialects-ext.js'],
+    glue: ['data-glue-ext.js'],
+    textbook: ['data-textbook-ext.js'],
+    rizz: ['data-rizz-ext.js'],
+    business: ['data-business-200.js'],
+    humor: ['data-humor-300.js']
+  };
+  var EXT_ORDER = ['vocab', 'patterns', 'survival', 'dialects', 'glue', 'textbook', 'rizz', 'business', 'humor'];
+  function loadScripts(list, done) {
+    var i = 0;
+    (function next() {
+      if (i >= list.length) { done(); return; }
+      var s = document.createElement('script'); s.src = list[i] + '?lazy=2';
+      s.onload = function () { i++; next(); };
+      s.onerror = function () { i++; next(); };
+      document.head.appendChild(s);
+    })();
+  }
+  function mergeExt(k) {
+    if (k === 'vocab') {
+      var packs = window.MALPOP_ES_VOCAB_EXT || []; var items = [], cats = [];
+      packs.forEach(function (p) { items = items.concat(p.items || []); if (p.categories) cats = cats.concat(p.categories); });
+      if (!D.vocab._extMerged) { D.vocab.items = D.vocab.items.concat(items); D.vocab.categories = D.vocab.categories.concat(cats); D.vocab._extMerged = true; }
+    } else if (k === 'patterns') {
+      if (!D.patterns._extMerged) {
+        var p1 = window.MALPOP_ES_PATTERNS_EXT || { items: [] };
+        var p2 = window.MALPOP_ES_PATTERNS_EXT2 || { items: [] };
+        D.patterns.items = D.patterns.items.concat(p1.items || [], p2.items || []);
+        if (p1.levels && p1.levels.polite && !catOf(D.patterns.levels, 'polite')) { var pl = p1.levels.polite; pl.id = 'polite'; D.patterns.levels.push(pl); }
+        D.patterns._extMerged = true;
+      }
+    } else if (k === 'survival') {
+      var se = window.MALPOP_ES_SURVIVAL_EXT || { items: [], categories: [] };
+      if (!D.survival._extMerged) { D.survival.items = D.survival.items.concat(se.items || []); D.survival.categories = D.survival.categories.concat(se.categories || []); D.survival._extMerged = true; }
+    } else if (k === 'dialects') {
+      var de = window.MALPOP_ES_DIALECTS_EXT || { items: [] };
+      if (!D.dialects._extMerged) { D.dialects.items = D.dialects.items.concat(de.items || []); D.dialects._extMerged = true; }
+    } else if (k === 'glue') {
+      var ge = window.MALPOP_ES_GLUE_EXT || { items: [], categories: [] };
+      if (D.glue && !D.glue._extMerged) { D.glue.items = D.glue.items.concat(ge.items || []); D.glue.categories = D.glue.categories.concat(ge.categories || []); D.glue._extMerged = true; }
+    } else if (k === 'textbook') {
+      var te = window.MALPOP_ES_TEXTBOOK_EXT || { items: [] };
+      if (!D.textbook._extMerged) { D.textbook.items = D.textbook.items.concat(te.items || []); D.textbook._extMerged = true; }
+    } else if (k === 'rizz') {
+      var re = window.MALPOP_ES_RIZZ_EXT || { items: [], groups: [] };
+      if (!D.rizz._extMerged) {
+        D.rizz.items = D.rizz.items.concat(re.items || []);
+        (re.groups || []).forEach(function (g) { if (!catOf(D.rizz.groups, g.id)) D.rizz.groups.push(g); });
+        D.rizz._extMerged = true;
+      }
+    } else if (k === 'business') {
+      D.business = window.MALPOP_ES_BUSINESS || { items: [], categories: [] };
+    } else if (k === 'humor') {
+      D.humor = window.MALPOP_ES_HUMOR || { items: [], categories: [] };
+    }
+    state.extLoaded[k] = true;
+  }
+  function afterExt(k) {
+    state.gsIndex = null;
+    fillCounts();
+    if (k === 'vocab') { if (state.tab === 'vocab') renderVocab(); }
+    else if (k === 'patterns') { if (state.tab === 'patterns') renderPatterns(); }
+    else if (k === 'survival') { if (state.tab === 'survival') renderSurvival(); }
+    else if (k === 'dialects') { if (state.tab === 'dialects') renderDialects(); }
+    else if (k === 'glue') { if (state.tab === 'connectors') renderGlue(); }
+    else if (k === 'textbook') { if (state.tab === 'textbook') renderTextbook(); }
+    else if (k === 'rizz') { renderRizz(); }
+    else if (k === 'business') { if (state.tab === 'business') renderBusiness(); }
+    else if (k === 'humor') { if (state.tab === 'humor') renderHumor(); }
+    if (!$('#gSearchModal').hidden) renderSearchResults();
+  }
+  function flushExtCbs(k) {
+    var arr = state.extCbs[k] || []; state.extCbs[k] = [];
+    arr.forEach(function (f) { try { f(); } catch (e) {} });
+  }
+  function ensureExt(k, cb) {
+    if (cb) { state.extCbs[k] = state.extCbs[k] || []; state.extCbs[k].push(cb); }
+    if (state.extLoaded[k]) { flushExtCbs(k); return; }
+    if (state.extLoading[k]) return;
+    state.extLoading[k] = true;
+    var go = function () {
+      loadScripts(EXT_FILES[k], function () {
+        mergeExt(k); state.extLoading[k] = false;
+        afterExt(k); flushExtCbs(k);
+      });
+    };
+    if (k === 'glue') { ensureGlue(function () { go(); }); } else go();
+  }
+  function ensureAllExt(cb) {
+    var left = EXT_ORDER.filter(function (k) { return !state.extLoaded[k]; });
+    if (!left.length) { if (cb) cb(); return; }
+    var pending = left.length, done = false;
+    var finish = function () { if (done) return; done = true; if (cb) cb(); };
+    left.forEach(function (k) { ensureExt(k, function () { pending--; if (pending <= 0) finish(); }); });
+  }
+
+  /* ═══════════════ 💼 BUSINESS (200) · 😂 HUMOR (300) — v2.0 ═══════════════ */
+  function renderBizPills() {
+    var box = $('#bizPills'); if (!box) return;
+    if (!D.business) { box.innerHTML = ''; return; }
+    var h = '<button class="pill' + (state.bizCat === 'all' ? ' is-active' : '') + '" type="button" data-biz-cat="all">' + esc(t('bizAll', { n: fmt(D.business.items.length) })) + '</button>';
+    D.business.categories.forEach(function (c) {
+      var n = D.business.items.filter(function (x) { return x.cat === c.id; }).length;
+      h += '<button class="pill' + (state.bizCat === c.id ? ' is-active' : '') + '" type="button" data-biz-cat="' + c.id + '">' + c.icon + ' ' + esc(dt(c.name)) + ' · ' + n + '</button>';
+    });
+    box.innerHTML = h;
+  }
+  function renderBusiness() {
+    var list = $('#bizList'); if (!list) return;
+    if (!D.business) { ensureExt('business', renderBusiness); return; }
+    renderBizPills();
+    var items = D.business.items.filter(function (x) { return state.bizCat === 'all' || x.cat === state.bizCat; });
+    var cat = state.bizCat !== 'all' ? catOf(D.business.categories, state.bizCat) : null;
+    $('#bizBanner').innerHTML = cat ? '<span class="cat-ico" aria-hidden="true">' + cat.icon + '</span><span class="cat-txt"><b>' + esc(dt(cat.name)) + '</b><small>' + esc(dt(cat.desc)) + '</small></span>' : '';
+    $('#bizCount').textContent = t('bizCount', { n: fmt(items.length) });
+    var sN = items.filter(function (x) { return x.tier !== 'pro'; }).length, pN = items.length - sN;
+    $('#bizHint').textContent = t('metaHint', { s: sN, p: pN });
+    var show = items.slice(0, state.bizPage * PAGE);
+    list.innerHTML = show.map(function (it) {
+      var c = catOf(D.business.categories, it.cat); var open = isOpen(it);
+      return '<article class="card biz-card' + (open ? '' : ' is-locked') + '" data-id="' + it.id + '">' +
+        '<div class="card-top"><span class="chip cat-chip">' + (c ? c.icon + ' ' + esc(dt(c.name)) : '') + '</span>' + (open ? '<span class="sample-badge">' + esc(t(it.tier === 'pro' ? 'pro' : 'sample')) + '</span>' : '<span class="pro-badge">👑 PRO</span>') + '</div>' +
+        '<div class="jp-big notranslate" lang="es" translate="no">' + esc(it.es) + '</div>' +
+        '<div class="meaning">' + esc(dt(it.t)) + '</div>' +
+        '<div class="tip-box"><span class="tip-tag">' + esc(t('bizTipTag')) + '</span><p>' + esc(dt(it.tip)) + '</p></div>' +
+        '<div class="actions"><button class="act act-primary" type="button" data-speak="' + esc(it.es) + '" data-rate="1">' + esc(t('listen')) + '</button>' +
+        '<button class="act act-soft" type="button" data-speak="' + esc(it.es) + '" data-rate="0.8">' + esc(t('slow')) + '</button>' +
+        '<button class="act act-loop" type="button" data-loop3="' + esc(it.es) + '" aria-label="' + esc(t('loopAria')) + '">' + esc(t('loop3')) + '</button>' +
+        '<button class="act act-soft srs-act" type="button" data-srs-add="business:' + it.id + '">' + esc(t('srsAdd')) + '</button></div></article>';
+    }).join('');
+    var more = $('#bizMore');
+    if (show.length < items.length) { more.hidden = false; more.textContent = t('moreBtn', { n: items.length - show.length }); } else more.hidden = true;
+    $('#bizEmpty').hidden = items.length > 0;
+  }
+  function renderHumPills() {
+    var box = $('#humPills'); if (!box) return;
+    if (!D.humor) { box.innerHTML = ''; return; }
+    var h = '<button class="pill' + (state.humCat === 'all' ? ' is-active' : '') + '" type="button" data-hum-cat="all">' + esc(t('humAll', { n: fmt(D.humor.items.length) })) + '</button>';
+    D.humor.categories.forEach(function (c) {
+      var n = D.humor.items.filter(function (x) { return x.cat === c.id; }).length;
+      h += '<button class="pill' + (state.humCat === c.id ? ' is-active' : '') + '" type="button" data-hum-cat="' + c.id + '">' + c.icon + ' ' + esc(dt(c.name)) + ' · ' + n + '</button>';
+    });
+    box.innerHTML = h;
+  }
+  function renderHumor() {
+    var list = $('#humList'); if (!list) return;
+    if (!D.humor) { ensureExt('humor', renderHumor); return; }
+    renderHumPills();
+    var items = D.humor.items.filter(function (x) { return state.humCat === 'all' || x.cat === state.humCat; });
+    var cat = state.humCat !== 'all' ? catOf(D.humor.categories, state.humCat) : null;
+    $('#humBanner').innerHTML = cat ? '<span class="cat-ico" aria-hidden="true">' + cat.icon + '</span><span class="cat-txt"><b>' + esc(dt(cat.name)) + '</b><small>' + esc(dt(cat.desc)) + '</small></span>' : '';
+    $('#humCount').textContent = t('humCount', { n: fmt(items.length) });
+    var sN = items.filter(function (x) { return x.tier !== 'pro'; }).length, pN = items.length - sN;
+    $('#humHint').textContent = t('metaHint', { s: sN, p: pN });
+    var show = items.slice(0, state.humPage * PAGE);
+    list.innerHTML = show.map(function (it) {
+      var c = catOf(D.humor.categories, it.cat); var open = isOpen(it);
+      return '<article class="card hum-card' + (open ? '' : ' is-locked') + '" data-id="' + it.id + '">' +
+        '<div class="card-top"><span class="chip cat-chip">' + (c ? c.icon + ' ' + esc(dt(c.name)) : '') + '</span>' + (open ? '<span class="sample-badge">' + esc(t(it.tier === 'pro' ? 'pro' : 'sample')) + '</span>' : '<span class="pro-badge">👑 PRO</span>') + '</div>' +
+        '<div class="jp-big notranslate" lang="es" translate="no">' + esc(it.es) + '</div>' +
+        '<div class="meaning">' + esc(dt(it.real)) + '</div>' +
+        '<div class="tip-box"><span class="tip-tag">' + esc(t('humSurfaceTag')) + '</span><p>' + esc(dt(it.literal)) + '</p></div>' +
+        '<div class="tip-box"><span class="tip-tag">' + esc(t('humRealTag')) + '</span><p>' + esc(dt(it.real)) + '</p></div>' +
+        '<div class="tip-box"><span class="tip-tag">' + esc(t('humNunchiTag')) + '</span><p>' + esc(dt(it.nunchi)) + '</p></div>' +
+        '<div class="actions"><button class="act act-primary" type="button" data-speak="' + esc(it.es) + '" data-rate="1">' + esc(t('listen')) + '</button>' +
+        '<button class="act act-soft" type="button" data-speak="' + esc(it.es) + '" data-rate="0.8">' + esc(t('slow')) + '</button>' +
+        '<button class="act act-loop" type="button" data-loop3="' + esc(it.es) + '" aria-label="' + esc(t('loopAria')) + '">' + esc(t('loop3')) + '</button>' +
+        '<button class="act act-soft srs-act" type="button" data-srs-add="humor:' + it.id + '">' + esc(t('srsAdd')) + '</button></div></article>';
+    }).join('');
+    var more = $('#humMore');
+    if (show.length < items.length) { more.hidden = false; more.textContent = t('moreBtn', { n: items.length - show.length }); } else more.hidden = true;
+    $('#humEmpty').hidden = items.length > 0;
   }
 
   /* ═══════════════ 9 · QUIZ (5 levels × 8) ═══════════════ */
@@ -1037,27 +1254,29 @@
   }
 
   /* ═══════════════ 10 · GLOBAL SEARCH ═══════════════ */
-  var GS_LABEL_KEY = { pron: 'gsPron', vocab: 'gsVocab', patterns: 'gsPatterns', survival: 'gsSurvival', dialects: 'gsDialects', textbook: 'gsTextbook', vibe: 'gsVibe', rizz: 'gsRizz', glue: 'gsGlue' };
-  var GS_ICON = { pron: '🔤', vocab: '📚', patterns: '🧩', survival: '🧳', dialects: '🌎', textbook: '📚', vibe: '🌡️', rizz: '💘', glue: '🔗' };
+  var GS_LABEL_KEY = { pron: 'gsPron', vocab: 'gsVocab', patterns: 'gsPatterns', survival: 'gsSurvival', dialects: 'gsDialects', textbook: 'gsTextbook', vibe: 'gsVibe', rizz: 'gsRizz', glue: 'gsGlue', business: 'gsBusiness', humor: 'gsHumor' };
+  var GS_ICON = { pron: '🔤', vocab: '📚', patterns: '🧩', survival: '🧳', dialects: '🌎', textbook: '📚', vibe: '🌡️', rizz: '💘', glue: '🔗', business: '💼', humor: '😂' };
   function buildIndex() {
     if (state.gsIndex) return state.gsIndex;
     var idx = [];
     D.pron.items.forEach(function (it) { idx.push({ key: 'pron', id: it.id, es: it.ex, sub: it.big, t: it.t, extra: dt(it.exT) + ' ' + dt(it.t) }); });
     D.vocab.items.forEach(function (it) { idx.push({ key: 'vocab', id: it.id, es: it.es, sub: '', t: it.t, extra: it.ex.es + ' ' + dt(it.ex.t) }); });
-    D.patterns.items.forEach(function (it) { idx.push({ key: 'patterns', id: it.id, es: it.ex[0].es, sub: it.formula, t: it.ex[0].t, extra: it.ex[1].es + ' ' + dt(it.ex[1].t) + ' ' + dt(it.nuance) + ' ' + dt(it.slot) }); });
+    D.patterns.items.forEach(function (it) { idx.push({ key: 'patterns', id: it.id, es: it.ex[0].es, sub: it.formula, t: it.ex[0].t, extra: (it.ex[1] ? it.ex[1].es + ' ' + dt(it.ex[1].t) : '') + ' ' + dt(it.nuance) + ' ' + dt(it.slot) }); });
     D.survival.items.forEach(function (it) { idx.push({ key: 'survival', id: it.id, es: it.es, sub: '', t: it.t, extra: dt(it.tip) }); });
     D.dialects.items.forEach(function (it) { idx.push({ key: 'dialects', id: it.id, es: it.a.es + ' · ' + it.b.es, sub: dt(it.scene), t: it.meaning, extra: dt(it.note) }); });
     D.textbook.items.forEach(function (it) { idx.push({ key: 'textbook', id: it.id, es: it.real.es, sub: it.textbook.es, t: it.meaning, extra: dt(it.note) + ' ' + dt(it.scene) }); });
     D.vibe.items.forEach(function (it) { idx.push({ key: 'vibe', id: it.id, es: it.levels[1].es, sub: dt(it.scene), t: it.levels[1].t, extra: it.levels[0].es + ' ' + it.levels[2].es + ' ' + dt(it.levels[0].t) + ' ' + dt(it.levels[2].t) }); });
     D.rizz.items.forEach(function (it) { idx.push({ key: 'rizz', id: it.id, es: it.es, sub: '', t: it.t, extra: dt(it.tip) }); });
     if (D.glue) D.glue.items.forEach(function (it) { idx.push({ key: 'glue', id: it.id, es: it.es, sub: it.polite ? it.polite : '', t: it.t, extra: it.ex.es + ' ' + dt(it.ex.t) + ' ' + dt(it.easy) }); });
+    if (D.business) D.business.items.forEach(function (it) { idx.push({ key: 'business', id: it.id, es: it.es, sub: '', t: it.t, extra: dt(it.tip) }); });
+    if (D.humor) D.humor.items.forEach(function (it) { idx.push({ key: 'humor', id: it.id, es: it.es, sub: dt(it.literal), t: it.real, extra: dt(it.nunchi) + ' ' + dt(it.literal) }); });
     idx.forEach(function (x) { x._h = norm(x.es) + ' ' + norm(x.sub) + ' ' + norm(dt(x.t)) + ' ' + norm(x.extra) + ' ' + norm(x.t.en) + ' ' + norm(x.t.ko) + ' ' + norm(x.t.ja) + ' ' + norm(x.t.zh); });
     state.gsIndex = idx; return idx;
   }
   function openSearch() {
     $('#gSearchModal').hidden = false; document.body.classList.add('modal-open');
     var inp = $('#gSearchInput'); try { inp.focus(); } catch (e) {}
-    ensureGlue(function () { state.gsIndex = null; buildIndex(); if (inp.value) renderSearchResults(); });
+    ensureAllExt(function () { state.gsIndex = null; buildIndex(); if (inp.value) renderSearchResults(); });
     renderSearchResults();
   }
   function closeSearch() { $('#gSearchModal').hidden = true; if ($('#proModal').hidden) document.body.classList.remove('modal-open'); }
@@ -1080,7 +1299,7 @@
   }
   function gsGo(key) {
     closeSearch();
-    var map = { pron: 'pron', vocab: 'vocab', patterns: 'patterns', survival: 'survival', dialects: 'dialects', textbook: 'textbook', vibe: 'vibe', rizz: 'vibe', glue: 'connectors' };
+    var map = { pron: 'pron', vocab: 'vocab', patterns: 'patterns', survival: 'survival', dialects: 'dialects', textbook: 'textbook', vibe: 'vibe', rizz: 'vibe', glue: 'connectors', business: 'business', humor: 'humor' };
     showTab(map[key] || 'pron');
     if (key === 'rizz') setVibeMode('rizz');
     if (key === 'vibe') setVibeMode('slider');
@@ -1112,6 +1331,8 @@
     else if (kind === 'rizz') D.rizz.items.filter(function (x) { return isOpen(x); }).forEach(function (x) { out.push({ es: x.es, mean: dt(x.t) }); });
     else if (kind === 'textbook') D.textbook.items.filter(function (x) { return isOpen(x); }).forEach(function (x) { out.push({ es: x.real.es, mean: dt(x.meaning) }); });
     else if (kind === 'connectors' && D.glue) D.glue.items.filter(function (x) { return isOpen(x); }).forEach(function (x) { out.push({ es: x.ex.es, mean: dt(x.ex.t) }); });
+    else if (kind === 'business' && D.business) D.business.items.filter(function (x) { return isOpen(x); }).forEach(function (x) { out.push({ es: x.es, mean: dt(x.t) }); });
+    else if (kind === 'humor' && D.humor) D.humor.items.filter(function (x) { return isOpen(x); }).forEach(function (x) { out.push({ es: x.es, mean: dt(x.real) }); });
     else D.pron.items.forEach(function (x) { out.push({ es: x.ex, mean: dt(x.exT) }); });
     return out;
   }
@@ -1158,6 +1379,8 @@
     state.pro = !!v; store.set(LS.pro, state.pro ? '1' : '0');
     closePro(); renderPron(); renderVocab(); renderPatterns(); renderSurvival(); renderDialects(); renderTextbook(); renderVibe(); renderRizz();
     if (state.glueLoaded) renderGlue();
+    if (D.business) renderBusiness();
+    if (D.humor) renderHumor();
     renderQuest();
   }
 
@@ -1191,6 +1414,8 @@
       var vid = el.getAttribute('data-vb-set'); state.vibeSel[vid] = parseInt(el.getAttribute('data-vb-lv'), 10); renderVibe(); return;
     }
     if ((el = e.target.closest('[data-glue-cat]'))) { state.glueCat = el.getAttribute('data-glue-cat'); state.gluePage = 1; renderGlue(); return; }
+    if ((el = e.target.closest('[data-biz-cat]'))) { state.bizCat = el.getAttribute('data-biz-cat'); state.bizPage = 1; renderBusiness(); return; }
+    if ((el = e.target.closest('[data-hum-cat]'))) { state.humCat = el.getAttribute('data-hum-cat'); state.humPage = 1; renderHumor(); return; }
     if ((el = e.target.closest('[data-lab-pick]'))) { labPick(parseInt(el.getAttribute('data-lab-pick'), 10)); return; }
     if ((el = e.target.closest('[data-lab-next]'))) { var lab = state.lab; if (lab.idx + 1 >= lab.qs.length) { lab.done = true; } else { lab.idx++; lab.answered = false; lab.chosen = -1; } renderLab(); return; }
     if ((el = e.target.closest('[data-lab-again]'))) { startLab(); return; }
@@ -1219,8 +1444,10 @@
       if (m === 'prMore') state.prPage++; else if (m === 'vocMore') state.vocPage++; else if (m === 'patMore') state.patPage++;
       else if (m === 'survMore') state.survPage++; else if (m === 'vibeMore') state.vibePage++; else if (m === 'rizzMore') state.rizzPage++;
       else if (m === 'textbookMore') state.tbPage++; else if (m === 'glueMore') state.gluePage++;
+      else if (m === 'bizMore') state.bizPage++; else if (m === 'humMore') state.humPage++;
       if (m === 'prMore') renderPron(); else if (m === 'vocMore') renderVocab(); else if (m === 'patMore') renderPatterns(); else if (m === 'survMore') renderSurvival();
       else if (m === 'vibeMore') renderVibe(); else if (m === 'rizzMore') renderRizz(); else if (m === 'textbookMore') renderTextbook(); else if (m === 'glueMore') renderGlue();
+      else if (m === 'bizMore') renderBusiness(); else if (m === 'humMore') renderHumor();
       return;
     }
     if ((el = e.target.closest('#gSearchBtn'))) { openSearch(); return; }
@@ -1281,6 +1508,8 @@
       pronData: function () { return D.pron; }, vocabData: function () { return D.vocab; }, patternsData: function () { return D.patterns; },
       survivalData: function () { return D.survival; }, dialectData: function () { return D.dialects; }, textbookData: function () { return D.textbook; },
       vibeData: function () { return D.vibe; }, rizzData: function () { return D.rizz; }, glueData: function () { return window.MALPOP_ES_GLUE || null; },
+      businessData: function () { return D.business; }, humorData: function () { return D.humor; },
+      ensureExt: ensureExt, ensureAllExt: ensureAllExt, counts: counts, totals: totals,
       gsIndex: buildIndex, showTab: showTab, setLang: setLang, srsAdd: srsAdd, srsDueList: srsDueList, speak: speak, openSearch: openSearch
     };
   }

@@ -80,6 +80,9 @@ a { color: var(--accent-d); }
 .streak { display: inline-flex; align-items: center; gap: 3px; background: var(--accent-soft); color: var(--accent-d); font-size: 11.5px; font-weight: 800; padding: 3px 8px; border-radius: 999px; margin-bottom: 5px; line-height: 1.2; }
 .hero h1 { font-size: 24px; line-height: 1.2; letter-spacing: -.03em; font-weight: 800; }
 .hero-sub { margin-top: 5px; font-size: 12.5px; color: var(--ink-2); font-weight: 600; }
+.hero-total { display: inline-block; margin-top: 6px; padding: 3px 10px; border-radius: 999px; background: rgba(255,94,26,.12); color: #c2410c; font-size: 12px; font-weight: 800; letter-spacing: .2px; }
+.biz-card .jp-big, .hum-card .jp-big { margin-top: 8px; }
+.biz-card .tip-box, .hum-card .tip-box { margin-top: 8px; }
 .phon-row { margin-top: 11px; display: flex; align-items: center; justify-content: space-between; gap: 10px; background: var(--bg); border-radius: 16px; padding: 7px 8px 7px 12px; border: 1px solid var(--line-2); position: relative; z-index: 1; }
 .phon-label { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
 .phon-title { font-size: 12.5px; font-weight: 800; letter-spacing: -.01em; line-height: 1.25; }

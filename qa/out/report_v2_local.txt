@@ -1,0 +1,43 @@
+MalPop Spanish v2.0 LOCAL QA · 42/42 PASS
+PASS Static: v2.0 · 11,000 items meta · 12 tabs · og-card ?v=11000 · link=11,000 — 12
+PASS 12 mode tabs (pron · vocab · patterns · survival · dialects · textbook · vibe · business · humor · connectors · review · quiz)
+PASS 10 UI language buttons
+PASS translate="no" + notranslate meta + cream #FBF5EA + ← MalPop link
+PASS Emergency tel: links 112 · 911 · 091
+PASS Klook affiliate link present
+PASS hero total shows 11,000 · heroSub shows counts — ('🔍 11,000 searchable items', '45 sounds & stress · 5,000 vocab · 3,300 patterns · 1,000 survival · 400 ES vs LatAm · 300')
+PASS tab labels show formatted counts (5,000 · 3,300 · 1,000 · 400 · 300 · 200 · 250 · 200 · 300) — 🔤 Sounds (50) | 📚 Vocab (5,000) | 🧩 Patterns (3,300) | 🧳 Survival (1,000) | 🌎 ES vs LatAm (400) | 📚 Textbook vs Real (300) | 🌡️ Vibe & Rizz (250) | 🔗 Glue Words (200) | 💼 Busin
+PASS no unfilled {placeholders} in tabs / hero
+PASS Mobile 390×844 initial: horizontal overflow 0 — {'sw': 390, 'iw': 390}
+PASS data · counts = pron 50 · vocab 5,000 · patterns 3,300 · survival 1,000 · dialects 400 · textbook 300 · vibe 50 · rizz 200 · glue 200 · business 200 · humor 300 — {'pr': 50, 'voc': 5000, 'pat': 3300, 'surv': 1000, 'dial': 400, 'tb': 300, 'vb': 50, 'rz': 200, 'glue': 200, 'biz': 200, 'hum': 300}
+PASS data · totals = 11,000 (sample + pro == 11,000) — {'total': 11000, 'sample': 569, 'pro': 10431}
+PASS data · 🔍 search index = 11,000 — 11000
+PASS data · search breakdown pron 50 · vocab 5,000 · patterns 3,300 · survival 1,000 · dialects 400 · textbook 300 · vibe 50 · rizz 200 · glue 200 · business 200 · humor 300 — {'pron': 50, 'vocab': 5000, 'patterns': 3300, 'survival': 1000, 'dialects': 400, 'textbook': 300, 'vibe': 50, 'rizz': 200, 'glue': 200, 'business': 200, 'humor': 300}
+PASS data · extension items: vocab +4,500 · patterns +3,000 · survival +760 · dialects +300 · glue +100 · textbook +240 · rizz +170 · business 200 · humor 300 · pron +5 — {'vx': 4500, 'px': 3000, 'sx': 760, 'dx': 300, 'gx': 100, 'tx': 240, 'rx': 170, 'bx': 200, 'hx': 300, 'prx': 5}
+PASS data · 10-language completeness on every v2.0 extension card (0 missing) · 4-language on the v1 base cards — (0, [], [])
+PASS data · 0 duplicate ids · 0 duplicate Spanish words/examples across all categories — {'dupIds': 0, 'dupVoc': 0, 'dupVocEx': 0, 'dupPatEx': 0, 'dupSurv': 0, 'dupDial': 0, 'dupGlue': 0, 'dupTb': 0, 'dupRz': 0, 'dupBiz': 0, 'dupHum': 0}
+PASS data · Japanese UI sample: v2.0 vocab meaning in ja differs from en (no English fallback) — {'es': 'adios', 'en': 'bye', 'ja': 'バイバイ'}
+PASS data · categories: vocab 42 (10 base + 32 ext) · patterns levels beginner 1,100 · travel 1,100 · daily 100 · polite 1,000 · survival 11 · dialects 4 · glue 5 · business 5 · humor 6 · rizz 7 groups — (42, ['beginner:1100', 'travel:1100', 'daily:100', 'polite:1000'], 11, 4, 5, 5, 6, ['cute:50', 'smooth:10', 'sincere:10', 'crush:40', 'flirt:40', 'confess:40', 'date:10'])
+PASS data · pron 50 (alphabet 27 · sound 17 · stress 6) · vibe 50 — (50, ['alphabet:27', 'sound:17', 'stress:6'], 50)
+PASS data · same-as-English count for non-English meanings is tiny (genuine cognates only ≤ 900 over 4,500×9) — {'de': 213, 'fr': 200, 'id': 143, 'pt': 111, 'vi': 24, 'ja': 4, 'zh': 1, 'th': 3, 'ko': 2}
+PASS All 12 tabs render with 0 "undefined" / NaN — []
+PASS Desktop 1280×900 · all 12 tabs: horizontal overflow 0 — []
+PASS Mobile 390×844 · all 12 tabs: horizontal overflow 0 — []
+PASS lazy: before opening a tab, header counts already show 11,000 (vocab 5,000 · patterns 3,300 · survival 1,000 · business 200 · humor 300) — {'pr': 50, 'voc': 5000, 'pat': 3300, 'surv': 1000, 'dial': 400, 'tb': 300, 'vb': 50, 'rz': 200, 'glue': 200, 'biz': 200, 'hum': 300}
+PASS lazy: ext files not fetched at first paint (no data-*-ext script tag in HTML)
+PASS lazy: Vocab tab → 5,000 words rendered (first card + count) — 5,000 words
+PASS lazy: Patterns tab → 3,300 patterns — 3,300 patterns
+PASS lazy: Survival tab → 1,000 phrases — 1,000 phrases
+PASS lazy: 💼 Business tab → 200 lines · 5 pills — 200 lines
+PASS lazy: 😂 Humor tab → 300 lines · 7 pills — 300 lines
+PASS lazy: Glue Words tab → 200 words · 6 pills — 200 words
+PASS lazy: 💘 Rizz → 200 lines — 200 lines
+PASS 🔍 global search: index 11,000 · 「casa」 returns hits (meta count shown, multiple groups) — ('64 results', ['🔤 Sounds', '📚 Vocab', '🧩 Patterns', '🧳 Survival', '🌎 ES vs LatAm'])
+PASS 🔍 global search: 「chamba」 hits Humor / Rizz / Glue groups — 2 results
+PASS 10 UI languages: tab labels & hero total localized · 0 undefined / NaN — []
+PASS Japanese UI: Vocab first card meaning / example is Japanese (no English left) — 👋 あいさつとマナー サンプル ☆ hola 🔊 こんにちは 例文 ¡Hola! ¿Qué tal? やあ、元気？ 🔊 1.0x で聞く 🐢 0.8x ゆっくり 🔁 復習
+PASS Korean UI: Business first card shows Korean meaning (no English fallback) — ✉️ 이메일 및 메시지 샘플 Espero que este correo electrónico te encuentre bien. 이 이메일이 귀하에
+PASS no banned "free/gratis/무료" wording on screen — []
+PASS broken images 0 — []
+PASS console errors 0 · page errors 0 · failed requests 0 — ([], [], [])
+PASS proof screenshot saved — ('/workspace/downloads/malpop-es-11k-local-2026-12-29.png', 146276)
