@@ -81,4 +81,4 @@ GitHub Pages from this repo root (static). `CNAME` = `es.malpop.com`. DNS: CNAME
 QA hook: `window.MalPopES._setPro(true)` (also the "QA preview: unlock everything on this device" link in the Pro sheet) ·
 `window.MalPopES.ensureAllExt(cb)` / `ensureExt(kind, cb)` for lazy packs.
 
-© 2026 Onvia Trading Inc.
+© 2026 ONVIA TRADING Co., Ltd.
