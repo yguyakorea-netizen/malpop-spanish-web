@@ -147,14 +147,83 @@
   function isOpen(it) { return state.pro || it.tier !== 'pro'; }
   function catOf(cats, id) { for (var i = 0; i < cats.length; i++) if (cats[i].id === id) return cats[i]; return null; }
 
-  /* ═══════════════ TTS ═══════════════ */
+  /* ═══════════════ TTS (Web Speech API — smart voice ranking: exact locale › quality · safe fallback) ═══════════════
+     점수 = 로케일 일치(요청 로케일 정확 100 > 같은 언어 우선 지역 70-… > 언어만 45 / 다른 지역 35) + 품질 가산점.
+     고품질: Natural · Neural · Premium · Enhanced · Wavenet · Siri · Google · Online / 로봇 보이스(eSpeak·compact·novelty…)는 감점.
+     요청한 언어 접두사(es-*) 보이스가 아예 없을 때만 세션당 1회 가벼운 토스트 안내 후 기본 음성으로 조용히 폴백. */
   var synth = window.speechSynthesis || null;
   var ttsSeq = 0;
+  var voiceCache = {};
+  var voiceNoticeShown = false;
+  var VOICE_FALLBACK = {
+    en: ['en-us', 'en-gb', 'en-au', 'en-ca'], ko: ['ko-kr'], ja: ['ja-jp'], zh: ['zh-cn', 'zh-tw', 'zh-hk'],
+    es: ['es-es', 'es-mx', 'es-419', 'es-us'], fr: ['fr-fr', 'fr-ca', 'fr-be', 'fr-ch'], de: ['de-de', 'de-at', 'de-ch'],
+    it: ['it-it', 'it-ch'], vi: ['vi-vn'], th: ['th-th'], id: ['id-id'], pt: ['pt-br', 'pt-pt']
+  };
+  var VOICE_BAD = /espeak|compact|novelty|eloquence|albert|bad news|bahh|bells|boing|bubbles|cellos|fred|good news|hysterical|jester|junior|organ|superstar|trinoids|whisper|zarvox/i;
+  function getVoices() {
+    try { var s = window.speechSynthesis || synth; return (s && s.getVoices && s.getVoices()) || []; } catch (e) { return []; }
+  }
+  function voiceQuality(v) {
+    var n = String((v && v.name) || '');
+    if (VOICE_BAD.test(n)) return -200;
+    var q = 0;
+    if (/natural/i.test(n)) q += 60;
+    if (/neural/i.test(n)) q += 55;
+    if (/premium/i.test(n)) q += 50;
+    if (/enhanced/i.test(n)) q += 45;
+    if (/wavenet/i.test(n)) q += 45;
+    if (/siri/i.test(n)) q += 40;
+    if (/google/i.test(n)) q += 35;
+    if (/online/i.test(n)) q += 25;
+    if (v && v.localService === false) q += 10;
+    if (v && v.default) q += 5;
+    return q;
+  }
+  function pickVoice(vs, lang) {
+    if (!vs || !vs.length) return null;
+    var want = String(lang || VOICE_LANG).toLowerCase().replace(/_/g, '-');
+    var base = want.split('-')[0];
+    var pref = VOICE_FALLBACK[base] || [want];
+    var best = null, bestScore = -1e9;
+    for (var i = 0; i < vs.length; i++) {
+      var v = vs[i];
+      var vl = String((v && v.lang) || '').toLowerCase().replace(/_/g, '-');
+      if (!vl || vl.split('-')[0] !== base) continue;
+      var s = voiceQuality(v);
+      if (vl === want) s += 100;
+      else { var fi = pref.indexOf(vl); if (fi >= 0) s += 70 - fi * 3; else if (vl === base) s += 45; else s += 35; }
+      if (s > bestScore) { bestScore = s; best = v; }
+    }
+    return best;
+  }
+  function voiceFor(lang) {
+    if (voiceCache[lang] !== undefined) return voiceCache[lang];
+    var v = pickVoice(getVoices(), lang);
+    if (v) voiceCache[lang] = v;
+    return v;
+  }
+  function notifyNoVoice() {
+    if (voiceNoticeShown) return;
+    voiceNoticeShown = true;
+    try { toast(t('ttsNoVoice')); } catch (e) {}
+  }
+  function applyVoice(u, lang) {
+    var v = voiceFor(lang);
+    if (v) { u.voice = v; return v; }
+    notifyNoVoice();
+    return null;
+  }
+  if (synth && synth.addEventListener) {
+    try { synth.addEventListener('voiceschanged', function () { voiceCache = {}; }); } catch (e) {}
+  }
   function speak(text, rate, onend) {
+    if (!synth) { try { synth = window.speechSynthesis || null; } catch (e) {} }
     if (!text || !synth || typeof window.SpeechSynthesisUtterance !== 'function') { if (onend) setTimeout(onend, 30); return; }
     try {
       var u = new window.SpeechSynthesisUtterance(String(text));
       u.lang = VOICE_LANG; u.rate = rate || 1; u.pitch = 1;
+      applyVoice(u, VOICE_LANG);
       var my = ++ttsSeq;
       if (onend) u.onend = function () { if (my === ttsSeq) onend(); };
       try { synth.cancel(); } catch (e) {}

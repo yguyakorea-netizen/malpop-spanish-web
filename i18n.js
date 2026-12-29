@@ -3,6 +3,7 @@
 window.MALPOP_ES_I18N = {
  "en": {
   "wpText": "es.malpop.com · v2.0",
+  "ttsNoVoice": "🔈 No voice for this language on this device yet — using the default. Add voices in your device's text-to-speech settings.",
   "langAria": "Learner language",
   "close": "Close",
   "gsearchAria": "Search all tabs",
@@ -318,6 +319,7 @@ window.MALPOP_ES_I18N = {
  },
  "ko": {
   "wpText": "es.malpop.com · v2.0",
+  "ttsNoVoice": "🔈 이 기기에 이 언어의 음성이 아직 없어요 — 기본 음성으로 재생해요. 기기 설정의 텍스트 읽어주기에서 음성을 추가할 수 있어요.",
   "langAria": "학습 언어",
   "close": "닫기",
   "gsearchAria": "모든 탭 검색",
@@ -633,6 +635,7 @@ window.MALPOP_ES_I18N = {
  },
  "ja": {
   "wpText": "es.malpop.com · v2.0",
+  "ttsNoVoice": "🔈 この端末にはこの言語の音声がまだありません — 既定の音声で再生します。端末の設定で音声を追加できます。",
   "langAria": "学習言語",
   "close": "閉じる",
   "gsearchAria": "全タブを検索",
@@ -948,6 +951,7 @@ window.MALPOP_ES_I18N = {
  },
  "zh": {
   "wpText": "es.malpop.com · v2.0",
+  "ttsNoVoice": "🔈 此设备还没有该语言的语音 — 使用默认语音播放。可在系统设置中添加语音。",
   "langAria": "学习语言",
   "close": "关闭",
   "gsearchAria": "搜索全部标签",
@@ -1263,6 +1267,7 @@ window.MALPOP_ES_I18N = {
  },
  "vi": {
   "wpText": "es.malpop.com · v2.0",
+  "ttsNoVoice": "🔈 Thiết bị chưa có giọng đọc cho ngôn ngữ này — đang dùng giọng mặc định. Bạn có thể thêm giọng trong cài đặt thiết bị.",
   "langAria": "Ngôn ngữ học",
   "close": "Đóng",
   "gsearchAria": "Tìm trên mọi tab",
@@ -1578,6 +1583,7 @@ window.MALPOP_ES_I18N = {
  },
  "th": {
   "wpText": "es.malpop.com · v2.0",
+  "ttsNoVoice": "🔈 อุปกรณ์นี้ยังไม่มีเสียงสำหรับภาษานี้ — ใช้เสียงเริ่มต้นแทน เพิ่มเสียงได้ในการตั้งค่าอุปกรณ์",
   "langAria": "ภาษาผู้เรียน",
   "close": "ปิด",
   "gsearchAria": "ค้นหาทุกแท็บ",
@@ -1893,6 +1899,7 @@ window.MALPOP_ES_I18N = {
  },
  "fr": {
   "wpText": "es.malpop.com · v2.0",
+  "ttsNoVoice": "🔈 Aucune voix pour cette langue sur cet appareil pour l'instant — la voix par défaut est utilisée. Tu peux ajouter des voix dans les réglages de l'appareil.",
   "langAria": "Langue d’apprentissage",
   "close": "Fermer",
   "gsearchAria": "Chercher dans tous les onglets",
@@ -2208,6 +2215,7 @@ window.MALPOP_ES_I18N = {
  },
  "de": {
   "wpText": "es.malpop.com · v2.0",
+  "ttsNoVoice": "🔈 Auf diesem Gerät gibt es noch keine Stimme für diese Sprache — die Standardstimme wird verwendet. Stimmen kannst du in den Geräteeinstellungen hinzufügen.",
   "langAria": "Lernsprache",
   "close": "Schließen",
   "gsearchAria": "Alle Tabs durchsuchen",
@@ -2523,6 +2531,7 @@ window.MALPOP_ES_I18N = {
  },
  "id": {
   "wpText": "es.malpop.com · v2.0",
+  "ttsNoVoice": "🔈 Perangkat ini belum memiliki suara untuk bahasa ini — memakai suara bawaan. Kamu bisa menambahkan suara di pengaturan perangkat.",
   "langAria": "Bahasa pelajar",
   "close": "Tutup",
   "gsearchAria": "Cari di semua tab",
@@ -2838,6 +2847,7 @@ window.MALPOP_ES_I18N = {
  },
  "pt": {
   "wpText": "es.malpop.com · v2.0",
+  "ttsNoVoice": "🔈 Ainda não há voz para este idioma neste dispositivo — usando a voz padrão. Você pode adicionar vozes nas configurações do dispositivo.",
   "langAria": "Idioma de aprendizagem",
   "close": "Fechar",
   "gsearchAria": "Pesquisar em todos os separadores",
