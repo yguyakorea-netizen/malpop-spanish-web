@@ -2,7 +2,7 @@
   "name": "malpop-spanish-web",
   "version": "2.0.0",
   "private": true,
-  "description": "MalPop Spanish — es.malpop.com v2.0. 13,000 items: 50 sounds & stress · 6,000 vocab · 3,300 core patterns · 2,000 travel survival · 400 Spain vs LatAm · 300 textbook vs real · 50 vibe trios · 200 rizz · 200 glue words · 200 business · 300 humor. 10 learner UI languages.",
+  "description": "MalPop Spanish — es.malpop.com v2.0. 16,000 items: 50 sounds & stress · 7,000 vocab · 4,300 core patterns · 3,000 travel survival · 400 Spain vs LatAm · 300 textbook vs real · 50 vibe trios · 200 rizz · 200 glue words · 200 business · 300 humor. 10 learner UI languages.",
   "scripts": {
     "qa": "python3 qa/verify_v2.py",
     "serve": "python3 -m http.server 8080"

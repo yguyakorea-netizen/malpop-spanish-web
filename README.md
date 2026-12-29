@@ -5,14 +5,14 @@ Pure static site (no build step, no external requests, no CDN). 100% original co
 
 > **v2.1 (2026-12-30) — 🔊 free-sample native MP3:** 144 first-exposure SAMPLE keys (142 files · `audio/sample/*.mp3` · 24 kHz mono 48 kbps · loudnorm −16 LUFS · voice Aoede) now play MP3-first with `playbackRate` 1.0x / 0.8x / 0.75x (🔁 3x loop = 1.0 → 0.8 → 1.0) and fall back to the smart-voice `speechSynthesis` picker (`pickVoice` / `voiceQuality` / `applyVoice` / `ttsNoVoice`) when a clip is not in the map or `play()` fails.
 
-## What's inside — 13,000 searchable items · 12 tabs · 10 UI languages
+## What's inside — 16,000 searchable items · 12 tabs · 10 UI languages
 
 | # | Tab | Items | Notes |
 |---|-----|-------|-------|
 | 1 | 🔤 Sounds, letters & stress | **50** | 27 alphabet letters · 17 key sounds (ñ · ll · rr · j · c/z · b/v · h · seseo · yeísmo…) · 6 stress & tilde rules · TTS 1.0x / 0.8x / 3× |
-| 2 | 📚 Vocab | **6,000** | 10 base categories × 50 + 32 categories + **10 new categories × 100** (🍳 cook · 🌦️ weather · 🐶 pets · 🚗 drive · 🎵 music · 🌿 nature · ⚽ sports · 🔬 science · 🌱 garden · 💄 beauty — fills the empty 💄 category) → **5,500 new words** via lazy `data-vocab-ext-1..7.js` · 10-language meanings & examples · 205 SAMPLE / 5,295 PRO (ext) |
-| 3 | 🧩 Core Patterns | **3,300** | base 300 (beginner/travel/daily) + **3,000 new** (beginner · travel · polite) via lazy `data-patterns-ext.js` + `data-patterns-ext2.js` · 10-language example translations |
-| 4 | 🧳 Travel Survival | **2,000** | 7 base categories + 4 new (🛂 immigration · 🚕 taxi · ☕ café & bar · 📱 phone) + **10 new × 100** (🏦 bank · 🗺️ tours · 🚗 car rental · 🚓 lost & police · 🏠 apartment · 🍸 nightlife · 📦 post · 🎟️ tickets · 💇 salon · 🏋️ gym) → **+1,000 phrases** via lazy `data-survival-ext2.js` (1,000 → 2,000; 105 SAMPLE / 1,655 PRO ext) · 10-language meanings & tips<br>+ one-tap **`tel:` 112 (Spain & Europe) · 911 (Mexico) · 091 (Spain police)**<br>+ **9:16 emergency wallpaper generator** (canvas 1080×1920 PNG, dietary phrases, hotel address, `📤 Share`)<br>+ validated Klook affiliate link `https://saleinfo.co.kr/rO5HgH` (`rel="sponsored"`) |
+| 2 | 📚 Vocab | **7,000** | 10 base categories × 50 + 32 categories + **10 new categories × 100** (🍳 cook · 🌦️ weather · 🐶 pets · 🚗 drive · 🎵 music · 🌿 nature · ⚽ sports · 🔬 science · 🌱 garden · 💄 beauty — fills the empty 💄 category) → **5,500 new words** via lazy `data-vocab-ext-1..7.js` · **+1,000 (16k): 10 new categories × 100** (💰 bank · 🏠 housing · 🏥 hospital · 🏖️ beach · 🛵 delivery · ⚖️ legal · 🛒 grocery · 📧 email · 💼 career · 📱 social) via lazy `data-vocab-ext-8.js` + `data-vocab-ext-9.js` → **6,500 new words** · 61 categories · 10-language meanings & examples · 255 SAMPLE / 6,245 PRO (ext) |
+| 3 | 🧩 Core Patterns | **4,300** | base 300 (beginner/travel/daily) + **3,000 new** (beginner · travel · polite) via lazy `data-patterns-ext.js` + `data-patterns-ext2.js` + **+1,000 (16k)** via lazy `data-patterns-ext3.js` (735 translated from the English v2.7 set + 265 native Spanish daily-life patterns: bank · housing · hospital · delivery · pets · SNS · business) → beginner 1,350 · travel 1,350 · daily 350 · polite 1,250 · 10-language example translations · slot/nuance en·ko·ja·zh |
+| 4 | 🧳 Travel Survival | **2,000** | 7 base categories + 4 new (🛂 immigration · 🚕 taxi · ☕ café & bar · 📱 phone) + **10 new × 100** (🏦 bank · 🗺️ tours · 🚗 car rental · 🚓 lost & police · 🏠 apartment · 🍸 nightlife · 📦 post · 🎟️ tickets · 💇 salon · 🏋️ gym) → **+1,000 phrases** via lazy `data-survival-ext2.js` (1,000 → 2,000; 105 SAMPLE / 1,655 PRO ext) · **+1,000 (16k): 10 new × 100** (🏖️ beach · 🛵 delivery · 🐾 pet · 🎬 cinema · 🧺 laundry · 🏫 school · 🏘️ neighbour · 🌦️ weather · 🏟️ stadium · 👨‍👩‍👧 family) via lazy `data-survival-ext3.js` (2,000 → 3,000; 31 situations; 155 SAMPLE / 2,605 PRO ext) · 10-language meanings & tips<br>+ one-tap **`tel:` 112 (Spain & Europe) · 911 (Mexico) · 091 (Spain police)**<br>+ **9:16 emergency wallpaper generator** (canvas 1080×1920 PNG, dietary phrases, hotel address, `📤 Share`)<br>+ validated Klook affiliate link `https://saleinfo.co.kr/rO5HgH` (`rel="sponsored"`) |
 | 5 | 🌎 Spain vs Mexico / LatAm | **400** | palabra 153 · frase 98 · gramática 83 · jerga 66 (base 100 + **+300** via lazy `data-dialects-ext.js`) · 10-language scene/meaning/note |
 | 6 | 📚 Textbook vs Real | **300** | base 60 + **+240 cards** via lazy `data-textbook-ext.js` · 10-language meaning/note/scene |
 | 7 | 🌡️ Vibe Slider **50** + 💘 Love & Rizz **200** + Vibe Lab Quiz | **250** | base 50 vibe trios + 30 rizz + **+170 rizz lines** (crush · flirt · confess · date) via lazy `data-rizz-ext.js` · 10-language meanings/tips · 5-question Vibe Lab |
@@ -22,7 +22,7 @@ Pure static site (no build step, no external requests, no CDN). 100% original co
 | 11 | 🔁 Review Notebook | — | SRS ladder 1 · 3 · 7 · 14 days (box 0–3), auto-adds quiz/lab misses, manual 🔁 on any card |
 | 12 | 🎮 5-Level Quiz | 5 × 8 Q | LV1 Sounds & Stress · LV2 Ordering & Paying · LV3 Travel & Directions · LV4 Spain vs LatAm · LV5 Textbook vs Real · best score saved |
 
-Global tools: **🔍 instant search over all 13,000 items** (60 shown, grouped, with 🔊 / 🐢 / "Open tab ›") with **🎙️ Pro voice search** (follows the UI language) ·
+Global tools: **🔍 instant search over all 16,000 items** (60 shown, grouped, with 🔊 / 🐢 / "Open tab ›") with **🎙️ Pro voice search** (follows the UI language) ·
 **🔥 Today's 3-Min Course** (streak · 🧊 weekly freeze · 3 steps · 7-day flame calendar) · **🎧 Hands-free continuous listening** (Spanish 1.0x → meaning → Spanish 0.8x → next; 3-line preview, Pro unlimited) ·
 **👑 Pro modal** ($6.99/mo · $49.99/yr −40% · $24.99 lifetime · QA unlock link) · ⭐ saved lists · 🔖 bookmarks.
 
@@ -35,7 +35,7 @@ Top bar links back: **← MalPop → https://malpop.com/**. `translate="no"` · 
 ```
 index.html                 markup (12 tabs · 10 languages · emergency bar · wallpaper · modals · HF bar)
 styles.css                 design system (+ Spanish overrides: tab grid, 5×2 langs, 3 emergency buttons, hero-total)
-app.js                     vanilla JS app (tabs, lazy ext loader, search 13,000, TTS, SRS, quiz, lab, hands-free, wallpaper, business, humor, pro) — v2.1: SAMPLE_AUDIO_MAP (142 keys → audio/sample/*.mp3) · sampleAudioPlay / stopSampleAudio / speakTTS: MP3-first + playbackRate + smart-voice Web Speech fallback
+app.js                     vanilla JS app (tabs, lazy ext loader, search 16,000, TTS, SRS, quiz, lab, hands-free, wallpaper, business, humor, pro) — v2.1: SAMPLE_AUDIO_MAP (142 keys → audio/sample/*.mp3) · sampleAudioPlay / stopSampleAudio / speakTTS: MP3-first + playbackRate + smart-voice Web Speech fallback
 audio/sample/*.mp3        🔊 v2.1 free-sample native MP3 — 142 files (144 keys · 2 shared: casa · pero) · 1,215.3 KB · 194.5 s · 0.32–5.09 s · 24 kHz mono 48 kbps · loudnorm −16 LUFS / TP −1.5 / LRA 11 · 20/60 ms trim · voice Aoede (es). Sounds 13 · Vocab 61 (51 categories × word + 10 base examples) · Survival 21 (21 situations) · Patterns 14 (beginner/travel/daily/polite × 2 patterns) · Vibe 6 (vb-001 · vb-006 × 3 temperatures) · Rizz 7 (7 groups) · Regional 8 (4 categories × Spain + LatAm) · Textbook 4 (tb-01 · tb-02 × textbook + real) · Glue 10 (5 categories × word + example)
 i18n.js                    UI dictionaries for 10 languages (v2.0: Business/Humor tabs, counts, heroTotal)
 data-pron.js               50 sound / alphabet / stress cards
@@ -43,12 +43,16 @@ data-vocab.js              500 base words (10 × 50)
 data-vocab-ext-1..5.js     +4,500 words (32 categories · 10-language meanings/tips) — lazy
 data-vocab-ext-6.js        +500 words (🍳 cook · 🌦️ weather · 🐶 pets · 🚗 drive · 🎵 music) + 5 category cards — lazy
 data-vocab-ext-7.js        +500 words (🌿 nature · ⚽ sports · 🔬 science · 🌱 garden · 💄 beauty) + 4 category cards — lazy
+data-vocab-ext-8.js        +500 words (💰 bank · 🏠 housing · 🏥 hospital · 🏖️ beach · 🛵 delivery) + 5 category cards — lazy (16k)
+data-vocab-ext-9.js        +500 words (⚖️ legal · 🛒 grocery · 📧 email · 💼 career · 📱 social) + 5 category cards — lazy (16k)
 data-patterns.js           300 core patterns + 600 examples
 data-patterns-ext.js       +2,700 patterns — lazy
 data-patterns-ext2.js      +300 patterns — lazy
+data-patterns-ext3.js      +1,000 patterns (735 translated from EN v2.7 + 265 native daily · beginner 1,350 · travel 1,350 · daily 350 · polite 1,250) — lazy (16k)
 data-survival.js           240 travel phrases
 data-survival-ext.js       +760 phrases (+4 categories) — lazy
 data-survival-ext2.js      +1,000 phrases (+10 categories → 2,000 total · 21 situations) — lazy
+data-survival-ext3.js      +1,000 phrases (+10 categories → 3,000 total · 31 situations: beach · delivery · pet · cinema · laundry · school · neighbour · weather · stadium · family) — lazy (16k)
 data-dialects.js           100 Spain vs LatAm comparisons
 data-dialects-ext.js       +300 comparisons — lazy
 data-textbook.js           60 textbook vs real cards
@@ -60,10 +64,11 @@ data-connectors-100.js     100 glue words — lazy on first Glue tab / search / 
 data-glue-ext.js           +100 glue words — lazy after the base 100
 data-business-200.js       200 Business Spanish lines — lazy
 data-humor-300.js          300 Humor & Hidden Meaning lines — lazy
-assets/                    mascot & logo WebP, apple-touch-icon, favicon 32/64, icon 192/512/maskable, og-card.png (1200×630 · v2.0 · 13,000)
+assets/                    mascot & logo WebP, apple-touch-icon, favicon 32/64, icon 192/512/maskable, og-card.png (1200×630 · v2.0 · 16,000)
 privacy.html               privacy policy (10 languages)
 manifest.json · capacitor.config.json · package.json · robots.txt · sitemap.xml · CNAME (es.malpop.com) · .nojekyll
-qa/verify_13000.py         local + live Playwright QA for 13,000 (66 checks) · qa/out/report_13000_*.txt + screenshots
+qa/verify_16000.py         local + live Playwright QA for 16,000 (47 checks) · qa/out/report_16000_*.txt + screenshots
+qa/verify_13000.py         archived 13,000 QA
 qa/verify_smart_voice.py   smart voice picker QA (20 local / 22 live) — clicks a [data-speak] outside the MP3 map so the TTS fallback layer is exercised
 qa/verify_v2.py            archived 11,000 QA (42 checks)
 qa/verify_v1.py            archived v1.0 QA
@@ -71,16 +76,16 @@ qa/verify_v1.py            archived v1.0 QA
 
 ## QA
 ```bash
-python3 qa/verify_13000.py --target local    # writes qa/out/report_13000_local.txt + downloads/malpop-es-13k-local-2026-12-29.png
-python3 qa/verify_13000.py --target live     # live https://es.malpop.com/ · qa/out/report_13000_live.txt + downloads/malpop-es-13k-live-2026-12-29.png
+python3 qa/verify_16000.py --target local    # writes qa/out/report_16000_local.txt + downloads/malpop-es-16k-local-2026-12-30.png
+python3 qa/verify_16000.py --target live     # live https://es.malpop.com/ · qa/out/report_16000_live.txt + downloads/malpop-es-16k-live-2026-12-30.png
 python3 qa/verify_smart_voice.py             # smart voice picker (TTS fallback path) · 20/20 local
 python3 qa/verify_smart_voice.py --live      # 22/22 live
 ```
-- 🔊 Free-sample native MP3 (v2.1 · 2026-12-30): **142 files / 144 keys** in `audio/sample/` · integrity decode 0 errors · silence/clipping 0 · 24 kHz mono 48 kbps 100% · ASR (faster-whisper small, es) median 1.000 · mean 0.972 · 135/142 ≥ 0.75 (7 low sims are single-word / homophone artifacts — asiento↔haciendo, hoy→"oi", ¡Va!→"Bah", este…→"Este.", ya→"Ya.", flexionar→"Flexionar.", ser→"Sed" — re-checked with the base model) · Pro gating unchanged · all 13,000 search-index items unchanged
-Checked: counts (50/6,000/3,300/2,000/400/300/50/200/200/200/300 = 13,000) · search index 13,000 · 0 duplicate ids / Spanish words / examples ·
+- 🔊 Free-sample native MP3 (v2.1 · 2026-12-30): **142 files / 144 keys** in `audio/sample/` · integrity decode 0 errors · silence/clipping 0 · 24 kHz mono 48 kbps 100% · ASR (faster-whisper small, es) median 1.000 · mean 0.972 · 135/142 ≥ 0.75 (7 low sims are single-word / homophone artifacts — asiento↔haciendo, hoy→"oi", ¡Va!→"Bah", este…→"Este.", ya→"Ya.", flexionar→"Flexionar.", ser→"Sed" — re-checked with the base model) · Pro gating unchanged · all 16,000 search-index items unchanged
+Checked: counts (50/7,000/4,300/3,000/400/300/50/200/200/200/300 = 16,000) · search index 16,000 · 0 duplicate ids / Spanish words / examples ·
 10-language completeness on every v2.0 extension card (and 4-language on v1 base cards) · 12 tabs × 10 UI languages (0 `undefined`, 0 unfilled placeholders) ·
 console/page errors 0 · failed requests 0 · broken images 0 · horizontal overflow 0 (1280×900 and 390×844) ·
-lazy packs load on tab open (no ext script at first paint) · global search 13,000 + live search · Japanese UI shows Japanese meanings ·
+lazy packs load on tab open (no ext script at first paint) · global search 16,000 + live search · Japanese UI shows Japanese meanings ·
 emergency `tel:` links · wallpaper canvas · Klook link · Pro modal · 0 banned "free/무료/gratis" wording.
 
 ## Deploy

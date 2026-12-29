@@ -1,4 +1,4 @@
-MalPop es · smart voice LOCAL QA — 20/20 PASS · 2026-12-30 06:11:41
+MalPop es · smart voice LOCAL QA — 20/20 PASS · 2026-12-30 08:38:41
 
 PASS A1 quality mix → picks Natural Online voice (exact) — {'text': 'día', 'lang': 'es-ES', 'voice': 'Microsoft Alvaro Online (Natural) - es-ES', 'voiceLang': 'es-ES'}
 PASS A2 utterance carries exact locale lang — es-ES
@@ -17,6 +17,6 @@ PASS E2 wrong-language → no mismatched voice attached — {'text': 'día', 'la
 PASS E3 2nd click → still only 1 toast — ["🔈 No voice for this language on this device yet — using the default. Add voices in your device's text-to-speech settings."]
 PASS F1 before voices load: no voice chosen — {'text': 'día', 'lang': 'es-ES', 'voice': None, 'voiceLang': None}
 PASS F2 after voiceschanged → smart voice picked (cache cleared) — {'text': 'día', 'lang': 'es-ES', 'voice': 'Google es-ES', 'voiceLang': 'es-ES'}
-PASS G1 13,000 total preserved (hero or global search) — True
+PASS G1 16,000 total preserved (hero or global search) — True
 PASS G2 normal load → console errors 0 — []
 PASS G3 normal load → page errors 0 — []

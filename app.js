@@ -3,10 +3,10 @@
    Base data: data-pron.js (50) · data-vocab.js (500) · data-patterns.js (300) · data-survival.js (240) ·
          data-dialects.js (100) · data-textbook.js (60) · data-vibe.js (50) · data-rizz.js (30) ·
          data-connectors-100.js (100, lazy)
-   Lazy v2.0 packs (loaded on first need): data-vocab-ext-1..7.js (+5,500 → 6,000) · data-patterns-ext.js + data-patterns-ext2.js (+3,000 → 3,300) ·
-         data-survival-ext.js + data-survival-ext2.js (+1,760 → 2,000) · data-dialects-ext.js (+300 → 400) · data-glue-ext.js (+100 → 200) ·
+   Lazy v2.0 packs (loaded on first need): data-vocab-ext-1..9.js (+6,500 → 7,000) · data-patterns-ext.js + ext2 + ext3 (+4,000 → 4,300) ·
+         data-survival-ext.js + ext2 + ext3 (+2,760 → 3,000) · data-dialects-ext.js (+300 → 400) · data-glue-ext.js (+100 → 200) ·
          data-textbook-ext.js (+240 → 300) · data-rizz-ext.js (+170 → 200) · data-business-200.js (200) · data-humor-300.js (300)
-         →  13,000 searchable items
+         →  16,000 searchable items
    UI: 10 learner languages (i18n.js: EN · KO · JA · ZH · VI · TH · FR · DE · ID · PT) · v2.0 packs carry 10-language meanings.
    TTS: Web Speech API (es-ES) with a safe silent fallback. */
 (function () {
@@ -114,8 +114,8 @@
     glue: window.MALPOP_ES_GLUE || null,
     business: null, humor: null
   };
-  var EXT = { vocab: 5500, patterns: 3000, survival: 1760, dialects: 300, glue: 100, textbook: 240, rizz: 170, business: 200, humor: 300 };
-  var EXT_SAMPLE = { vocab: 205, patterns: 30, survival: 105, dialects: 20, glue: 20, textbook: 10, rizz: 15, business: 25, humor: 10 };
+  var EXT = { vocab: 6500, patterns: 4000, survival: 2760, dialects: 300, glue: 100, textbook: 240, rizz: 170, business: 200, humor: 300 };
+  var EXT_SAMPLE = { vocab: 255, patterns: 30, survival: 155, dialects: 20, glue: 20, textbook: 10, rizz: 15, business: 25, humor: 10 };
   function extLeft(k) { return state.extLoaded[k] ? 0 : (EXT[k] || 0); }
   function counts() {
     return { pr: D.pron.items.length,
@@ -1248,11 +1248,11 @@
   }
 
 
-  /* ═══════════════ v2.0 · Lazy extension packs (data-*.js) → 13,000 items ═══════════════ */
+  /* ═══════════════ v2.0 · Lazy extension packs (data-*.js) → 16,000 items ═══════════════ */
   var EXT_FILES = {
-    vocab: ['data-vocab-ext-1.js', 'data-vocab-ext-2.js', 'data-vocab-ext-3.js', 'data-vocab-ext-4.js', 'data-vocab-ext-5.js', 'data-vocab-ext-6.js', 'data-vocab-ext-7.js'],
-    patterns: ['data-patterns-ext.js', 'data-patterns-ext2.js'],
-    survival: ['data-survival-ext.js', 'data-survival-ext2.js'],
+    vocab: ['data-vocab-ext-1.js', 'data-vocab-ext-2.js', 'data-vocab-ext-3.js', 'data-vocab-ext-4.js', 'data-vocab-ext-5.js', 'data-vocab-ext-6.js', 'data-vocab-ext-7.js', 'data-vocab-ext-8.js', 'data-vocab-ext-9.js'],
+    patterns: ['data-patterns-ext.js', 'data-patterns-ext2.js', 'data-patterns-ext3.js'],
+    survival: ['data-survival-ext.js', 'data-survival-ext2.js', 'data-survival-ext3.js'],
     dialects: ['data-dialects-ext.js'],
     glue: ['data-glue-ext.js'],
     textbook: ['data-textbook-ext.js'],
@@ -1280,14 +1280,16 @@
       if (!D.patterns._extMerged) {
         var p1 = window.MALPOP_ES_PATTERNS_EXT || { items: [] };
         var p2 = window.MALPOP_ES_PATTERNS_EXT2 || { items: [] };
-        D.patterns.items = D.patterns.items.concat(p1.items || [], p2.items || []);
+        var p3 = window.MALPOP_ES_PATTERNS_EXT3 || { items: [] };
+        D.patterns.items = D.patterns.items.concat(p1.items || [], p2.items || [], p3.items || []);
         if (p1.levels && p1.levels.polite && !catOf(D.patterns.levels, 'polite')) { var pl = p1.levels.polite; pl.id = 'polite'; D.patterns.levels.push(pl); }
         D.patterns._extMerged = true;
       }
     } else if (k === 'survival') {
       var se = window.MALPOP_ES_SURVIVAL_EXT || { items: [], categories: [] };
       var se2 = window.MALPOP_ES_SURVIVAL_EXT2 || { items: [], categories: [] };
-      if (!D.survival._extMerged) { D.survival.items = D.survival.items.concat(se.items || [], se2.items || []); D.survival.categories = D.survival.categories.concat(se.categories || [], se2.categories || []); D.survival._extMerged = true; }
+      var se3 = window.MALPOP_ES_SURVIVAL_EXT3 || { items: [], categories: [] };
+      if (!D.survival._extMerged) { D.survival.items = D.survival.items.concat(se.items || [], se2.items || [], se3.items || []); D.survival.categories = D.survival.categories.concat(se.categories || [], se2.categories || [], se3.categories || []); D.survival._extMerged = true; }
     } else if (k === 'dialects') {
       var de = window.MALPOP_ES_DIALECTS_EXT || { items: [] };
       if (!D.dialects._extMerged) { D.dialects.items = D.dialects.items.concat(de.items || []); D.dialects._extMerged = true; }
