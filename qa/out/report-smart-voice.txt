@@ -1,0 +1,22 @@
+MalPop es · smart voice LOCAL QA — 20/20 PASS · 2026-12-30 05:27:53
+
+PASS A1 quality mix → picks Natural Online voice (exact) — {'text': 'agua', 'lang': 'es-ES', 'voice': 'Microsoft Alvaro Online (Natural) - es-ES', 'voiceLang': 'es-ES'}
+PASS A2 utterance carries exact locale lang — es-ES
+PASS A3 no toast when a voice exists — []
+PASS A4 console/page errors 0 — ([], [])
+PASS B1 eSpeak exact vs Google es-MX → Google picked — {'text': 'agua', 'lang': 'es-ES', 'voice': 'Google es-MX', 'voiceLang': 'es-MX'}
+PASS B2 console/page errors 0 — ([], [])
+PASS C1 exact es-ES beats es-MX — {'text': 'agua', 'lang': 'es-ES', 'voice': 'Google es-ES', 'voiceLang': 'es-ES'}
+PASS D1 empty voices → ttsNoVoice toast shown once — ["🔈 No voice for this language on this device yet — using the default. Add voices in your device's text-to-speech settings."]
+PASS D2 speak() still called with no voice (quiet fallback) — {'text': 'agua', 'lang': 'es-ES', 'voice': None, 'voiceLang': None}
+PASS D3 no alert() dialog — []
+PASS D4 2nd click → no repeat toast (session once) — ["🔈 No voice for this language on this device yet — using the default. Add voices in your device's text-to-speech settings."]
+PASS D5 console/page errors 0 — ([], [])
+PASS E1 only en-US voices → ttsNoVoice toast once — ["🔈 No voice for this language on this device yet — using the default. Add voices in your device's text-to-speech settings."]
+PASS E2 wrong-language → no mismatched voice attached — {'text': 'agua', 'lang': 'es-ES', 'voice': None, 'voiceLang': None}
+PASS E3 2nd click → still only 1 toast — ["🔈 No voice for this language on this device yet — using the default. Add voices in your device's text-to-speech settings."]
+PASS F1 before voices load: no voice chosen — {'text': 'agua', 'lang': 'es-ES', 'voice': None, 'voiceLang': None}
+PASS F2 after voiceschanged → smart voice picked (cache cleared) — {'text': 'agua', 'lang': 'es-ES', 'voice': 'Google es-ES', 'voiceLang': 'es-ES'}
+PASS G1 hero total 13,000 preserved — True
+PASS G2 normal load → console errors 0 — []
+PASS G3 normal load → page errors 0 — []
