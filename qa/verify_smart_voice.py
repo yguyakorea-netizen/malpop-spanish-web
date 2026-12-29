@@ -2,6 +2,9 @@
 # -*- coding: utf-8 -*-
 """MalPop es — Smart voice QA (Playwright local + --live).
 
+TTS-path suite. Since 2026-12-30 free-sample clips play native MP3 first (audio/sample/*.mp3), so first_speak_click
+picks a visible [data-speak] button whose text is NOT in the MP3 map — the smart voice picker is the fallback layer.
+
 Checks the smart voice picker (voiceQuality / pickVoice / voiceFor / applyVoice):
   A. quality mix      — eSpeak / plain / Google / Microsoft Natural + exact locale → picks the Natural voice
   B. robot vs quality — eSpeak exact vs Google alternate region → quality wins
@@ -119,7 +122,10 @@ def ctx_with_fake(b, voices, viewport=(390, 844)):
 
 def first_speak_click(pg):
     pg.wait_for_function("() => Array.from(document.querySelectorAll('[data-speak]')).some(e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; })", timeout=8000)
-    okc = pg.evaluate("() => { const el = Array.from(document.querySelectorAll('[data-speak]')).find(e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; }); if (!el) return false; el.scrollIntoView({ block: 'center' }); el.click(); return true; }")
+    # 2026-12-30: free-sample clips now play native MP3 first (audio/sample/*.mp3 · MalPopES.sampleAudioFile).
+    # Pick the first visible [data-speak] whose text is NOT in the MP3 map so this suite keeps exercising the
+    # speechSynthesis smart-voice path (MP3 → TTS fallback only fires when the MP3 fails).
+    okc = pg.evaluate("() => { const mp = (window.MalPopES && window.MalPopES.sampleAudioFile) || null; const els = Array.from(document.querySelectorAll('[data-speak]')).filter(e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; }); const el = (mp && els.find(e => !mp(e.getAttribute('data-speak')))) || els[0]; if (!el) return false; el.scrollIntoView({ block: 'center' }); el.click(); return true; }")
     pg.wait_for_timeout(200)
     return okc
 

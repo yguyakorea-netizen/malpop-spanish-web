@@ -150,7 +150,8 @@
   /* ═══════════════ TTS (Web Speech API — smart voice ranking: exact locale › quality · safe fallback) ═══════════════
      점수 = 로케일 일치(요청 로케일 정확 100 > 같은 언어 우선 지역 70-… > 언어만 45 / 다른 지역 35) + 품질 가산점.
      고품질: Natural · Neural · Premium · Enhanced · Wavenet · Siri · Google · Online / 로봇 보이스(eSpeak·compact·novelty…)는 감점.
-     요청한 언어 접두사(es-*) 보이스가 아예 없을 때만 세션당 1회 가벼운 토스트 안내 후 기본 음성으로 조용히 폴백. */
+     요청한 언어 접두사(es-*) 보이스가 아예 없을 때만 세션당 1회 가벼운 토스트 안내 후 기본 음성으로 조용히 폴백.
+     v2.1 MP3-first: 142 free-sample clips (audio/sample/*.mp3 · 24 kHz mono 48 kbps · loudnorm −16 LUFS · Aoede es) → speechSynthesis fallback. */
   var synth = window.speechSynthesis || null;
   var ttsSeq = 0;
   var voiceCache = {};
@@ -217,10 +218,208 @@
   if (synth && synth.addEventListener) {
     try { synth.addEventListener('voiceschanged', function () { voiceCache = {}; }); } catch (e) {}
   }
-  function speak(text, rate, onend) {
+  /* ═══════════════ 🔊 Native sample MP3 — MP3-first playback + speechSynthesis fallback (v2.1 · 2026-12-30) ═══════════════ */
+  var SAMPLE_AUDIO_MAP = {
+    "agua": "audio/sample/snd-pr-01.mp3",
+    "bueno": "audio/sample/snd-pr-02.mp3",
+    "casa": "audio/sample/snd-pr-03.mp3",
+    "mañana": "audio/sample/snd-pr-15.mp3",
+    "llamarse": "audio/sample/snd-pr-28.mp3",
+    "perro": "audio/sample/snd-pr-29.mp3",
+    "pero": "audio/sample/snd-pr-30.mp3",
+    "chico": "audio/sample/snd-pr-32.mp3",
+    "gracias": "audio/sample/snd-pr-34.mp3",
+    "hora": "audio/sample/snd-pr-36.mp3",
+    "hablar · canción · café": "audio/sample/snd-pr-40.mp3",
+    "música · fácil · sábado": "audio/sample/snd-pr-42.mp3",
+    "¿Hablas español? ¡Qué rico!": "audio/sample/snd-pr-45.mp3",
+    "hola": "audio/sample/vc-saludos-01.mp3",
+    "¡Hola! ¿Qué tal?": "audio/sample/vc-saludos-01-ex.mp3",
+    "el pan": "audio/sample/vc-comida-01.mp3",
+    "¿Nos trae un poco de pan, por favor?": "audio/sample/vc-comida-01-ex.mp3",
+    "el agua": "audio/sample/vc-bebida-01.mp3",
+    "¿Me trae una botella de agua, por favor?": "audio/sample/vc-bebida-01-ex.mp3",
+    "el billete": "audio/sample/vc-viaje-01.mp3",
+    "Un billete de ida y vuelta, por favor.": "audio/sample/vc-viaje-01-ex.mp3",
+    "el hotel": "audio/sample/vc-hotel-01.mp3",
+    "El hotel está en el centro.": "audio/sample/vc-hotel-01-ex.mp3",
+    "la tienda": "audio/sample/vc-compras-01.mp3",
+    "¿A qué hora abre la tienda?": "audio/sample/vc-compras-01-ex.mp3",
+    "la gente": "audio/sample/vc-gente-01.mp3",
+    "La gente de aquí es muy amable.": "audio/sample/vc-gente-01-ex.mp3",
+    "hoy": "audio/sample/vc-tiempo-01.mp3",
+    "Hoy hace mucho calor.": "audio/sample/vc-tiempo-01-ex.mp3",
+    "la medicina": "audio/sample/vc-salud-01.mp3",
+    "¿Dónde venden medicina?": "audio/sample/vc-salud-01-ex.mp3",
+    "ser": "audio/sample/vc-verbos-01.mp3",
+    "Soy de Corea del Sur.": "audio/sample/vc-verbos-01-ex.mp3",
+    "adios": "audio/sample/vx-greet-001.mp3",
+    "tiempo": "audio/sample/vx-time-001.mp3",
+    "cafe": "audio/sample/vx-food-001.mp3",
+    "asiento": "audio/sample/vx-travel-001.mp3",
+    "trabajo": "audio/sample/vx-work-001.mp3",
+    "telefono": "audio/sample/vx-tech-001.mp3",
+    "feliz": "audio/sample/vx-feel-001.mp3",
+    "cuerpo": "audio/sample/vx-body-001.mp3",
+    "ven": "audio/sample/vx-verb-001.mp3",
+    "dolar": "audio/sample/vx-shopping-001.mp3",
+    "relación": "audio/sample/vx-love-001.mp3",
+    "pequeño": "audio/sample/vx-adj-001.mp3",
+    "levántate": "audio/sample/vx-phrasal-001.mp3",
+    "romper el hielo": "audio/sample/vx-idioms-001.mp3",
+    "opinión": "audio/sample/vx-daily-001.mp3",
+    "cliente comercial": "audio/sample/vx-biz-001.mp3",
+    "seguidor de redes sociales": "audio/sample/vx-sns-001.mp3",
+    "la crema hidratante": "audio/sample/vx-beauty-001.mp3",
+    "cirugía": "audio/sample/vx-medical-001.mp3",
+    "código postal": "audio/sample/vx-life-001.mp3",
+    "grupo de embarque": "audio/sample/vx-trip-001.mp3",
+    "círculo de regreso": "audio/sample/vx-biztalk-001.mp3",
+    "tienes que estar bromeando": "audio/sample/vx-drama-001.mp3",
+    "flexionar": "audio/sample/vx-trend-001.mp3",
+    "repositorio": "audio/sample/vx-itwork-001.mp3",
+    "titular": "audio/sample/vx-news-001.mp3",
+    "plan de estudios": "audio/sample/vx-study-001.mp3",
+    "ponerse en cuclillas": "audio/sample/vx-fitness-001.mp3",
+    "mantener la línea": "audio/sample/vx-talk-001.mp3",
+    "la escuela": "audio/sample/vx-extra-001.mp3",
+    "las matemáticas": "audio/sample/vx-extra2-001.mp3",
+    "el pelador": "audio/sample/vx-cook-001.mp3",
+    "el trueno": "audio/sample/vx-weather-001.mp3",
+    "la perra": "audio/sample/vx-pets-001.mp3",
+    "el acelerador": "audio/sample/vx-drive-001.mp3",
+    "la letra": "audio/sample/vx-music-001.mp3",
+    "el sendero": "audio/sample/vx-nature-001.mp3",
+    "el árbitro": "audio/sample/vx-sports-001.mp3",
+    "el científico": "audio/sample/vx-science-001.mp3",
+    "la maceta": "audio/sample/vx-garden-001.mp3",
+    "¿Dónde está la facturación?": "audio/sample/sv-airport-01.mp3",
+    "Tengo una reserva a nombre de Kim.": "audio/sample/sv-hotel-01.mp3",
+    "¿Tienen mesa para dos?": "audio/sample/sv-food-01.mp3",
+    "¿Cuánto cuesta esto?": "audio/sample/sv-shop-01.mp3",
+    "¿Dónde está la estación de metro?": "audio/sample/sv-transport-01.mp3",
+    "Necesito un médico.": "audio/sample/sv-health-01.mp3",
+    "¡Ayuda!": "audio/sample/sv-emergency-01.mp3",
+    "Estoy aquí de vacaciones.": "audio/sample/svx-immigration-001.mp3",
+    "¿Estás libre?": "audio/sample/svx-taxi-001.mp3",
+    "¿Me podría dar un café con leche helado?": "audio/sample/svx-cafe-001.mp3",
+    "Hola, ¿podría hacer una reserva?": "audio/sample/svx-phone-001.mp3",
+    "¿Dónde está el cajero más cercano?": "audio/sample/svx-bank-001.mp3",
+    "¿Dónde puedo comprar entradas para el museo?": "audio/sample/svx-tour-001.mp3",
+    "Quiero alquilar un coche.": "audio/sample/svx-car-001.mp3",
+    "He perdido mi cartera.": "audio/sample/svx-lost-001.mp3",
+    "Quiero alquilar un piso por un mes.": "audio/sample/svx-rent-001.mp3",
+    "¿Qué hay para hacer esta noche?": "audio/sample/svx-night-001.mp3",
+    "¿Dónde está la oficina de correos más cercana?": "audio/sample/svx-post-001.mp3",
+    "Quiero dos entradas para el partido.": "audio/sample/svx-tickets-001.mp3",
+    "Quiero pedir cita para el pelo.": "audio/sample/svx-salon-001.mp3",
+    "¿Cuánto cuesta la entrada del día?": "audio/sample/svx-gym-001.mp3",
+    "Ana es profesora.": "audio/sample/pt-b-01-ex1.mp3",
+    "Madrid es la capital de España.": "audio/sample/pt-b-01-ex2.mp3",
+    "¿Esto es un taxi?": "audio/sample/pt-b-02-ex1.mp3",
+    "¿Esto es un autobús para el centro?": "audio/sample/pt-b-02-ex2.mp3",
+    "¿Dónde queda la estación de metro?": "audio/sample/pt-t-01-ex1.mp3",
+    "¿Dónde queda el hotel?": "audio/sample/pt-t-01-ex2.mp3",
+    "¿Dónde hay una farmacia?": "audio/sample/pt-t-02-ex1.mp3",
+    "¿Dónde hay un cajero?": "audio/sample/pt-t-02-ex2.mp3",
+    "¿Podrías ayudarme un momento?": "audio/sample/pt-d-01-ex1.mp3",
+    "¿Podrías hablar más despacio?": "audio/sample/pt-d-01-ex2.mp3",
+    "¿Podría repetir, por favor?": "audio/sample/pt-d-02-ex1.mp3",
+    "¿Podría traerme la cuenta?": "audio/sample/pt-d-02-ex2.mp3",
+    "Espero que estés teniendo buena música.": "audio/sample/px-p-001-ex1.mp3",
+    "Gracias por tomarse el tiempo de enviar el informe.": "audio/sample/px-p-002-ex1.mp3",
+    "¡Hombre, cuánto tiempo!": "audio/sample/vb-001-casual.mp3",
+    "¡Qué alegría verte! ¿Qué tal todo?": "audio/sample/vb-001-polite.mp3",
+    "Mucho gusto en volver a verle, señor García.": "audio/sample/vb-001-formal.mp3",
+    "Me pones un cafelito.": "audio/sample/vb-006-casual.mp3",
+    "Un café con leche, por favor.": "audio/sample/vb-006-polite.mp3",
+    "Quisiera un café con leche, si es posible.": "audio/sample/vb-006-formal.mp3",
+    "¡Qué guapa estás hoy!": "audio/sample/rz-01.mp3",
+    "Perdona, ¿te importa si me siento aquí?": "audio/sample/rz-11.mp3",
+    "Me gustas mucho, de verdad.": "audio/sample/rz-21.mp3",
+    "Me pongo un poco nervioso contigo, en el buen sentido.": "audio/sample/rzx-crush-01.mp3",
+    "¿Siempre eres así de encantadora o es sólo para mí?": "audio/sample/rzx-flirt-01.mp3",
+    "Siempre haces que la gente se sienta bienvenida.": "audio/sample/rzx-confess-01.mp3",
+    "¿Qué le apetece: una acogedora cafetería o un largo paseo?": "audio/sample/rzx-date-01.mp3",
+    "el coche": "audio/sample/dl-pal-01-a.mp3",
+    "el carro": "audio/sample/dl-pal-01-b.mp3",
+    "¡Vale!": "audio/sample/dl-fra-01-a.mp3",
+    "¡Sale! / ¡Va!": "audio/sample/dl-fra-01-b.mp3",
+    "Vosotros habláis español.": "audio/sample/dl-gra-01-a.mp3",
+    "Ustedes hablan español.": "audio/sample/dl-gra-01-b.mp3",
+    "Vale": "audio/sample/dl-jer-01-a.mp3",
+    "Órale": "audio/sample/dl-jer-01-b.mp3",
+    "¿Cómo está usted? — Muy bien, gracias, ¿y usted?": "audio/sample/tb-01-textbook.mp3",
+    "¿Qué tal? — Bien, ¿y tú?": "audio/sample/tb-01-real.mp3",
+    "Mi nombre es Kim Ji-ho.": "audio/sample/tb-02-textbook.mp3",
+    "Me llamo Jiho.": "audio/sample/tb-02-real.mp3",
+    "Quiero ir, pero no tengo tiempo.": "audio/sample/gl-001-ex.mp3",
+    "ya": "audio/sample/gl-026.mp3",
+    "Ya he comido.": "audio/sample/gl-026-ex.mp3",
+    "este…": "audio/sample/gl-051.mp3",
+    "Este… no sé cómo decirlo.": "audio/sample/gl-051-ex.mp3",
+    "¿Cómo estás?": "audio/sample/gl-076.mp3",
+    "¿Cómo estás? — Bien, ¿y tú?": "audio/sample/gl-076-ex.mp3",
+    "en primer lugar": "audio/sample/glx-075.mp3",
+    "¿Por qué lo compraste en primer lugar?": "audio/sample/glx-075-ex.mp3"
+  };
+  var sampleAudio = { el: null, token: 0, playing: null, last: null };
+  function sampleAudioFile(text) {
+    var s = String(text == null ? '' : text);
+    if (SAMPLE_AUDIO_MAP[s]) return SAMPLE_AUDIO_MAP[s];
+    var k = s.replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, '');
+    return SAMPLE_AUDIO_MAP[k] || null;
+  }
+  function stopSampleAudio() {
+    sampleAudio.token++;
+    sampleAudio.playing = null;
+    if (sampleAudio.el) {
+      try { sampleAudio.el.onended = null; sampleAudio.el.onerror = null; sampleAudio.el.pause(); } catch (e) {}
+      try { sampleAudio.el.currentTime = 0; } catch (e) {}
+    }
+  }
+  function sampleAudioPlay(text, rate, onEnd, onFail) {
+    var file = sampleAudioFile(text);
+    if (!file) return false;
+    rate = rate || 1;
+    try {
+      try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
+      ttsSeq++;
+      if (!sampleAudio.el) {
+        var a = new window.Audio();
+        a.preload = 'auto';
+        sampleAudio.el = a;
+      }
+      var el = sampleAudio.el;
+      var tok = ++sampleAudio.token;
+      var done = false;
+      el.onended = function () { if (done || tok !== sampleAudio.token) return; done = true; sampleAudio.playing = null; if (onEnd) onEnd('done'); };
+      el.onerror = function () { if (done || tok !== sampleAudio.token) return; done = true; sampleAudio.playing = null; if (onFail) onFail('error'); };
+      try { el.pause(); } catch (e) {}
+      el.src = file;
+      try {
+        el.playbackRate = rate; el.defaultPlaybackRate = rate;
+        el.preservesPitch = true; el.mozPreservesPitch = true; el.webkitPreservesPitch = true;
+      } catch (e) {}
+      el.onloadedmetadata = function () { try { el.playbackRate = rate; } catch (e) {} };
+      sampleAudio.playing = { text: String(text), file: file, rate: rate };
+      sampleAudio.last = { text: String(text), file: file, rate: rate, t: Date.now() };
+      var p = el.play();
+      if (p && typeof p.then === 'function') {
+        p.catch(function () {
+          if (done || tok !== sampleAudio.token) return;
+          done = true; sampleAudio.playing = null;
+          if (onFail) onFail('error');
+        });
+      }
+      return true;
+    } catch (e) { return false; }
+  }
+  function speakTTS(text, rate, onend) {
     if (!synth) { try { synth = window.speechSynthesis || null; } catch (e) {} }
     if (!text || !synth || typeof window.SpeechSynthesisUtterance !== 'function') { if (onend) setTimeout(onend, 30); return; }
     try {
+      stopSampleAudio();
       var u = new window.SpeechSynthesisUtterance(String(text));
       u.lang = VOICE_LANG; u.rate = rate || 1; u.pitch = 1;
       applyVoice(u, VOICE_LANG);
@@ -231,6 +430,14 @@
       questListen();
     } catch (e) { if (onend) setTimeout(onend, 30); }
   }
+  function speak(text, rate, onend) {
+    rate = rate || 1;
+    if (sampleAudioFile(text)) {
+      if (sampleAudioPlay(text, rate, onend, function () { speakTTS(text, rate, onend); })) { questListen(); return; }
+    }
+    speakTTS(text, rate, onend);
+  }
+  /* ── /Native sample MP3 ── */
   function loop3(text, base) {
     var r = base || 1;
     speak(text, r, function () { speak(text, r * 0.8, function () { speak(text, r, null); }); });
@@ -1425,6 +1632,7 @@
   }
   function hfStop(silent) {
     HF.playing = false; if (HF.timer) { clearTimeout(HF.timer); HF.timer = null; }
+    stopSampleAudio();
     try { if (synth) synth.cancel(); } catch (e) {}
     if (!silent) hfRender();
   }
@@ -1580,7 +1788,9 @@
       vibeData: function () { return D.vibe; }, rizzData: function () { return D.rizz; }, glueData: function () { return window.MALPOP_ES_GLUE || null; },
       businessData: function () { return D.business; }, humorData: function () { return D.humor; },
       ensureExt: ensureExt, ensureAllExt: ensureAllExt, counts: counts, totals: totals,
-      gsIndex: buildIndex, showTab: showTab, setLang: setLang, srsAdd: srsAdd, srsDueList: srsDueList, speak: speak, openSearch: openSearch
+      gsIndex: buildIndex, showTab: showTab, setLang: setLang, srsAdd: srsAdd, srsDueList: srsDueList, speak: speak, openSearch: openSearch,
+      sampleAudioMap: SAMPLE_AUDIO_MAP, sampleAudioFile: sampleAudioFile, sampleAudioPlay: sampleAudioPlay,
+      stopSampleAudio: stopSampleAudio, sampleAudioState: function () { return { last: sampleAudio.last, playing: sampleAudio.playing }; }
     };
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
