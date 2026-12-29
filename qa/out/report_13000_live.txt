@@ -1,0 +1,50 @@
+MalPop Spanish v2.0 (13,000) LIVE QA · 47/47 PASS
+PASS Static: v2.0 · 13,000 items meta · 12 tabs · og-card ?v=13000 · link=13,000 — 12
+PASS 12 mode tabs (pron · vocab · patterns · survival · dialects · textbook · vibe · business · humor · connectors · review · quiz)
+PASS 10 UI language buttons
+PASS translate="no" + notranslate meta + cream #FBF5EA + ← MalPop link
+PASS Emergency tel: links 112 · 911 · 091
+PASS Klook affiliate link present
+PASS hero total shows 13,000 · heroSub shows counts — ('🔍 13,000 searchable items', '45 sounds & stress · 6,000 vocab · 3,300 patterns · 2,000 survival · 400 ES vs LatAm · 300')
+PASS tab labels show formatted counts (6,000 · 3,300 · 2,000 · 400 · 300 · 200 · 250 · 200 · 300) — 🔤 Sounds (50) | 📚 Vocab (6,000) | 🧩 Patterns (3,300) | 🧳 Survival (2,000) | 🌎 ES vs LatAm (400) | 📚 Textbook vs Real (300) | 🌡️ Vibe & Rizz (250) | 🔗 Glue Words (200) | 💼 Busin
+PASS no unfilled {placeholders} in tabs / hero
+PASS Mobile 390×844 initial: horizontal overflow 0 — {'sw': 390, 'iw': 390}
+PASS data · counts = pron 50 · vocab 6,000 · patterns 3,300 · survival 2,000 · dialects 400 · textbook 300 · vibe 50 · rizz 200 · glue 200 · business 200 · humor 300 — {'pr': 50, 'voc': 6000, 'pat': 3300, 'surv': 2000, 'dial': 400, 'tb': 300, 'vb': 50, 'rz': 200, 'glue': 200, 'biz': 200, 'hum': 300}
+PASS data · totals = 13,000 (sample + pro == 13,000) — {'total': 13000, 'sample': 669, 'pro': 12331}
+PASS data · 🔍 search index = 13,000 — 13000
+PASS data · search breakdown pron 50 · vocab 6,000 · patterns 3,300 · survival 2,000 · dialects 400 · textbook 300 · vibe 50 · rizz 200 · glue 200 · business 200 · humor 300 — {'pron': 50, 'vocab': 6000, 'patterns': 3300, 'survival': 2000, 'dialects': 400, 'textbook': 300, 'vibe': 50, 'rizz': 200, 'glue': 200, 'business': 200, 'humor': 300}
+PASS data · extension items: vocab +5,500 · patterns +3,000 · survival +1,760 · dialects +300 · glue +100 · textbook +240 · rizz +170 · business 200 · humor 300 · pron +5 — {'vx': 5500, 'px': 3000, 'sx': 1760, 'dx': 300, 'gx': 100, 'tx': 240, 'rx': 170, 'bx': 200, 'hx': 300, 'prx': 5}
+PASS data · 10-language completeness on every v2.0 extension card (0 missing) · 4-language on the v1 base cards — (0, [], [])
+PASS data · 0 duplicate ids · 0 duplicate Spanish words/examples across all categories — {'dupIds': 0, 'dupVoc': 0, 'dupVocEx': 0, 'dupPatEx': 0, 'dupSurv': 0, 'dupDial': 0, 'dupGlue': 0, 'dupTb': 0, 'dupRz': 0, 'dupBiz': 0, 'dupHum': 0}
+PASS data · Japanese UI sample: v2.0 vocab meaning in ja differs from en (no English fallback) — {'es': 'adios', 'en': 'bye', 'ja': 'バイバイ'}
+PASS data · categories: vocab 51 (10 base + 32 ext + 9 new, 💄 fills existing) · patterns levels beginner 1,100 · travel 1,100 · daily 100 · polite 1,000 · survival 21 · dialects 4 · glue 5 · business 5 · humor 6 · rizz 7 groups — (51, ['beginner:1100', 'travel:1100', 'daily:100', 'polite:1000'], 21, 4, 5, 5, 6, ['cute:50', 'smooth:10', 'sincere:10', 'crush:40', 'flirt:40', 'confess:40', 'date:10'])
+PASS data · pron 50 (alphabet 27 · sound 17 · stress 6) · vibe 50 — (50, ['alphabet:27', 'sound:17', 'stress:6'], 50)
+PASS data · same-as-English count for non-English meanings is tiny (genuine cognates only ≤ 2200 over 5,500×9) — {'de': 319, 'fr': 291, 'id': 225, 'pt': 149, 'vi': 48, 'ja': 4, 'zh': 1, 'th': 3, 'ko': 2}
+PASS data · new packs: vocab 10 × 100 (incl. 💄 x-beauty) · survival 10 × 100 · 50 SAMPLE + 950 PRO each — {'vc': '100,100,100,100,100,100,100,100,100,100', 'sc': '100,100,100,100,100,100,100,100,100,100', 'vs': 50, 'ss': 50}
+PASS data · new 1,000 vocab + 1,000 survival: 10-language meaning + example/tip on every card (0 missing) — {'bad': 0, 'nv': 1000, 'ns': 1000}
+PASS data · new card samples exist (vx-cook-001 · svx-bank-001) with Japanese meaning/tip (no English fallback) — {'v': ['el pelador', 'peeler', 'ピーラー', '필러'], 's': ['¿Dónde está el cajero más cercano?', 'Where is the nearest ATM?', '最寄りのATMはどこですか?', '道行く人に聞いてみてください。']}
+PASS data · survSub announces 21 situations incl. Bank & Exchange and Gym & Sports Club — 
+        Travel Survival — 2,000 phrases
+        21 real-life situations: airport · immigration · hotel · restaurant & tapas · café & bar · shopping · transport
+PASS data · vocSub announces 51 categories · 6,000 words — 51 categories, 6,000 essential Spanish words in all. Tap 🔊 to hear the word, then the example phrase at 1.0x o
+PASS All 12 tabs render with 0 "undefined" / NaN — []
+PASS Desktop 1280×900 · all 12 tabs: horizontal overflow 0 — []
+PASS Mobile 390×844 · all 12 tabs: horizontal overflow 0 — []
+PASS lazy: before opening a tab, header counts already show 13,000 (vocab 6,000 · patterns 3,300 · survival 2,000 · business 200 · humor 300) — {'pr': 50, 'voc': 6000, 'pat': 3300, 'surv': 2000, 'dial': 400, 'tb': 300, 'vb': 50, 'rz': 200, 'glue': 200, 'biz': 200, 'hum': 300}
+PASS lazy: ext files not fetched at first paint (no data-*-ext script tag in HTML)
+PASS lazy: Vocab tab → 6,000 words rendered (first card + count) — 6,000 words
+PASS lazy: Patterns tab → 3,300 patterns — 3,300 patterns
+PASS lazy: Survival tab → 2,000 phrases — 2,000 phrases
+PASS lazy: 💼 Business tab → 200 lines · 5 pills — 200 lines
+PASS lazy: 😂 Humor tab → 300 lines · 7 pills — 300 lines
+PASS lazy: Glue Words tab → 200 words · 6 pills — 200 words
+PASS lazy: 💘 Rizz → 200 lines — 200 lines
+PASS 🔍 global search: index 13,000 · 「casa」 returns hits (meta count shown, multiple groups) — ('68 results', ['🔤 Sounds', '📚 Vocab', '🧩 Patterns', '🧳 Survival', '🌎 ES vs LatAm'])
+PASS 🔍 global search: 「chamba」 hits Humor / Rizz / Glue groups — 2 results
+PASS 10 UI languages: tab labels & hero total localized · 0 undefined / NaN — []
+PASS Japanese UI: Vocab first card meaning / example is Japanese (no English left) — 👋 あいさつとマナー サンプル ☆ hola 🔊 こんにちは 例文 ¡Hola! ¿Qué tal? やあ、元気？ 🔊 1.0x で聞く 🐢 0.8x ゆっくり 🔁 復習
+PASS Korean UI: Business first card shows Korean meaning (no English fallback) — ✉️ 이메일 및 메시지 샘플 Espero que este correo electrónico te encuentre bien. 이 이메일이 귀하에
+PASS no banned "free/gratis/무료" wording on screen — []
+PASS broken images 0 — []
+PASS console errors 0 · page errors 0 · failed requests 0 — ([], [], [])
+PASS proof screenshot saved — ('/workspace/downloads/malpop-es-13k-live-2026-12-29.png', 146655)
