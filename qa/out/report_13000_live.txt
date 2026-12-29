@@ -47,4 +47,4 @@ PASS Korean UI: Business first card shows Korean meaning (no English fallback) �
 PASS no banned "free/gratis/무료" wording on screen — []
 PASS broken images 0 — []
 PASS console errors 0 · page errors 0 · failed requests 0 — ([], [], [])
-PASS proof screenshot saved — ('/workspace/downloads/malpop-es-13k-live-2026-12-29.png', 146655)
+PASS proof screenshot saved — ('/workspace/downloads/malpop-es-13k-live-2026-12-29.png', 146820)
