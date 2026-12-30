@@ -888,7 +888,7 @@
   function loadMascot(cb) {
     if (mascotImg && mascotImg.complete) { cb(); return; }
     mascotImg = new Image(); mascotImg.onload = function () { cb(); }; mascotImg.onerror = function () { cb(); };
-    mascotImg.src = 'assets/malpop-mascot.webp';
+    mascotImg.src = 'assets/malpop-3d-handflag-spanish-256.webp';
   }
   function wrapText(ctx, text, x, y, maxW, lh) {
     var words = String(text || '').split(' '), line = '', yy = y;
