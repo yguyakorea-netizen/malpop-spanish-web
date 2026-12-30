@@ -1,0 +1,39 @@
+MalPop Spanish · +200 core MP3 (342 clips) · LIVE QA — 37/37 PASS · 2026-12-30 16:07:15
+
+PASS repo: audio/sample = 342 MP3 files — 342
+PASS repo: SAMPLE_AUDIO_MAP 342 keys → 342 unique files · all present on disk — {'keys': 342, 'files': 342, 'missing': []}
+PASS repo: Survival 121 files (21 legacy + 100 new) · Patterns 114 files (14 legacy + 100 new) · other 107 legacy → 342 — {'sv': 121, 'pt': 114, 'other': 107}
+PASS repo: legacy 142 entries intact (spot-check 12 legacy keys · 6 exact paths) — []
+PASS repo: new keys mapped (sv-airport-02 · svx-night-002 · pt-b-03-ex1/ex2 · pt-t-03-ex1 · pt-d-03-ex1 · px-p-003-ex1 · px-p-010-ex1 · pt-t-11-ex1) — {'Vuelo a Madrid, por favor.': 'audio/sample/sv-airport-02.mp3', '¿Me recomienda un bar por aquí?': 'audio/sample/svx-night-002.mp3', '¿Dónde está el baño?': 'audio/sample/pt-b-03-ex1.mp3', '¿Dónde están las llaves?': 'audio/sample/pt-b-03-ex2.mp3', '¿Cómo voy a la catedral?': 'audio/sample/pt-t-03-ex1.mp3', '¿Te importa si abro la ventana?': 'audio/sample/pt-d-03-ex1.mp3', 'Gracias por responderme tan cansado.': 'audio/sample/px-p-003-ex1.mp3', 'Encuentre la factura adjunta a este correo electrónico.': 'audio/sample/px-p-010-ex1.mp3', '¿A qué hora llega el tren a Sevilla?': 'audio/sample/pt-t-11-ex1.mp3'}
+PASS repo: shared-key slots kept — pt-t-09 ex2 → vc-viaje-01-ex.mp3 · pt-b-05 ex2 → new sv-shop-02.mp3 · pt-b-15 ex1 → tb-02-real.mp3 · pt-t-16 ex1 → new svx-hotel-004.mp3 · pt-b-17 ex2 → vc-verbos-01-ex.mp3 — {'Un billete de ida y vuelta, por favor.': 'audio/sample/vc-viaje-01-ex.mp3', '¿Tiene esto en otra talla?': 'audio/sample/sv-shop-02.mp3', 'Me llamo Jiho.': 'audio/sample/tb-02-real.mp3', '¿Está incluido el desayuno?': 'audio/sample/svx-hotel-004.mp3', 'Soy de Corea del Sur.': 'audio/sample/vc-verbos-01-ex.mp3'}
+PASS repo: index.html loads app.js?v=20261230core200 · styles.css kept · id="vipPass" · privacy.html kept
+PASS repo: new MP3 sizes ≥ 800 B (24 kHz mono 48 kbps) — ['sv-airport-02', 'sv-shop-02', 'svx-immigration-002', 'svx-night-002', 'pt-b-03-ex1', 'pt-t-03-ex1', 'pt-d-03-ex1', 'px-p-003-ex1', 'pt-b-18-ex1']
+PASS repo: 342 sample MP3 all distinct (md5 unique → 0 duplicate audio) — {'files': 342, 'unique': 342}
+PASS LIVE: page loads app.js?v=20261230core200 — app.js?v=20261230core200
+PASS LIVE: all 342 sample MP3 HTTP 200 (incl. +200 new) — {'ok': 342, 'n': 342, 'keys': 342, 'bad': []}
+PASS LIVE: Survival sv-airport-02 Listen → <audio> audio/sample/sv-airport-02.mp3 1.0x playing — {'text': 'Vuelo a Madrid, por favor.', 'file': 'audio/sample/sv-airport-02.mp3', 'rate': 1}
+PASS LIVE: Survival sv-airport-02 Slow → same MP3 at 0.8x playbackRate — {'text': 'Vuelo a Madrid, por favor.', 'file': 'audio/sample/sv-airport-02.mp3', 'rate': 0.8}
+PASS LIVE: Survival sv-airport-02 🔁 3회 루프 → same MP3 1.0 → 0.8 → 1.0 — {'rates': [1, 0.8, 1], 'srcs': ['sv-airport-02.mp3', 'sv-airport-02.mp3', 'sv-airport-02.mp3']}
+PASS LIVE: Survival immigration svx-immigration-002 Listen → audio/sample/svx-immigration-002.mp3 playing — {'text': 'Estoy aquí por negocios.', 'file': 'audio/sample/svx-immigration-002.mp3', 'rate': 1}
+PASS LIVE: Survival shop sv-shop-02 Listen → audio/sample/sv-shop-02.mp3 (text ¿Tiene esto en otra talla?) — {'text': '¿Tiene esto en otra talla?', 'file': 'audio/sample/sv-shop-02.mp3', 'rate': 1}
+PASS LIVE: PRO survival sv-airport-06 stays locked for guests (guest Pro lock kept, state.pro false) — {'locked06': True, 'pro': False}
+PASS LIVE: Patterns pt-b-03 ex1 Listen → <audio> audio/sample/pt-b-03-ex1.mp3 playing — {'text': '¿Dónde está el baño?', 'file': 'audio/sample/pt-b-03-ex1.mp3', 'rate': 1}
+PASS LIVE: Patterns pt-b-03 ex2 Listen → audio/sample/pt-b-03-ex2.mp3 — {'text': '¿Dónde están las llaves?', 'file': 'audio/sample/pt-b-03-ex2.mp3', 'rate': 1}
+PASS LIVE: pt-b-05 ex2 (¿Tiene esto en otra talla?) keeps shared new Survival MP3 → sv-shop-02.mp3 — {'text': '¿Tiene esto en otra talla?', 'file': 'audio/sample/sv-shop-02.mp3', 'rate': 1}
+PASS LIVE: pt-b-05 ex1 Listen → audio/sample/pt-b-05-ex1.mp3 — {'text': '¿Tiene una mesa para dos?', 'file': 'audio/sample/pt-b-05-ex1.mp3', 'rate': 1}
+PASS LIVE: Patterns travel pt-t-03 ex1 Listen → audio/sample/pt-t-03-ex1.mp3 — {'text': '¿Cómo voy a la catedral?', 'file': 'audio/sample/pt-t-03-ex1.mp3', 'rate': 1}
+PASS LIVE: pt-t-09 ex2 keeps legacy shared MP3 → vc-viaje-01-ex.mp3 — {'text': 'Un billete de ida y vuelta, por favor.', 'file': 'audio/sample/vc-viaje-01-ex.mp3', 'rate': 1}
+PASS LIVE: Patterns daily pt-d-03 ex1 Listen → audio/sample/pt-d-03-ex1.mp3 — {'text': '¿Te importa si abro la ventana?', 'file': 'audio/sample/pt-d-03-ex1.mp3', 'rate': 1}
+PASS LIVE: Patterns polite px-p-003 ex1 Listen → audio/sample/px-p-003-ex1.mp3 — {'text': 'Gracias por responderme tan cansado.', 'file': 'audio/sample/px-p-003-ex1.mp3', 'rate': 1}
+PASS LIVE: pt-b-11 PRO card locked for guest · unlocked with Pro record (malpop_es_pro_v1=1) — {'guestLocked': True, 'proUnlocked': True}
+PASS LIVE: Patterns PRO pt-b-11 ex1 Listen → audio/sample/pt-b-11-ex1.mp3 playing — {'text': '¿Te gusta el flamenco?', 'file': 'audio/sample/pt-b-11-ex1.mp3', 'rate': 1}
+PASS LIVE: Patterns PRO pt-b-17 ex1 Listen → audio/sample/pt-b-17-ex1.mp3 — {'text': 'Soy de Busan.', 'file': 'audio/sample/pt-b-17-ex1.mp3', 'rate': 1}
+PASS LIVE: pt-b-17 ex2 (Soy de Corea del Sur.) keeps legacy shared MP3 → vc-verbos-01-ex.mp3 — {'text': 'Soy de Corea del Sur.', 'file': 'audio/sample/vc-verbos-01-ex.mp3', 'rate': 1}
+PASS LIVE 보존: search index 16,000 · Vocab 7,000 · Patterns 4,300 (60 SAMPLE) · Survival 3,000 (190 SAMPLE) · totals 16,000 — {'idx': 16000, 'counts': {'pr': 50, 'voc': 7000, 'pat': 4300, 'surv': 3000, 'dial': 400, 'tb': 300, 'vb': 50, 'rz': 200, 'glue': 200, 'biz': 200, 'hum': 300}, 'totals': {'total': 16000, 'sample': 769, 'pro': 15231}, 'pat': 4300, 'sv': 3000, 'patS': 60, 'svS': 190}
+PASS LIVE desktop 1280: Patterns — no horizontal overflow · buttons inside card · 0 console errors — {'m': {'w': 1280, 'vw': 1280, 'cards': 6, 'cardOver': 0, 'nBtn': 42, 'btnOver': 0, 'bad': []}, 'errs': []}
+PASS LIVE desktop 1280: Survival — no horizontal overflow · buttons inside card — {'w': 1280, 'vw': 1280, 'cards': 12, 'cardOver': 0, 'nBtn': 48, 'btnOver': 0, 'bad': []}
+PASS LIVE mobile 390: new Survival + Patterns cards — no overflow · buttons never clip (n=48/48/42) · console 0 — {'airport': {'w': 390, 'vw': 390, 'cardOver': 0, 'nBtn': 48, 'btnOver': 0, 'bad': []}, 'shop': {'w': 390, 'vw': 390, 'cardOver': 0, 'nBtn': 48, 'btnOver': 0, 'bad': []}, 'patterns': {'w': 390, 'vw': 390, 'cardOver': 0, 'nBtn': 42, 'btnOver': 0, 'bad': []}, 'errs': []}
+PASS LIVE mobile 390: sv-airport-02 Listen → audio/sample/sv-airport-02.mp3 playing — {'text': 'Vuelo a Madrid, por favor.', 'file': 'audio/sample/sv-airport-02.mp3', 'rate': 1}
+PASS LIVE mobile 390: pt-b-03 ex1 Listen → audio/sample/pt-b-03-ex1.mp3 playing — {'text': '¿Dónde está el baño?', 'file': 'audio/sample/pt-b-03-ex1.mp3', 'rate': 1}
+PASS LIVE mobile 360: new Survival + Patterns cards — no overflow · buttons never clip (n=48/48/42) · console 0 — {'airport': {'w': 360, 'vw': 360, 'cardOver': 0, 'nBtn': 48, 'btnOver': 0, 'bad': []}, 'shop': {'w': 360, 'vw': 360, 'cardOver': 0, 'nBtn': 48, 'btnOver': 0, 'bad': []}, 'patterns': {'w': 360, 'vw': 360, 'cardOver': 0, 'nBtn': 42, 'btnOver': 0, 'bad': []}, 'errs': []}
+PASS LIVE mobile 320: new Survival + Patterns cards — no overflow · buttons never clip (n=48/48/42) · console 0 — {'airport': {'w': 320, 'vw': 320, 'cardOver': 0, 'nBtn': 48, 'btnOver': 0, 'bad': []}, 'shop': {'w': 320, 'vw': 320, 'cardOver': 0, 'nBtn': 48, 'btnOver': 0, 'bad': []}, 'patterns': {'w': 320, 'vw': 320, 'cardOver': 0, 'nBtn': 42, 'btnOver': 0, 'bad': []}, 'errs': []}

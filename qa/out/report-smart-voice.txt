@@ -1,4 +1,4 @@
-MalPop es · smart voice LOCAL QA — 20/20 PASS · 2026-12-30 08:38:41
+MalPop es · smart voice LOCAL QA — 20/20 PASS · 2026-12-30 16:08:26
 
 PASS A1 quality mix → picks Natural Online voice (exact) — {'text': 'día', 'lang': 'es-ES', 'voice': 'Microsoft Alvaro Online (Natural) - es-ES', 'voiceLang': 'es-ES'}
 PASS A2 utterance carries exact locale lang — es-ES
