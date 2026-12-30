@@ -315,7 +315,9 @@ window.MALPOP_ES_I18N = {
   "humSurfaceTag": "👀 Surface meaning",
   "humRealTag": "💡 What they really mean",
   "humNunchiTag": "👂 The vibe to catch",
-  "humEmpty": "No lines match that filter."
+  "humEmpty": "No lines match that filter.",
+  "rizzCtaSub": "Sweet & flirty compliments — tap to open",
+  "rizzCtaAria": "Open Rizz lines"
  },
  "ko": {
   "wpText": "es.malpop.com · v2.0",
@@ -631,7 +633,9 @@ window.MALPOP_ES_I18N = {
   "humSurfaceTag": "🙌 표면적 의미",
   "humRealTag": "💡 실제로 의미하는 것",
   "humNunchiTag": "👂 사로잡을 분위기",
-  "humEmpty": "해당 필터와 일치하는 라인이 없습니다."
+  "humEmpty": "해당 필터와 일치하는 라인이 없습니다.",
+  "rizzCtaSub": "달콤하고 설레는 칭찬 한마디 — 눌러서 바로 열기",
+  "rizzCtaAria": "리즈 문장 바로 열기"
  },
  "ja": {
   "wpText": "es.malpop.com · v2.0",
@@ -947,7 +951,9 @@ window.MALPOP_ES_I18N = {
   "humSurfaceTag": "👀 表面の意味",
   "humRealTag": "💡 本当の意味は",
   "humNunchiTag": "👂 キャッチする雰囲気",
-  "humEmpty": "そのフィルターに一致する行はありません。"
+  "humEmpty": "そのフィルターに一致する行はありません。",
+  "rizzCtaSub": "甘くときめく褒め言葉 — タップで開く",
+  "rizzCtaAria": "リズを開く"
  },
  "zh": {
   "wpText": "es.malpop.com · v2.0",
@@ -1263,7 +1269,9 @@ window.MALPOP_ES_I18N = {
   "humSurfaceTag": "👀 表面意义",
   "humRealTag": "💡他们真正的意思是什么",
   "humNunchiTag": "👂 捕捉的氛围",
-  "humEmpty": "没有行与该过滤器匹配。"
+  "humEmpty": "没有行与该过滤器匹配。",
+  "rizzCtaSub": "甜美撩人的夸赞 — 点击即开",
+  "rizzCtaAria": "打开撩人金句"
  },
  "vi": {
   "wpText": "es.malpop.com · v2.0",
@@ -1579,7 +1587,9 @@ window.MALPOP_ES_I18N = {
   "humSurfaceTag": "👀 Ý nghĩa bề mặt",
   "humRealTag": "💡 Ý nghĩa thực sự của chúng là gì",
   "humNunchiTag": "👂 Sự rung cảm để nắm bắt",
-  "humEmpty": "Không có dòng nào khớp với bộ lọc đó."
+  "humEmpty": "Không có dòng nào khớp với bộ lọc đó.",
+  "rizzCtaSub": "Lời khen ngọt ngào, thả thính — chạm để mở",
+  "rizzCtaAria": "Mở câu thả thính"
  },
  "th": {
   "wpText": "es.malpop.com · v2.0",
@@ -1895,7 +1905,9 @@ window.MALPOP_ES_I18N = {
   "humSurfaceTag": "👀 ความหมายพื้นผิว",
   "humRealTag": "💡 สิ่งที่พวกเขาหมายถึงจริงๆ",
   "humNunchiTag": "👂 บรรยากาศที่น่าจับตามอง",
-  "humEmpty": "ไม่มีบรรทัดที่ตรงกับตัวกรองนั้น"
+  "humEmpty": "ไม่มีบรรทัดที่ตรงกับตัวกรองนั้น",
+  "rizzCtaSub": "คำชมหวาน ๆ จีบ ๆ — แตะเพื่อเปิด",
+  "rizzCtaAria": "เปิดประโยคจีบ"
  },
  "fr": {
   "wpText": "es.malpop.com · v2.0",
@@ -2211,7 +2223,9 @@ window.MALPOP_ES_I18N = {
   "humSurfaceTag": "👀 Signification de la surface",
   "humRealTag": "💡 Ce qu'ils veulent vraiment dire",
   "humNunchiTag": "👂 L'ambiance à capter",
-  "humEmpty": "Aucune ligne ne correspond à ce filtre."
+  "humEmpty": "Aucune ligne ne correspond à ce filtre.",
+  "rizzCtaSub": "Compliments doux et charmants — appuyez pour ouvrir",
+  "rizzCtaAria": "Ouvrir les phrases Rizz"
  },
  "de": {
   "wpText": "es.malpop.com · v2.0",
@@ -2527,7 +2541,9 @@ window.MALPOP_ES_I18N = {
   "humSurfaceTag": "👀 Oberflächenbedeutung",
   "humRealTag": "💡 Was sie wirklich bedeuten",
   "humNunchiTag": "👂 Die Stimmung zum Einfangen",
-  "humEmpty": "Keine Zeile entspricht diesem Filter."
+  "humEmpty": "Keine Zeile entspricht diesem Filter.",
+  "rizzCtaSub": "Süße, charmante Komplimente — tippen zum Öffnen",
+  "rizzCtaAria": "Rizz-Sprüche öffnen"
  },
  "id": {
   "wpText": "es.malpop.com · v2.0",
@@ -2843,7 +2859,9 @@ window.MALPOP_ES_I18N = {
   "humSurfaceTag": "👀 Arti permukaan",
   "humRealTag": "💡 Apa maksud sebenarnya",
   "humNunchiTag": "👂 Suasana yang ingin ditangkap",
-  "humEmpty": "Tidak ada garis yang cocok dengan filter itu."
+  "humEmpty": "Tidak ada garis yang cocok dengan filter itu.",
+  "rizzCtaSub": "Pujian manis dan genit — ketuk untuk buka",
+  "rizzCtaAria": "Buka kalimat rizz"
  },
  "pt": {
   "wpText": "es.malpop.com · v2.0",
@@ -3159,6 +3177,8 @@ window.MALPOP_ES_I18N = {
   "humSurfaceTag": "👀 Significado superficial",
   "humRealTag": "💡 O que eles realmente significam",
   "humNunchiTag": "👂 A vibração para pegar",
-  "humEmpty": "Nenhuma linha corresponde a esse filtro."
+  "humEmpty": "Nenhuma linha corresponde a esse filtro.",
+  "rizzCtaSub": "Elogios doces e sedutores — toque para abrir",
+  "rizzCtaAria": "Abrir frases de Rizz"
  }
 };

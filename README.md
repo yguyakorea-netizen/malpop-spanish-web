@@ -6,6 +6,8 @@ Pure static site (no build step, no external requests, no CDN). 100% original co
 > **v2.2 (2026-12-30) — 🔊 core-200 native MP3 (+200 → 342 clips):** Survival **+100** (the first 100 remaining SAMPLE (free) phrases in list order: base 7 situations × 02–05 = 28 (`sv-airport-02` … `sv-emergency-05`) + ext 72 (`svx-…-001..005` of the 7 base situations · `svx-immigration/taxi/phone/cafe/bank/tour/car/lost/rent-002..005` · `svx-night-002`) — all SAMPLE tier) + Patterns **+100** (round-robin from #03 across the 4 levels, stopping at 100 clips: beginner `pt-b-03..18` (@#18 ex1) · travel `pt-t-03..17` · daily `pt-d-03..17` · polite `px-p-003..017`; 6 slots already mapped via shared keys skipped → 61 patterns · 100 new clips). `audio/sample/` 142 → **342 files** · `SAMPLE_AUDIO_MAP` 142 → **342 keys** · same pipeline (24 kHz mono 48 kbps · loudnorm −16 LUFS · Aoede) · `qa/verify_core200.py` 37/37 LOCAL & LIVE.
 > **v2.1 (2026-12-30) — 🔊 free-sample native MP3:** 142 first-exposure SAMPLE keys (142 files · `audio/sample/*.mp3` · 24 kHz mono 48 kbps · loudnorm −16 LUFS · voice Aoede) now play MP3-first with `playbackRate` 1.0x / 0.8x / 0.75x (🔁 3x loop = 1.0 → 0.8 → 1.0) and fall back to the smart-voice `speechSynthesis` picker (`pickVoice` / `voiceQuality` / `applyVoice` / `ttsNoVoice`) when a clip is not in the map or `play()` fails.
 
+> **v2.3 (2026-12-30) — 💘 Love & Rizz +70 AI MP3 on Backblaze B2:** 70 of the Rizz extension lines (`rzx-crush-02` … `rzx-date-10` — crush 21 · flirt 20 · confess 20 · date 9 · es-ES-ElviraNeural · 24 kHz mono 48 kbps · loudnorm −16 LUFS) → B2 `spanish/audio/b2/<id>.mp3` · `B2_AUDIO_MAP` 1,500 → **1,570** · home 「💘 Love & Rizz · 200」 quick-open CTA · Rizz lines 200 unchanged (30 base + 170 ext).
+
 ## What's inside — 16,000 searchable items · 12 tabs · 10 UI languages
 
 | # | Tab | Items | Notes |
@@ -16,7 +18,7 @@ Pure static site (no build step, no external requests, no CDN). 100% original co
 | 4 | 🧳 Travel Survival | **2,000** | 7 base categories + 4 new (🛂 immigration · 🚕 taxi · ☕ café & bar · 📱 phone) + **10 new × 100** (🏦 bank · 🗺️ tours · 🚗 car rental · 🚓 lost & police · 🏠 apartment · 🍸 nightlife · 📦 post · 🎟️ tickets · 💇 salon · 🏋️ gym) → **+1,000 phrases** via lazy `data-survival-ext2.js` (1,000 → 2,000; 105 SAMPLE / 1,655 PRO ext) · **+1,000 (16k): 10 new × 100** (🏖️ beach · 🛵 delivery · 🐾 pet · 🎬 cinema · 🧺 laundry · 🏫 school · 🏘️ neighbour · 🌦️ weather · 🏟️ stadium · 👨‍👩‍👧 family) via lazy `data-survival-ext3.js` (2,000 → 3,000; 31 situations; 155 SAMPLE / 2,605 PRO ext) · 10-language meanings & tips<br>+ one-tap **`tel:` 112 (Spain & Europe) · 911 (Mexico) · 091 (Spain police)**<br>+ **9:16 emergency wallpaper generator** (canvas 1080×1920 PNG, dietary phrases, hotel address, `📤 Share`)<br>+ validated Klook affiliate link `https://saleinfo.co.kr/rO5HgH` (`rel="sponsored"`) |
 | 5 | 🌎 Spain vs Mexico / LatAm | **400** | palabra 153 · frase 98 · gramática 83 · jerga 66 (base 100 + **+300** via lazy `data-dialects-ext.js`) · 10-language scene/meaning/note |
 | 6 | 📚 Textbook vs Real | **300** | base 60 + **+240 cards** via lazy `data-textbook-ext.js` · 10-language meaning/note/scene |
-| 7 | 🌡️ Vibe Slider **50** + 💘 Love & Rizz **200** + Vibe Lab Quiz | **250** | base 50 vibe trios + 30 rizz + **+170 rizz lines** (crush · flirt · confess · date) via lazy `data-rizz-ext.js` · 10-language meanings/tips · 5-question Vibe Lab |
+| 7 | 🌡️ Vibe Slider **50** + 💘 Love & Rizz **200** + Vibe Lab Quiz | **250** | base 50 vibe trios + 30 rizz + **+170 rizz lines** (crush · flirt · confess · date) via lazy `data-rizz-ext.js` · **+70 B2 MP3** (`rzx-crush-02` … `rzx-date-10`) · 10-language meanings/tips · 5-question Vibe Lab · home 「💘 Love & Rizz · 200」 quick-open CTA |
 | 8 | 🔗 Glue Words | **200** | base 100 (conector · adverbio · muletilla · tú ↔ usted pair) + **+100** (conector · adverbio · muletilla · 🧩 set phrases) via lazy `data-glue-ext.js` · plain one-line meaning + real example · 10-language |
 | 9 | 💼 Business Spanish | **200** | 5 categories (email · meetings · schedule · negotiation · titles) · lazy `data-business-200.js` · 10-language meaning & tip · 25 SAMPLE / 175 PRO |
 | 10 | 😂 Humor & Hidden Meaning | **300** | 6 categories (soft no · understatement · irony · banter · idioms · social life) · lazy `data-humor-300.js` · surface meaning, real meaning & vibe note in 10 languages · 10 SAMPLE / 290 PRO |
@@ -74,6 +76,7 @@ qa/verify_13000.py         archived 13,000 QA
 qa/verify_smart_voice.py   smart voice picker QA (20 local / 22 live) — clicks a [data-speak] outside the MP3 map so the TTS fallback layer is exercised
 qa/verify_v2.py            archived 11,000 QA (42 checks)
 qa/verify_v1.py            archived v1.0 QA
+qa/verify_rizz100.py       💘 Love & Rizz 200 + home CTA + B2 +70 Rizz MP3 QA (local / --b2 / --play / --live · Class-B-safe)
 ```
 
 ## QA

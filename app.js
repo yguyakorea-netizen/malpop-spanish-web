@@ -565,7 +565,7 @@
     "¿Cuánto cuesta el billete?": "audio/sample/pt-b-18-ex1.mp3"
   };
   var sampleAudio = { el: null, token: 0, playing: null, last: null };
-  /* ═══════════════ ☁️ Backblaze B2 PRO MP3 index (spanish/audio/b2/<id>.mp3 · 1,500 clips · 2026-12-30 · es-ES-ElviraNeural · edge-tts)
+  /* ═══════════════ ☁️ Backblaze B2 PRO MP3 index (spanish/audio/b2/<id>.mp3 · 1,570 clips · 2026-12-30 · es-ES-ElviraNeural · edge-tts)
      1호기 500: Survival 250 (PRO front: base pack sv-airport-06 … sv-emergency-28 + ext pack head svx-airport-006 … svx-health-009)
        + Patterns 250 (143 patterns: beginner pt-b-19 … pt-b-56 · travel pt-t-18 … pt-t-78 · daily pt-d-18 … pt-d-52 · polite px-p-018 … px-p-053).
      2호기 1,000: Survival 500 (next PRO cards in list order: svx-emergency-009 … svx-cafe-059 — emergency · transport · phone · airport ·
@@ -574,8 +574,9 @@
        daily pt-d-54 … px3-d-053 · polite px-p-054 … px-p-151).
      Streamed from the public Backblaze B2 bucket `malpop-audio`:
      https://f004.backblazeb2.com/file/malpop-audio/spanish/audio/b2/<id>.mp3 (CORS + Range enabled · audio/mpeg).
-     Playback order: repo-local audio/sample/*.mp3 (SAMPLE_AUDIO_MAP · 342 clips) FIRST → B2 stream (this map · 1,500 clips) → smart es-ES TTS.
-     Mirror of audio/b2_map.json (1,500 keys). ═══════════════ */
+     3호기 70: Rizz +70 (data-rizz-ext.js rzx-crush-02 … rzx-date-10 — 21 crush · 20 flirt · 20 confess · 9 date · all PRO).
+     Playback order: repo-local audio/sample/*.mp3 (SAMPLE_AUDIO_MAP · 342 clips) FIRST → B2 stream (this map · 1,570 clips) → smart es-ES TTS.
+     Mirror of audio/b2_map.json (1,570 keys). ═══════════════ */
   var B2_AUDIO_BASE = 'https://f004.backblazeb2.com/file/malpop-audio/spanish/';
   var B2_AUDIO_DIR = 'audio/b2/';
   var B2_AUDIO_MAP = {
@@ -2078,7 +2079,77 @@
     "Normalmente toco la guitarra a las 8:30.": "px-b-065-ex1",
     "¿Es posible hacer el check-in temprano a las 7 a.m.?": "px-t-090-ex1",
     "Mi pedido ha llegado frío.": "px3-d-053-ex1",
-    "Enviaré un recordatorio el día antes de nuestra reunión sobre el nuevo proyecto.": "px-p-151-ex1"
+    "Enviaré un recordatorio el día antes de nuestra reunión sobre el nuevo proyecto.": "px-p-151-ex1",
+    "Esperaba que estuvieras aquí.": "rzx-crush-02",
+    "¿Me estoy sonrojando? Creo que lo soy.": "rzx-crush-03",
+    "Me haces olvidar lo que estaba diciendo.": "rzx-crush-04",
+    "Mi corazón dio un vuelco cuando sonreíste.": "rzx-crush-05",
+    "Sigo buscándote en cada habitación.": "rzx-crush-06",
+    "¿Está bien si me siento a tu lado?": "rzx-crush-07",
+    "Me divertí mucho hoy, muy divertido.": "rzx-crush-08",
+    "Pienso en ti más de lo que debería.": "rzx-crush-09",
+    "Tu risa se queda conmigo después de que me vaya a casa.": "rzx-crush-10",
+    "Me gustas, no puedo evitarlo.": "rzx-crush-11",
+    "No estaba segura de qué decir, así que solo sonreí.": "rzx-crush-12",
+    "¿Quieres tomar un café alguna vez?": "rzx-crush-13",
+    "Espero que esto no sea raro, pero me gusta mucho tu compañía.": "rzx-crush-14",
+    "¿Fue eso una cita? Me gustaría que así fuera.": "rzx-crush-15",
+    "No pensaba que me gustaras tanto.": "rzx-crush-16",
+    "Mis amigos dicen que hablo mucho de ti.": "rzx-crush-17",
+    "Acabas de alegrarme toda la semana.": "rzx-crush-18",
+    "¿Puedo enviarte un mensaje de texto cuando llegue a casa?": "rzx-crush-19",
+    "Me alegré de que fueras tú.": "rzx-crush-20",
+    "Creo que eres muy lindo.": "rzx-crush-21",
+    "Sigo esperando que nos encontremos.": "rzx-crush-22",
+    "Te ves genial esta noche. Tenía que decirlo.": "rzx-flirt-02",
+    "Podría acostumbrarme a verte así.": "rzx-flirt-03",
+    "Cuidado, esa sonrisa podría provocar un incendio.": "rzx-flirt-04",
+    "¿Practicaste esa sonrisa?": "rzx-flirt-05",
+    "Eres un problema, del tipo bueno.": "rzx-flirt-06",
+    "Creo que acabo de encontrar mi nueva vista favorita.": "rzx-flirt-07",
+    "Si fueras un postre, serías demasiado dulce.": "rzx-flirt-08",
+    "Eres peligrosamente bueno en esto.": "rzx-flirt-09",
+    "Estaría mintiendo si dijera que no estoy coqueteando.": "rzx-flirt-10",
+    "Me haces romper todas mis reglas.": "rzx-flirt-11",
+    "Me tienes sonriendo a mi teléfono otra vez.": "rzx-flirt-12",
+    "¿Café mañana? Tú. A mí. Un plan.": "rzx-flirt-13",
+    "No estoy coqueteando contigo... bueno, tal vez un poco.": "rzx-flirt-14",
+    "¿Siempre te robas el show así?": "rzx-flirt-15",
+    "Tienes estilo, y lo noté.": "rzx-flirt-16",
+    "Me gusta la forma en que te mueves.": "rzx-flirt-17",
+    "Eres la razón por la que sigo sonriendo.": "rzx-flirt-18",
+    "Cuéntame un secreto, lo guardaré.": "rzx-flirt-19",
+    "Tienes habilidad con las palabras, me gusta.": "rzx-flirt-20",
+    "¿Esa risa? Excelente. ¿Tu broma? Promedio.": "rzx-flirt-21",
+    "Realmente admiro lo considerado que eres.": "rzx-confess-02",
+    "Eres amable con todos, eso es raro.": "rzx-confess-03",
+    "Me alegro de haberte conocido.": "rzx-confess-04",
+    "Sacas lo mejor de las personas.": "rzx-confess-05",
+    "Gracias por ser tan honesto conmigo.": "rzx-confess-06",
+    "Tu arduo trabajo realmente se nota.": "rzx-confess-07",
+    "Me encanta lo apasionado que eres al respecto.": "rzx-confess-08",
+    "Eres el tipo de amigo que todos esperan.": "rzx-confess-09",
+    "Espero que sepas cuánto te aprecian.": "rzx-confess-10",
+    "He querido decirte esto desde hace un tiempo.": "rzx-confess-11",
+    "Realmente me gustas, no como una broma ni como un amigo.": "rzx-confess-12",
+    "Eres la persona con la que quiero hablar todos los días.": "rzx-confess-13",
+    "Algo en ti se siente como en casa.": "rzx-confess-14",
+    "Quiero ser honesto: tengo sentimientos por ti.": "rzx-confess-15",
+    "No digo esto para apresurarte, sólo quería que lo supieras.": "rzx-confess-16",
+    "Me gustas más de lo que sé decir.": "rzx-confess-17",
+    "Me haces querer ser una mejor versión de mí.": "rzx-confess-18",
+    "Prefiero ser honesto acerca de lo que siento que arrepentirme.": "rzx-confess-19",
+    "Cualquiera que sea tu respuesta, me alegro de habértelo dicho.": "rzx-confess-20",
+    "Nunca me había sentido tan cómoda con nadie.": "rzx-confess-21",
+    "Conozco un pequeño lugar; confía en mí en este caso.": "rzx-date-02",
+    "¿Tienes planes este fin de semana? Tengo una idea.": "rzx-date-03",
+    "Salgamos de la ciudad este fin de semana.": "rzx-date-04",
+    "Te guardé el asiento de la ventana.": "rzx-date-05",
+    "Eres el mejor compañero de viaje.": "rzx-date-06",
+    "¿Dividirlo o debería comprar este?": "rzx-date-07",
+    "Déjame acompañarte a casa.": "rzx-date-08",
+    "Envíame un mensaje de texto cuando estés a salvo en casa.": "rzx-date-09",
+    "Lo pasé muy bien esta noche.": "rzx-date-10"
   };
   function b2AudioFor(text) {
     var k = String(text == null ? '' : text).replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, '');
@@ -3437,6 +3508,7 @@
     if ((el = e.target.closest('[data-rev-again]'))) { state.review.active = false; renderReview(); return; }
     if ((el = e.target.closest('[data-quest-go]'))) { showTab(el.getAttribute('data-quest-go')); return; }
     if ((el = e.target.closest('[data-open-vibelab]'))) { showTab('vibe'); setVibeMode('lab'); return; }
+    if ((el = e.target.closest('[data-open-rizz]'))) { showTab('vibe'); setVibeMode('rizz'); return; }
     if ((el = e.target.closest('[data-open-srs]'))) { showTab('review'); return; }
     if ((el = e.target.closest('[data-hf-open]'))) { hfOpen(state.tab === 'connectors' ? 'connectors' : state.tab); return; }
     if ((el = e.target.closest('[data-hf-start]'))) { hfOpen(el.getAttribute('data-hf-start')); return; }
