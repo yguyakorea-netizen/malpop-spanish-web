@@ -3,6 +3,8 @@
 🇪🇸 Spain + 🇲🇽 Mexico / Latin America. **Speak real Spanish, one pop at a time.**
 Pure static site (no build step, no external requests, no CDN). 100% original content.
 
+> **v2.6 (2026-12-31) — ☁️ B2 wave 4: +1,000 PRO AI MP3 (3,062 → 4,062 spoken clips):** Survival **+500** (next PRO cards in list order after `svx-lost-066` → `svx-lost-067` … `svx-salon-093` — lost · rent · night · post · tickets · salon) + Patterns **+500** (500 single-example PRO patterns, round-robin from the wave-3 cursors: beginner `px-b-191` … `px-b-335` · travel `px-t-216` … `px-t-360` · daily `px3-d-181` … `px3-d-250` (daily exhausted) · polite `px-p-277` … `px-p-420`) · voice **`es-ES-ElviraNeural`** (edge-tts) · MP3 24 kHz mono 48 kbps · loudnorm −16 LUFS · 20/60 ms trim · no ID3 · B2 only (`spanish/audio/b2/<id>.mp3`, repo MP3 **+0** → 342 local kept) · `B2_AUDIO_MAP` 2,720 → **3,720** · `audio/b2_map.json` 3,720 keys / survival 1,750 · ListObjectsV2 3,720 objects (missing 0 · size mismatch 0 · extra 0) · ASR 150/150 ≥ 0.75 (median 1.000 · mean 0.996 · min 0.870) · English-mixing scan 0 (add29ac cleanup kept) · `app.js?v=20261231b2pro3720`.
+
 > **v2.5 (2026-12-30) — ☁️ B2 wave 3: +1,000 PRO AI MP3 (2,062 → 3,062 spoken clips):** Survival **+500** (next PRO cards in list order after `svx-cafe-059` → `svx-shop-060` … `svx-lost-066` — shop · health · emergency · airport · immigration · hotel · food · taxi · cafe · bank · tour · car · lost) + Patterns **+500** (500 single-example PRO patterns, round-robin from the wave-2 cursors: beginner `px-b-066` … `px-b-190` · travel `px-t-091` … `px-t-215` · daily `px3-d-054` … `px3-d-180` · polite `px-p-152` … `px-p-276`) · voice **`es-ES-ElviraNeural`** (edge-tts) · MP3 24 kHz mono 48 kbps · loudnorm −16 LUFS · 20/60 ms trim · no ID3 · B2 only (`spanish/audio/b2/<id>.mp3`, repo MP3 **+0** → 342 local kept) · `B2_AUDIO_MAP` 1,720 → **2,720** · `audio/b2_map.json` 2,720 keys / survival 1,250 · ListObjectsV2 2,720 objects (missing 0 · size mismatch 0 · extra 0) · ASR 150/150 ≥ 0.75 (median 1.000 · mean 0.993 · min 0.857) · `app.js?v=20261230b2pro2720`.
 
 > **v2.2 (2026-12-30) — 🔊 core-200 native MP3 (+200 → 342 clips):** Survival **+100** (the first 100 remaining SAMPLE (free) phrases in list order: base 7 situations × 02–05 = 28 (`sv-airport-02` … `sv-emergency-05`) + ext 72 (`svx-…-001..005` of the 7 base situations · `svx-immigration/taxi/phone/cafe/bank/tour/car/lost/rent-002..005` · `svx-night-002`) — all SAMPLE tier) + Patterns **+100** (round-robin from #03 across the 4 levels, stopping at 100 clips: beginner `pt-b-03..18` (@#18 ex1) · travel `pt-t-03..17` · daily `pt-d-03..17` · polite `px-p-003..017`; 6 slots already mapped via shared keys skipped → 61 patterns · 100 new clips). `audio/sample/` 142 → **342 files** · `SAMPLE_AUDIO_MAP` 142 → **342 keys** · same pipeline (24 kHz mono 48 kbps · loudnorm −16 LUFS · Aoede) · `qa/verify_core200.py` 37/37 LOCAL & LIVE.
@@ -82,7 +84,8 @@ qa/verify_smart_voice.py   smart voice picker QA (20 local / 22 live) — clicks
 qa/verify_v2.py            archived 11,000 QA (42 checks)
 qa/verify_v1.py            archived v1.0 QA
 qa/verify_rizz100.py       💘 Love & Rizz 200 + home CTA + B2 +70 Rizz MP3 QA (local / --b2 / --play / --live · Class-B-safe)
-qa/verify_b2pro2720.py     ☁️ B2 wave 3 QA (24 checks · B2_AUDIO_MAP 2,720 · B2 requests intercepted + aborted = 0 B2 downloads · local / LIVE)
+qa/verify_b2pro2720.py     ☁️ B2 wave 3 QA (archived · B2_AUDIO_MAP 2,720)
+qa/verify_b2pro3720.py     ☁️ B2 wave 4 QA (25 checks · B2_AUDIO_MAP 3,720 · B2 requests intercepted + aborted = 0 B2 downloads · local / LIVE)
 ```
 
 ## QA
@@ -96,7 +99,8 @@ python3 qa/verify_core200.py --live          # 37/37 live
 python3 qa/verify_vibe100.py                 # 🌡️ Vibe 100 (data-vibe.js + data-vibe-2.js) + B2 +150 Vibe MP3 QA · local
 python3 qa/verify_vibe100.py --play          # + real <audio> B2 playback (vb-052 1.0x / 0.8x)
 python3 qa/verify_vibe100.py --live --play --b2   # LIVE QA on https://es.malpop.com/ (app.js?v=20261230vibe100 · 1,720 objects)
-python3 qa/verify_b2pro2720.py               # ☁️ B2 wave 3 QA · 16,050 counts · 24/24 local (B2 aborted · 0 downloads)
+python3 qa/verify_b2pro2720.py               # ☁️ B2 wave 3 QA (archived · 2,720 map)
+python3 qa/verify_b2pro3720.py               # ☁️ B2 wave 4 QA · 16,050 counts · 25/25 local (B2 aborted · 0 downloads)
 ```
 - 🔊 Core-200 native MP3 (v2.2 · 2026-12-30): **+200 new files → 342 total** in `audio/sample/` (200 new = 2,077,008 B · 328.0 s · 0.62–3.33 s) · integrity `bad=0` (decode 0 · silence/clipping 0 · 24 kHz mono 48 kbps 100% · peak −6.5…−0.8 dBFS · rms −21.1…−15.4 dBFS) · ASR (faster-whisper small, es) median **1.000** · mean **0.994** · **200/200 ≥ 0.75** (lowest 0.75 pt-b-04-ex2 "Tengo 20 euros." → number-format artifact · 0.83 pt-b-04-ex1 "¡Thingo Ambre!" ASR mishearing) · legacy 142 entries byte-identical · guest Pro lock unchanged · all 16,050 search-index items unchanged · `verify_vip.py` 15/15 LOCAL & LIVE
 - 🔊 Free-sample native MP3 (v2.1 · 2026-12-30): **142 files** in `audio/sample/` · integrity decode 0 errors · silence/clipping 0 · 24 kHz mono 48 kbps 100% · ASR (faster-whisper small, es) median 1.000 · mean 0.972 · 135/142 ≥ 0.75 (7 low sims are single-word / homophone artifacts — asiento↔haciendo, hoy→"oi", ¡Va!→"Bah", este…→"Este.", ya→"Ya.", flexionar→"Flexionar.", ser→"Sed" — re-checked with the base model) · Pro gating unchanged · all 16,050 search-index items unchanged
