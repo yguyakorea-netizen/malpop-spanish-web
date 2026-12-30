@@ -1,0 +1,27 @@
+MalPop Spanish — B2 PRO MP3 QA (+500 · spanish/audio/b2/) · 2026-12-30 19:15:19
+B2 network calls made by this QA: 0 Class B (every B2 URL intercepted + aborted)
+
+PASS repo: audio/sample = 342 MP3 (no new MP3 in the repo · 0 files under audio/b2/) — {'sample': 342, 'audio_mp3_total': 342, 'b2_dir': False}
+PASS repo: SAMPLE_AUDIO_MAP 342 keys → 342 unique files · all present on disk — {'keys': 342, 'files': 342}
+PASS repo: B2_AUDIO_MAP 500 keys / 500 unique ids / 0 shared key or id with the 342 local clips — {'keys': 500, 'ids': 500, 'key_overlap': 0}
+PASS repo: audio/b2_map.json = 500-key mirror of B2_AUDIO_MAP · prefix spanish/ · audio/b2/ · es-ES-ElviraNeural — {'count': 500, 'map_eq': True}
+PASS repo: 5 legacy keys intact · 5 new keys point at spanish/audio/b2/<id>.mp3 — {'missing_legacy': [], 'bad_new': []}
+PASS repo: index.html loads app.js?v=20261230b2pro500 · styles.css kept · id="vipPass" · privacy.html kept
+PASS repo: 342 sample MP3 all distinct (md5) · every new B2 clip id unique
+PASS http: all 342 repo-local sample MP3 → 200 on the local server — {'ok': 342, 'bad': []}
+PASS ui: page loads app.js?v=20261230b2pro500 · MalPopES.b2AudioMap 500 keys · b2AudioBase spanish/ — app.js?v=20261230b2pro500
+PASS js: sampleAudioFile() = local file first → B2 URL second (whitespace-normalised) → null third — {'b2': 'https://f004.backblazeb2.com/file/malpop-audio/spanish/audio/b2/sv-airport-06.mp3', 'local': 'audio/sample/sv-airport-01.mp3', 'b2slow': 'https://f004.backblazeb2.com/file/malpop-audio/spanish/audio/b2/pt-b-19-ex1.mp3', 'none': None, 'fn': 'https://f004.backblazeb2.com/file/malpop-audio/spanish/audio/b2/sv-airport-08.mp3'}
+PASS ui: guest — new PRO clip sv-airport-06 stays locked (Pro gate kept) — {'locked': True}
+PASS ui: Pro — sv-airport-06 Listen → B2 stream spanish/audio/b2/sv-airport-06.mp3 at 1.0x — {'unlocked': True, 'last': {'text': 'Una maleta y una mochila de mano.', 'file': 'https://f004.backblazeb2.com/file/malpop-audio/spanish/audio/b2/sv-airport-06.mp3', 'rate': 1, 't': 1798625671970}, 'playing_after_abort': None}
+PASS ui: the B2 request really left the app (intercepted + aborted · 0 Class B transactions spent) — ['https://f004.backblazeb2.com/file/malpop-audio/spanish/audio/b2/sv-airport-06.mp3']
+PASS ui: sv-airport-06 Slow → same B2 MP3 at 0.8x playbackRate — {'text': 'Una maleta y una mochila de mano.', 'file': 'https://f004.backblazeb2.com/file/malpop-audio/spanish/audio/b2/sv-airport-06.mp3', 'rate': 0.8, 't': 1798625672170}
+PASS ui: local-first kept — sv-airport-01 → audio/sample/sv-airport-01.mp3 (not B2) — {'text': '¿Dónde está la facturación?', 'file': 'audio/sample/sv-airport-01.mp3', 'rate': 1}
+PASS ui: Patterns beginner pt-b-19 ex1 + ex2 → B2 stream pt-b-19-ex1/2.mp3 — {'ex1': {'text': 'Hay un banco aquí.', 'file': 'https://f004.backblazeb2.com/file/malpop-audio/spanish/audio/b2/pt-b-19-ex1.mp3', 'rate': 1, 't': 1798625681269}, 'ex2': {'text': 'Hay mucha gente hoy.', 'file': 'https://f004.backblazeb2.com/file/malpop-audio/spanish/audio/b2/pt-b-19-ex2.mp3', 'rate': 1, 't': 1798625681651}}
+PASS ui: Patterns travel pt-t-18 ex1 + daily pt-d-18 ex1 + polite px-p-018 ex1 → B2 stream — {'travel': {'text': 'Una habitación doble con vistas al mar, por favor.', 'file': 'https://f004.backblazeb2.com/file/malpop-audio/spanish/audio/b2/pt-t-18-ex1.mp3', 'rate': 1, 't': 1798625687487}, 'daily': {'text': 'Estoy harto de esperar.', 'file': 'https://f004.backblazeb2.com/file/malpop-audio/spanish/audio/b2/pt-d-18-ex1.mp3', 'rate': 1, 't': 1798625693334}, 'polite': {'text': 'Mantenga al cliente informado sobre esto.', 'file': 'https://f004.backblazeb2.com/file/malpop-audio/spanish/audio/b2/px-p-018-ex1.mp3', 'rate': 1, 't': 1798625699166}}
+PASS ui: B2 403/abort on playback leaves the app silent-safe (no pageerror · falls back to smart TTS) — ['console: Failed to load resource: net::ERR_FAILED', 'console: Failed to load resource: net::ERR_FAILED', 'console: Failed to load resource: net::ERR_FAILED']
+PASS kept: 16,000 search · Vocab 7,000 · Patterns 4,300 (60 SAMPLE) · Survival 3,000 (190 SAMPLE) · Sounds 50 — {'idx': 16000, 'counts': {'pr': 50, 'voc': 7000, 'pat': 4300, 'surv': 3000, 'dial': 400, 'tb': 300, 'vb': 50, 'rz': 200, 'glue': 200, 'biz': 200, 'hum': 300}, 'totals': {'total': 16000, 'sample': 769, 'pro': 15231}, 'pat': 4300, 'sv': 3000, 'pr': 50, 'patS': 60, 'svS': 190}
+PASS layout desktop 1280: Survival + Patterns — no horizontal overflow · buttons inside cards · console 0 — {'patterns': {'w': 1280, 'vw': 1280, 'cards': 18, 'cardOver': 0, 'nBtn': 72, 'btnOver': 0, 'bad': []}, 'survival': {'w': 1280, 'vw': 1280, 'cards': 12, 'cardOver': 0, 'nBtn': 48, 'btnOver': 0, 'bad': []}, 'errs': [], 'b2_abort_console': 7}
+PASS layout mobile 390: Survival + Patterns — no overflow · buttons never clip (n=48/168) · console 0 — {'survival': {'w': 390, 'vw': 390, 'cardOver': 0, 'btnOver': 0, 'bad': []}, 'patterns': {'w': 390, 'vw': 390, 'cardOver': 0, 'btnOver': 0, 'bad': []}, 'errs': []}
+PASS layout mobile 360: Survival + Patterns — no overflow · buttons never clip (n=48/168) · console 0 — {'survival': {'w': 360, 'vw': 360, 'cardOver': 0, 'btnOver': 0, 'bad': []}, 'patterns': {'w': 360, 'vw': 360, 'cardOver': 0, 'btnOver': 0, 'bad': []}, 'errs': []}
+
+22/22 PASS
