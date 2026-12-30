@@ -1,15 +1,15 @@
 /* MalPop Spanish v2.0 — app logic
    Pure vanilla JS. No external requests, no CDN, no build step.
    Base data: data-pron.js (50) · data-vocab.js (500) · data-patterns.js (300) · data-survival.js (240) ·
-         data-dialects.js (100) · data-textbook.js (60) · data-vibe.js (50) · data-rizz.js (30) ·
+         data-dialects.js (100) · data-textbook.js (60) · data-vibe.js (50) + data-vibe-2.js (+50 → 100) · data-rizz.js (30) ·
          data-connectors-100.js (100, lazy)
    Lazy v2.0 packs (loaded on first need): data-vocab-ext-1..9.js (+6,500 → 7,000) · data-patterns-ext.js + ext2 + ext3 (+4,000 → 4,300) ·
          data-survival-ext.js + ext2 + ext3 (+2,760 → 3,000) · data-dialects-ext.js (+300 → 400) · data-glue-ext.js (+100 → 200) ·
          data-textbook-ext.js (+240 → 300) · data-rizz-ext.js (+170 → 200) · data-business-200.js (200) · data-humor-300.js (300)
-         →  16,000 searchable items
+         →  16,050 searchable items
    UI: 10 learner languages (i18n.js: EN · KO · JA · ZH · VI · TH · FR · DE · ID · PT) · v2.0 packs carry 10-language meanings.
    TTS: Web Speech API (es-ES) with a safe silent fallback.
-   +1,500 PRO clips (2026-12-30 · 1호기 500 + 2호기 1,000) live on Backblaze B2 → see B2_AUDIO_MAP below (local audio/sample first → B2 stream → TTS). */
+   +1,720 PRO clips (2026-12-30 · 1호기 500 + 2호기 1,000 + 3호기 70 Rizz + 4호기 150 Vibe) live on Backblaze B2 → see B2_AUDIO_MAP below (local audio/sample first → B2 stream → TTS). */
 (function () {
   'use strict';
 
@@ -110,7 +110,14 @@
     survival: window.MALPOP_ES_SURVIVAL || { items: [], categories: [] },
     dialects: window.MALPOP_ES_DIALECTS || { items: [], categories: [] },
     textbook: window.MALPOP_ES_TEXTBOOK || { items: [] },
-    vibe: window.MALPOP_ES_VIBE || { items: [], categories: [] },
+    vibe: (function () {
+      var vb = window.MALPOP_ES_VIBE || { items: [], categories: [] };
+      var vx = window.MALPOP_ES_VIBE_2;
+      if (!vx || !vx.items || !vx.items.length) return vb;
+      var its = vb.items.concat(vx.items), cs = vb.categories.concat(vx.categories || []);
+      var sN = 0; its.forEach(function (x) { if (x.tier !== 'pro') sN++; });
+      return { version: 1, packId: 'vibe-100', counts: { total: its.length, sample: sN, pro: its.length - sN }, sampleRule: vb.sampleRule, levels: vb.levels, categories: cs, items: its };
+    })(),
     rizz: window.MALPOP_ES_RIZZ || { items: [], groups: [] },
     glue: window.MALPOP_ES_GLUE || null,
     business: null, humor: null
@@ -575,8 +582,9 @@
      Streamed from the public Backblaze B2 bucket `malpop-audio`:
      https://f004.backblazeb2.com/file/malpop-audio/spanish/audio/b2/<id>.mp3 (CORS + Range enabled · audio/mpeg).
      3호기 70: Rizz +70 (data-rizz-ext.js rzx-crush-02 … rzx-date-10 — 21 crush · 20 flirt · 20 confess · 9 date · all PRO).
+     4호기 150: 🌡️ Vibe +150 (data-vibe-2.js vb-051 … vb-100 — 10 new categories × 5 sets · casual/polite/formal · 10 SAMPLE / 40 PRO sets · all lines).
      Playback order: repo-local audio/sample/*.mp3 (SAMPLE_AUDIO_MAP · 342 clips) FIRST → B2 stream (this map · 1,570 clips) → smart es-ES TTS.
-     Mirror of audio/b2_map.json (1,570 keys). ═══════════════ */
+     Mirror of audio/b2_map.json (1,720 keys). ═══════════════ */
   var B2_AUDIO_BASE = 'https://f004.backblazeb2.com/file/malpop-audio/spanish/';
   var B2_AUDIO_DIR = 'audio/b2/';
   var B2_AUDIO_MAP = {
@@ -2149,7 +2157,157 @@
     "¿Dividirlo o debería comprar este?": "rzx-date-07",
     "Déjame acompañarte a casa.": "rzx-date-08",
     "Envíame un mensaje de texto cuando estés a salvo en casa.": "rzx-date-09",
-    "Lo pasé muy bien esta noche.": "rzx-date-10"
+    "Lo pasé muy bien esta noche.": "rzx-date-10",
+    "Mamá, ¿me das algo para el finde?": "vb-051-cas",
+    "Mamá, ¿me podrías dar un poco de dinero para esta semana?": "vb-051-pol",
+    "Madre, ¿sería posible que me facilitase una cantidad para mis gastos semanales?": "vb-051-for",
+    "Mamá, hoy vuelvo tarde, ¿vale?": "vb-052-cas",
+    "Mamá, esta noche volveré un poco tarde.": "vb-052-pol",
+    "Les informo de que esta noche regresaré más tarde de lo habitual.": "vb-052-for",
+    "No, gracias, estoy lleno.": "vb-053-cas",
+    "Muchas gracias, pero ya estoy lleno.": "vb-053-pol",
+    "Le agradezco la invitación, pero no puedo tomar más.": "vb-053-for",
+    "Abuela, ¡qué rico está todo!": "vb-054-cas",
+    "Abuela, todo está buenísimo, de verdad.": "vb-054-pol",
+    "Abuela, le felicito sinceramente: la comida está excelente.": "vb-054-for",
+    "Oye, ¿hablamos un rato todos?": "vb-055-cas",
+    "¿Podríamos hablar un rato en familia, por favor?": "vb-055-pol",
+    "Propongo una breve reunión familiar para tratar un asunto importante.": "vb-055-for",
+    "¿Me echas una mano con esto?": "vb-056-cas",
+    "¿Podrías ayudarme un momento con esta tarea?": "vb-056-pol",
+    "¿Tendría usted la amabilidad de ayudarme con esta tarea?": "vb-056-for",
+    "¿Puedo cogerme libre el viernes?": "vb-057-cas",
+    "¿Sería posible librar el viernes?": "vb-057-pol",
+    "Solicito formalmente un día de permiso el próximo viernes.": "vb-057-for",
+    "¿Me dais hasta el lunes?": "vb-058-cas",
+    "¿Podríamos ampliar el plazo hasta el lunes?": "vb-058-pol",
+    "Le agradecería considerar una ampliación del plazo hasta el lunes.": "vb-058-for",
+    "Yo probaría otra cosa.": "vb-059-cas",
+    "Quizá podríamos probar otra opción.": "vb-059-pol",
+    "Me gustaría proponer una alternativa para su consideración.": "vb-059-for",
+    "¡Buen finde, chicos!": "vb-060-cas",
+    "¡Que tengáis buen fin de semana!": "vb-060-pol",
+    "Les deseo un excelente fin de semana. Hasta el lunes.": "vb-060-for",
+    "Me parece que tengo fiebre.": "vb-061-cas",
+    "Doctora, creo que tengo fiebre.": "vb-061-pol",
+    "Doctor, creo que presento fiebre desde ayer.": "vb-061-for",
+    "¿Me puedes dar algo para el dolor de cabeza?": "vb-062-cas",
+    "¿Me da algo para el dolor de cabeza?": "vb-062-pol",
+    "¿Podría recomendarme algún analgésico para el dolor de cabeza?": "vb-062-for",
+    "¿Puedo pedir cita para mañana?": "vb-063-cas",
+    "¿Sería posible pedir cita para mañana?": "vb-063-pol",
+    "Desearía solicitar cita con el médico para mañana por la mañana.": "vb-063-for",
+    "Me duele la barriga.": "vb-064-cas",
+    "Me duele bastante el estómago desde anoche.": "vb-064-pol",
+    "Siento dolor abdominal desde anoche, acompañado de náuseas.": "vb-064-for",
+    "¿Cuántas pastillas me tomo?": "vb-065-cas",
+    "¿Cada cuánto tengo que tomar la pastilla?": "vb-065-pol",
+    "¿Podría indicarme la pauta posológica del medicamento?": "vb-065-for",
+    "Hola, tengo una reserva.": "vb-066-cas",
+    "Buenas tardes, tengo una reserva a nombre de García.": "vb-066-pol",
+    "Buenas tardes, desearía confirmar mi reserva a nombre de García.": "vb-066-for",
+    "¿Nos das una toalla más?": "vb-067-cas",
+    "¿Podría traernos una toalla más, por favor?": "vb-067-pol",
+    "Le agradecería que nos enviara una toalla adicional a la habitación.": "vb-067-for",
+    "¿Me llamas a las siete?": "vb-068-cas",
+    "¿Podría ponerme una llamada despertador a las siete?": "vb-068-pol",
+    "Desearía solicitar una llamada de despertador a las siete de la mañana.": "vb-068-for",
+    "El aire no va.": "vb-069-cas",
+    "Perdona, el aire acondicionado no funciona.": "vb-069-pol",
+    "Les informo de que el aire acondicionado de la habitación no funciona correctamente.": "vb-069-for",
+    "¿Me quedo una noche más?": "vb-070-cas",
+    "¿Sería posible quedarme una noche más?": "vb-070-pol",
+    "Me gustaría solicitar la ampliación de mi estancia por una noche adicional.": "vb-070-for",
+    "¿Lo repites, porfa?": "vb-071-cas",
+    "¿Podría repetirlo un poco más despacio?": "vb-071-pol",
+    "¿Sería posible que repitiera la última parte más despacio?": "vb-071-for",
+    "¿Me pasas los apuntes?": "vb-072-cas",
+    "¿Me dejarías tus apuntes un rato?": "vb-072-pol",
+    "¿Sería posible consultar sus apuntes de la última clase?": "vb-072-for",
+    "¿Me dais más tiempo para el trabajo?": "vb-073-cas",
+    "¿Podría entregar el trabajo el lunes?": "vb-073-pol",
+    "Solicito una ampliación del plazo para entregar el trabajo.": "vb-073-for",
+    "Aquí tienes mi trabajo.": "vb-074-cas",
+    "Aquí tiene mi trabajo, profesor.": "vb-074-pol",
+    "Le presento mi trabajo en el plazo acordado.": "vb-074-for",
+    "¿Qué entra en el examen?": "vb-075-cas",
+    "¿Qué temas entran en el examen?": "vb-075-pol",
+    "¿Podría indicarme el temario que abarcará el examen?": "vb-075-for",
+    "Quiero abrir una cuenta.": "vb-076-cas",
+    "Quisiera abrir una cuenta, por favor.": "vb-076-pol",
+    "Desearía solicitar la apertura de una cuenta bancaria.": "vb-076-for",
+    "¿Cobra comisión?": "vb-077-cas",
+    "¿Hay alguna comisión por esta operación?": "vb-077-pol",
+    "¿Podría informarme de las comisiones aplicables a esta operación?": "vb-077-for",
+    "He perdido mi tarjeta.": "vb-078-cas",
+    "He perdido mi tarjeta, ¿qué hago?": "vb-078-pol",
+    "Deseo comunicar la pérdida de mi tarjeta y solicitar su bloqueo.": "vb-078-for",
+    "¿Me das 100 en efectivo?": "vb-079-cas",
+    "¿Podría sacar 100 euros en efectivo?": "vb-079-pol",
+    "Quisiera retirar 100 euros en efectivo, si es posible.": "vb-079-for",
+    "¿Me cambias estos billetes?": "vb-080-cas",
+    "¿Podría cambiarme estos billetes en monedas?": "vb-080-pol",
+    "¿Sería posible cambiar estos billetes por monedas de menor valor?": "vb-080-for",
+    "¿Me dejas la escalera?": "vb-081-cas",
+    "¿Me dejarías la escalera un momento?": "vb-081-pol",
+    "¿Sería posible pedirle prestada su escalera por unos minutos?": "vb-081-for",
+    "¿Bajáis la música?": "vb-082-cas",
+    "¿Podríais bajar un poco la música?": "vb-082-pol",
+    "Les agradecería que redujeran el volumen de la música a estas horas.": "vb-082-for",
+    "¿Te echo una mano?": "vb-083-cas",
+    "¿Le ayudo con las bolsas?": "vb-083-pol",
+    "¿Podría ayudarle a subir la compra?": "vb-083-for",
+    "¿A ti también te falta luz?": "vb-084-cas",
+    "¿Usted también se ha quedado sin luz?": "vb-084-pol",
+    "Disculpe, ¿también se ha quedado sin suministro eléctrico en su vivienda?": "vb-084-for",
+    "Te ha llegado un paquete.": "vb-085-cas",
+    "Le ha llegado un paquete a mi casa.": "vb-085-pol",
+    "Le informo de que el mensajero ha dejado un paquete suyo en mi domicilio.": "vb-085-for",
+    "¿Qué pasa con mi pedido?": "vb-086-cas",
+    "¿Me podría decir dónde está el repartidor?": "vb-086-pol",
+    "¿Podría informarme del estado de mi pedido y la ubicación del repartidor?": "vb-086-for",
+    "Déjalo en portería.": "vb-087-cas",
+    "¿Podría dejarlo en portería, por favor?": "vb-087-pol",
+    "¿Sería posible que dejara el paquete en la conserjería del edificio?": "vb-087-for",
+    "Sí, sí, calle Mayor 3.": "vb-088-cas",
+    "Sí, es Calle Mayor número 3.": "vb-088-pol",
+    "Confirmo que la dirección exacta es calle Mayor, número 3.": "vb-088-for",
+    "Falta una cosa.": "vb-089-cas",
+    "Falta un artículo de mi pedido.": "vb-089-pol",
+    "Le comunico que la mitad de mi pedido no ha llegado.": "vb-089-for",
+    "Quiero que me devolváis el dinero.": "vb-090-cas",
+    "Quisiera solicitar un reembolso.": "vb-090-pol",
+    "Solicito formalmente el reembolso íntegro del importe abonado.": "vb-090-for",
+    "¿Te vienes a cenar?": "vb-091-cas",
+    "¿Te animas a venir a cenar a casa?": "vb-091-pol",
+    "Me encantaría invitarle a cenar en mi casa, si tiene disponibilidad.": "vb-091-for",
+    "¡Vale, me apunto!": "vb-092-cas",
+    "¡Muchas gracias, me encantaría!": "vb-092-pol",
+    "Le agradezco mucho la invitación; acepto con mucho gusto.": "vb-092-for",
+    "Lo siento, no puedo.": "vb-093-cas",
+    "Lo siento, pero me es imposible.": "vb-093-pol",
+    "Lamento mucho no poder asistir; ya tengo un compromiso previo.": "vb-093-for",
+    "¿Traigo algo?": "vb-094-cas",
+    "¿Quieres que lleve algo, como un postre?": "vb-094-pol",
+    "¿Sería adecuado que aportara algún plato o bebida a la cena?": "vb-094-for",
+    "¿Lo dejamos para otro día?": "vb-095-cas",
+    "¿Podríamos cambiarlo para otro día?": "vb-095-pol",
+    "¿Sería posible posponer nuestro encuentro a otra fecha?": "vb-095-for",
+    "¡Va, por mí perfecto!": "vb-096-cas",
+    "A mí me viene bien esa hora.": "vb-096-pol",
+    "Por mi parte, la hora propuesta es adecuada.": "vb-096-for",
+    "¿Me pasas el archivo?": "vb-097-cas",
+    "¿Podrías enviarme el archivo por mensaje?": "vb-097-pol",
+    "Le agradecería que me remitiera el documento por correo electrónico.": "vb-097-for",
+    "Perdona, no lo vi.": "vb-098-cas",
+    "Perdona por responder tan tarde.": "vb-098-pol",
+    "Le pido disculpas por la demora en mi respuesta.": "vb-098-for",
+    "¿Hacemos una videollamada?": "vb-099-cas",
+    "¿Te viene bien una videollamada esta tarde?": "vb-099-pol",
+    "¿Sería posible programar una videollamada para tratar este asunto?": "vb-099-for",
+    "Vale, ¡hablamos luego!": "vb-100-cas",
+    "¡Gracias, hablamos pronto!": "vb-100-pol",
+    "Le agradezco su tiempo; quedemos en contacto próximamente.": "vb-100-for"
   };
   function b2AudioFor(text) {
     var k = String(text == null ? '' : text).replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, '');
@@ -2847,7 +3005,7 @@
     if (show.length < items.length) { more.hidden = false; more.textContent = t('moreBtn', { n: items.length - show.length }); } else more.hidden = true;
   }
 
-  /* ═══════════════ 7 · VIBE (50) + RIZZ (30) + LAB QUIZ ═══════════════ */
+  /* ═══════════════ 7 · VIBE (100) + RIZZ (200) + LAB QUIZ ═══════════════ */
   function renderVibePills() {
     var box = $('#vibePills'); if (!box) return;
     var h = '<button class="pill' + (state.vibeCat === 'all' ? ' is-active' : '') + '" type="button" data-vibe-cat="all">' + esc(t('vibeAll', { n: fmt(D.vibe.items.length) })) + '</button>';

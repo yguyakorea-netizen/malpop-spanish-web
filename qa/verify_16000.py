@@ -2,11 +2,11 @@
 # -*- coding: utf-8 -*-
 """MalPop Spanish v2.0 — local + live QA (Playwright · desktop 1280×900 + mobile 390×844).
 
-Checks: 16,000 searchable items (pron 50 · vocab 7,000 · patterns 4,300 · survival 3,000 · dialects 400 ·
-textbook 300 · vibe 50 · rizz 200 · glue 200 · business 200 · humor 300) · 0 duplicate ids / Spanish texts ·
+Checks: 16,050 searchable items (pron 50 · vocab 7,000 · patterns 4,300 · survival 3,000 · dialects 400 ·
+textbook 300 · vibe 100 · rizz 200 · glue 200 · business 200 · humor 300) · 0 duplicate ids / Spanish texts ·
 10-language completeness on every v2.0 extension card (and 4-language on the v1 base cards) ·
 12 tabs × 10 UI languages (0 "undefined", 0 raw keys, 0 unfilled placeholders) ·
-console/page errors 0 · broken images 0 · horizontal overflow 0 · global search 16,000 + live search ·
+console/page errors 0 · broken images 0 · horizontal overflow 0 · global search 16,050 + live search ·
 lazy packs load on tab open · Japanese UI shows Japanese meanings (no English left) ·
 emergency tel: (112 · 911 · 091) · Klook · Pro gate · cream #FBF5EA · ← MalPop.
 
@@ -203,8 +203,8 @@ def main():
 
         # ── A · static / shell ──
         idx_src = pg.content()
-        check('Static: v2.0 · 16,000 items meta · 12 tabs · og-card ?v=16000 · link=16,000',
-              'MalPop Spanish v2.0' in idx_src and 'instant search of 16,000 items' in idx_src and 'og-card.png?v=16000' in idx_src
+        check('Static: v2.0 · 16,050 items meta · 12 tabs · og-card ?v=16000 · link=16,050',
+              'MalPop Spanish v2.0' in idx_src and 'instant search of 16,050 items' in idx_src and 'og-card.png?v=16000' in idx_src
               and pg.evaluate('document.querySelectorAll(".mode-tab").length') == 12, pg.evaluate('document.querySelectorAll(".mode-tab").length'))
         check('12 mode tabs (pron · vocab · patterns · survival · dialects · textbook · vibe · business · humor · connectors · review · quiz)',
               pg.evaluate('Array.from(document.querySelectorAll(".mode-tab")).map(b=>b.dataset.tab).join(",")') == ','.join(TABS))
@@ -216,9 +216,9 @@ def main():
               and pg.evaluate('''() => { const a = document.querySelector('.wp-back'); return !!a && a.textContent.trim() === '← MalPop' && a.href === 'https://malpop.com/'; }'''))
         check('Emergency tel: links 112 · 911 · 091', pg.evaluate('Array.from(document.querySelectorAll(\'a[href^="tel:"]\')).map(a=>a.getAttribute("href")).join(",")') == 'tel:112,tel:911,tel:091')
         check('Klook affiliate link present', pg.evaluate('document.body.innerHTML.includes(%s)' % json.dumps(KLOOK)))
-        check('hero total shows 16,000 · heroSub shows counts', '16,000' in pg.inner_text('#heroTotal') and '7,000' in pg.inner_text('#heroSub'), (pg.inner_text('#heroTotal'), pg.inner_text('#heroSub')[:90]))
-        check('tab labels show formatted counts (7,000 · 4,300 · 3,000 · 400 · 300 · 200 · 250 · 200 · 300)',
-              all(x in pg.inner_text('#modeTabs') for x in ['7,000', '4,300', '3,000', '400', '300', '250', '200']), pg.inner_text('#modeTabs')[:160].replace('\n', ' | '))
+        check('hero total shows 16,050 · heroSub shows counts', '16,050' in pg.inner_text('#heroTotal') and '7,000' in pg.inner_text('#heroSub'), (pg.inner_text('#heroTotal'), pg.inner_text('#heroSub')[:90]))
+        check('tab labels show formatted counts (7,000 · 4,300 · 3,000 · 400 · 300 · 200 · 300 · 200 · 300)',
+              all(x in pg.inner_text('#modeTabs') for x in ['7,000', '4,300', '3,000', '400', '300', '300', '200']), pg.inner_text('#modeTabs')[:160].replace('\n', ' | '))
         check('no unfilled {placeholders} in tabs / hero', pg.evaluate('Array.from(document.querySelectorAll(".mode-tab, .hero-sub, .hero-total")).every(b => !/[{}]/.test(b.textContent))'))
         # mobile shell
         pg.set_viewport_size({'width': 390, 'height': 844}); pg.wait_for_timeout(300)
@@ -228,19 +228,19 @@ def main():
 
         # ── B · lazy load everything ──
         pg.evaluate('() => new Promise(res => window.MalPopES.ensureAllExt(() => res()))')
-        pg.wait_for_function('window.MalPopES.gsIndex().length === 16000', timeout=60000)
+        pg.wait_for_function('window.MalPopES.gsIndex().length === 16050', timeout=60000)
         pg.wait_for_timeout(400)
         pg.evaluate('window.MalPopES._setPro(true)')
         pg.wait_for_timeout(200)
         d = pg.evaluate(DATA_JS)
         c = d['counts']
-        check('data · counts = pron 50 · vocab 7,000 · patterns 4,300 · survival 3,000 · dialects 400 · textbook 300 · vibe 50 · rizz 200 · glue 200 · business 200 · humor 300',
-              c == {'pr': 50, 'voc': 7000, 'pat': 4300, 'surv': 3000, 'dial': 400, 'tb': 300, 'vb': 50, 'rz': 200, 'glue': 200, 'biz': 200, 'hum': 300}, c)
-        check('data · totals = 16,000 (sample + pro == 16,000)', d['totals']['total'] == 16000 and d['totals']['sample'] + d['totals']['pro'] == 16000, d['totals'])
-        check('data · 🔍 search index = 16,000', d['idx']['total'] == 16000, d['idx']['total'])
+        check('data · counts = pron 50 · vocab 7,000 · patterns 4,300 · survival 3,000 · dialects 400 · textbook 300 · vibe 100 · rizz 200 · glue 200 · business 200 · humor 300',
+              c == {'pr': 50, 'voc': 7000, 'pat': 4300, 'surv': 3000, 'dial': 400, 'tb': 300, 'vb': 100, 'rz': 200, 'glue': 200, 'biz': 200, 'hum': 300}, c)
+        check('data · totals = 16,050 (sample + pro == 16,050)', d['totals']['total'] == 16050 and d['totals']['sample'] + d['totals']['pro'] == 16050, d['totals'])
+        check('data · 🔍 search index = 16,050', d['idx']['total'] == 16050, d['idx']['total'])
         byk = d['idx']['byK']
-        check('data · search breakdown pron 50 · vocab 7,000 · patterns 4,300 · survival 3,000 · dialects 400 · textbook 300 · vibe 50 · rizz 200 · glue 200 · business 200 · humor 300',
-              byk == {'pron': 50, 'vocab': 7000, 'patterns': 4300, 'survival': 3000, 'dialects': 400, 'textbook': 300, 'vibe': 50, 'rizz': 200, 'glue': 200, 'business': 200, 'humor': 300}, byk)
+        check('data · search breakdown pron 50 · vocab 7,000 · patterns 4,300 · survival 3,000 · dialects 400 · textbook 300 · vibe 100 · rizz 200 · glue 200 · business 200 · humor 300',
+              byk == {'pron': 50, 'vocab': 7000, 'patterns': 4300, 'survival': 3000, 'dialects': 400, 'textbook': 300, 'vibe': 100, 'rizz': 200, 'glue': 200, 'business': 200, 'humor': 300}, byk)
         check('data · extension items: vocab +6,500 · patterns +4,000 · survival +2,760 · dialects +300 · glue +100 · textbook +240 · rizz +170 · business 200 · humor 300 · pron +5',
               d['extN'] == {'vx': 6500, 'px': 4000, 'sx': 2760, 'dx': 300, 'gx': 100, 'tx': 240, 'rx': 170, 'bx': 200, 'hx': 300, 'prx': 5}, d['extN'])
         check('data · 10-language completeness on every v2.0 extension card (0 missing) · 4-language on the v1 base cards',
@@ -253,7 +253,7 @@ def main():
               d['vocabCats'] == 61 and d['patLevels'] == ['beginner:1350', 'travel:1350', 'daily:350', 'polite:1250'] and d['survCats'] == 31 and d['dialCats'] == 4
               and d['glueCats'] == 5 and d['bizCats'] == 5 and d['humCats'] == 6 and d['rizzGroups'] == ['cute:50', 'smooth:10', 'sincere:10', 'crush:40', 'flirt:40', 'confess:40', 'date:10'],
               (d['vocabCats'], d['patLevels'], d['survCats'], d['dialCats'], d['glueCats'], d['bizCats'], d['humCats'], d['rizzGroups']))
-        check('data · pron 50 (alphabet 27 · sound 17 · stress 6) · vibe 50', d['pronN'] == 50 and d['pronGroups'] == ['alphabet:27', 'sound:17', 'stress:6'] and d['vibeN'] == 50, (d['pronN'], d['pronGroups'], d['vibeN']))
+        check('data · pron 50 (alphabet 27 · sound 17 · stress 6) · vibe 100', d['pronN'] == 50 and d['pronGroups'] == ['alphabet:27', 'sound:17', 'stress:6'] and d['vibeN'] == 100, (d['pronN'], d['pronGroups'], d['vibeN']))
         same = d['sameEn']
         check('data · same-as-English count for non-English meanings is tiny (genuine cognates only ≤ 2200 over 6,500×9)',
               sum(same.values()) <= 2200, same)
@@ -328,8 +328,8 @@ def main():
         pg2.goto(url, wait_until='load')
         pg2.wait_for_selector('#prList .card', timeout=30000)
         early = pg2.evaluate('window.MalPopES.counts()')
-        check('lazy: before opening a tab, header counts already show 16,000 (vocab 7,000 · patterns 4,300 · survival 3,000 · business 200 · humor 300)',
-              early == {'pr': 50, 'voc': 7000, 'pat': 4300, 'surv': 3000, 'dial': 400, 'tb': 300, 'vb': 50, 'rz': 200, 'glue': 200, 'biz': 200, 'hum': 300}, early)
+        check('lazy: before opening a tab, header counts already show 16,050 (vocab 7,000 · patterns 4,300 · survival 3,000 · business 200 · humor 300)',
+              early == {'pr': 50, 'voc': 7000, 'pat': 4300, 'surv': 3000, 'dial': 400, 'tb': 300, 'vb': 100, 'rz': 200, 'glue': 200, 'biz': 200, 'hum': 300}, early)
         check('lazy: ext files not fetched at first paint (no data-*-ext script tag in HTML)',
               pg2.evaluate('document.querySelectorAll(\'script[src*="-ext"]\').length') == 0)
         pg2.click('#modeTabs [data-tab="vocab"]')
@@ -363,14 +363,14 @@ def main():
         pg2.wait_for_timeout(300)
         check('lazy: 💘 Rizz → 200 lines', '200' in pg2.inner_text('#rizzCount'), pg2.inner_text('#rizzCount'))
 
-        # ── E · global search 16,000 live ──
+        # ── E · global search 16,050 live ──
         pg2.click('#gSearchBtn')
-        pg2.wait_for_function('window.MalPopES.gsIndex().length === 16000', timeout=60000)
+        pg2.wait_for_function('window.MalPopES.gsIndex().length === 16050', timeout=60000)
         pg2.wait_for_timeout(300)
         pg2.fill('#gSearchInput', 'casa'); pg2.wait_for_timeout(500)
         meta = pg2.inner_text('#gsMeta')
         groups = pg2.evaluate('Array.from(document.querySelectorAll(".gs-group .gs-badge")).map(b=>b.innerText)')
-        check('🔍 global search: index 16,000 · 「casa」 returns hits (meta count shown, multiple groups)', 'result' in meta.lower() and len(groups) >= 2, (meta, groups[:5]))
+        check('🔍 global search: index 16,050 · 「casa」 returns hits (meta count shown, multiple groups)', 'result' in meta.lower() and len(groups) >= 2, (meta, groups[:5]))
         pg2.fill('#gSearchInput', 'chamba'); pg2.wait_for_timeout(400)
         check('🔍 global search: 「chamba」 hits Humor / Rizz / Glue groups', pg2.evaluate('document.querySelectorAll(".gs-item").length') > 0, pg2.inner_text('#gsMeta'))
         pg2.keyboard.press('Escape')
@@ -384,7 +384,7 @@ def main():
             if 'undefined' in txt or 'NaN' in txt: bad.append(lg + ':undefined')
             if not re.search(r'7[.,  ]?000', tabs_txt): bad.append(lg + ':vocab-tab')
             if not re.search(r'4[.,  ]?300', tabs_txt): bad.append(lg + ':patterns-tab')
-            if not re.search(r'16[.,  ]?000', pg2.inner_text('#heroTotal')): bad.append(lg + ':hero-total')
+            if not re.search(r'16[.,  ]?050', pg2.inner_text('#heroTotal')): bad.append(lg + ':hero-total')
             if not all(ch in tabs_txt for ch in ['200', '300', '400', '1,000']) and '1.000' not in tabs_txt and '1 000' not in tabs_txt and '1,000' not in tabs_txt:
                 pass
         check('10 UI languages: tab labels & hero total localized · 0 undefined / NaN', not bad, bad[:8])
@@ -412,7 +412,7 @@ def main():
         pg3.wait_for_selector('#prList .card', timeout=30000)
         pg3.wait_for_timeout(500)
         pg3.evaluate('() => new Promise(res => window.MalPopES.ensureAllExt(() => res()))')
-        pg3.wait_for_function('window.MalPopES.gsIndex().length === 16000', timeout=60000)
+        pg3.wait_for_function('window.MalPopES.gsIndex().length === 16050', timeout=60000)
         pg3.wait_for_timeout(400)
         pg3.evaluate('window.scrollTo(0, 0)')
         pg3.wait_for_timeout(200)
@@ -423,10 +423,10 @@ def main():
         browser.close()
 
     passed = sum(1 for _, ok, _ in results if ok); total = len(results)
-    print('\n==== MalPop Spanish v2.0 (16,000) %s QA: %d/%d PASS ====' % (args.target.upper(), passed, total))
+    print('\n==== MalPop Spanish v2.0 (16,050) %s QA: %d/%d PASS ====' % (args.target.upper(), passed, total))
     rp = args.report or os.path.join(OUTDIR, 'report_16000_%s.txt' % args.target)
     with open(rp, 'w', encoding='utf-8') as fh:
-        fh.write('MalPop Spanish v2.0 (16,000) %s QA · %d/%d PASS\n' % (args.target.upper(), passed, total))
+        fh.write('MalPop Spanish v2.0 (16,050) %s QA · %d/%d PASS\n' % (args.target.upper(), passed, total))
         for n, ok, det in results:
             fh.write(('PASS ' if ok else 'FAIL ') + n + ((' — ' + det) if det else '') + '\n')
     print('report →', rp)

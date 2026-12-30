@@ -6,9 +6,11 @@ Pure static site (no build step, no external requests, no CDN). 100% original co
 > **v2.2 (2026-12-30) — 🔊 core-200 native MP3 (+200 → 342 clips):** Survival **+100** (the first 100 remaining SAMPLE (free) phrases in list order: base 7 situations × 02–05 = 28 (`sv-airport-02` … `sv-emergency-05`) + ext 72 (`svx-…-001..005` of the 7 base situations · `svx-immigration/taxi/phone/cafe/bank/tour/car/lost/rent-002..005` · `svx-night-002`) — all SAMPLE tier) + Patterns **+100** (round-robin from #03 across the 4 levels, stopping at 100 clips: beginner `pt-b-03..18` (@#18 ex1) · travel `pt-t-03..17` · daily `pt-d-03..17` · polite `px-p-003..017`; 6 slots already mapped via shared keys skipped → 61 patterns · 100 new clips). `audio/sample/` 142 → **342 files** · `SAMPLE_AUDIO_MAP` 142 → **342 keys** · same pipeline (24 kHz mono 48 kbps · loudnorm −16 LUFS · Aoede) · `qa/verify_core200.py` 37/37 LOCAL & LIVE.
 > **v2.1 (2026-12-30) — 🔊 free-sample native MP3:** 142 first-exposure SAMPLE keys (142 files · `audio/sample/*.mp3` · 24 kHz mono 48 kbps · loudnorm −16 LUFS · voice Aoede) now play MP3-first with `playbackRate` 1.0x / 0.8x / 0.75x (🔁 3x loop = 1.0 → 0.8 → 1.0) and fall back to the smart-voice `speechSynthesis` picker (`pickVoice` / `voiceQuality` / `applyVoice` / `ttsNoVoice`) when a clip is not in the map or `play()` fails.
 
+> **v2.4 (2026-12-30) — 🌡️ Vibe Slider 50 → 100 (+150 new lines) + +150 AI MP3 on Backblaze B2:** `data-vibe-2.js` (+50 trios · 10 new categories × 5: family · work · health · hotel · study · bank · neighbor · delivery · invitation · online · 20 SAMPLE / 80 PRO · 300 lines · 4-language scene/meaning) loaded right after `data-vibe.js` and merged into `D.vibe` at boot → Vibe 100 · tab 「Vibe & Rizz (300)」 · total 16,050 · `B2_AUDIO_MAP` 1,570 → 1,720 (`vb-051-cas` … `vb-100-for` · es-ES-ElviraNeural · 24 kHz mono 48 kbps · loudnorm −16 LUFS) · `audio/b2_map.json` 1,720 keys.
+
 > **v2.3 (2026-12-30) — 💘 Love & Rizz +70 AI MP3 on Backblaze B2:** 70 of the Rizz extension lines (`rzx-crush-02` … `rzx-date-10` — crush 21 · flirt 20 · confess 20 · date 9 · es-ES-ElviraNeural · 24 kHz mono 48 kbps · loudnorm −16 LUFS) → B2 `spanish/audio/b2/<id>.mp3` · `B2_AUDIO_MAP` 1,500 → **1,570** · home 「💘 Love & Rizz · 200」 quick-open CTA · Rizz lines 200 unchanged (30 base + 170 ext).
 
-## What's inside — 16,000 searchable items · 12 tabs · 10 UI languages
+## What's inside — 16,050 searchable items · 12 tabs · 10 UI languages
 
 | # | Tab | Items | Notes |
 |---|-----|-------|-------|
@@ -18,14 +20,14 @@ Pure static site (no build step, no external requests, no CDN). 100% original co
 | 4 | 🧳 Travel Survival | **2,000** | 7 base categories + 4 new (🛂 immigration · 🚕 taxi · ☕ café & bar · 📱 phone) + **10 new × 100** (🏦 bank · 🗺️ tours · 🚗 car rental · 🚓 lost & police · 🏠 apartment · 🍸 nightlife · 📦 post · 🎟️ tickets · 💇 salon · 🏋️ gym) → **+1,000 phrases** via lazy `data-survival-ext2.js` (1,000 → 2,000; 105 SAMPLE / 1,655 PRO ext) · **+1,000 (16k): 10 new × 100** (🏖️ beach · 🛵 delivery · 🐾 pet · 🎬 cinema · 🧺 laundry · 🏫 school · 🏘️ neighbour · 🌦️ weather · 🏟️ stadium · 👨‍👩‍👧 family) via lazy `data-survival-ext3.js` (2,000 → 3,000; 31 situations; 155 SAMPLE / 2,605 PRO ext) · 10-language meanings & tips<br>+ one-tap **`tel:` 112 (Spain & Europe) · 911 (Mexico) · 091 (Spain police)**<br>+ **9:16 emergency wallpaper generator** (canvas 1080×1920 PNG, dietary phrases, hotel address, `📤 Share`)<br>+ validated Klook affiliate link `https://saleinfo.co.kr/rO5HgH` (`rel="sponsored"`) |
 | 5 | 🌎 Spain vs Mexico / LatAm | **400** | palabra 153 · frase 98 · gramática 83 · jerga 66 (base 100 + **+300** via lazy `data-dialects-ext.js`) · 10-language scene/meaning/note |
 | 6 | 📚 Textbook vs Real | **300** | base 60 + **+240 cards** via lazy `data-textbook-ext.js` · 10-language meaning/note/scene |
-| 7 | 🌡️ Vibe Slider **50** + 💘 Love & Rizz **200** + Vibe Lab Quiz | **250** | base 50 vibe trios + 30 rizz + **+170 rizz lines** (crush · flirt · confess · date) via lazy `data-rizz-ext.js` · **+70 B2 MP3** (`rzx-crush-02` … `rzx-date-10`) · 10-language meanings/tips · 5-question Vibe Lab · home 「💘 Love & Rizz · 200」 quick-open CTA |
+| 7 | 🌡️ Vibe Slider **100** + 💘 Love & Rizz **200** + Vibe Lab Quiz | **300** | 100 vibe trios (50 base + **+50 new** 2026-12-30 `data-vibe-2.js` · 10 new categories · 20 SAMPLE / 80 PRO · **+150 B2 MP3**) + 30 rizz + **+170 rizz lines** (crush · flirt · confess · date) via lazy `data-rizz-ext.js` · **+70 B2 MP3** (`rzx-crush-02` … `rzx-date-10`) · 10-language meanings/tips · 5-question Vibe Lab · home 「💘 Love & Rizz · 200」 quick-open CTA |
 | 8 | 🔗 Glue Words | **200** | base 100 (conector · adverbio · muletilla · tú ↔ usted pair) + **+100** (conector · adverbio · muletilla · 🧩 set phrases) via lazy `data-glue-ext.js` · plain one-line meaning + real example · 10-language |
 | 9 | 💼 Business Spanish | **200** | 5 categories (email · meetings · schedule · negotiation · titles) · lazy `data-business-200.js` · 10-language meaning & tip · 25 SAMPLE / 175 PRO |
 | 10 | 😂 Humor & Hidden Meaning | **300** | 6 categories (soft no · understatement · irony · banter · idioms · social life) · lazy `data-humor-300.js` · surface meaning, real meaning & vibe note in 10 languages · 10 SAMPLE / 290 PRO |
 | 11 | 🔁 Review Notebook | — | SRS ladder 1 · 3 · 7 · 14 days (box 0–3), auto-adds quiz/lab misses, manual 🔁 on any card |
 | 12 | 🎮 5-Level Quiz | 5 × 8 Q | LV1 Sounds & Stress · LV2 Ordering & Paying · LV3 Travel & Directions · LV4 Spain vs LatAm · LV5 Textbook vs Real · best score saved |
 
-Global tools: **🔍 instant search over all 16,000 items** (60 shown, grouped, with 🔊 / 🐢 / "Open tab ›") with **🎙️ Pro voice search** (follows the UI language) ·
+Global tools: **🔍 instant search over all 16,050 items** (60 shown, grouped, with 🔊 / 🐢 / "Open tab ›") with **🎙️ Pro voice search** (follows the UI language) ·
 **🔥 Today's 3-Min Course** (streak · 🧊 weekly freeze · 3 steps · 7-day flame calendar) · **🎧 Hands-free continuous listening** (Spanish 1.0x → meaning → Spanish 0.8x → next; 3-line preview, Pro unlimited) ·
 **👑 Pro modal** ($6.99/mo · $49.99/yr −40% · $24.99 lifetime · QA unlock link) · ⭐ saved lists · 🔖 bookmarks.
 
@@ -38,7 +40,7 @@ Top bar links back: **← MalPop → https://malpop.com/**. `translate="no"` · 
 ```
 index.html                 markup (12 tabs · 10 languages · emergency bar · wallpaper · modals · HF bar)
 styles.css                 design system (+ Spanish overrides: tab grid, 5×2 langs, 3 emergency buttons, hero-total)
-app.js                     vanilla JS app (tabs, lazy ext loader, search 16,000, TTS, SRS, quiz, lab, hands-free, wallpaper, business, humor, pro) — v2.2: SAMPLE_AUDIO_MAP (342 keys → audio/sample/*.mp3) · sampleAudioPlay / stopSampleAudio / speakTTS: MP3-first + playbackRate + smart-voice Web Speech fallback
+app.js                     vanilla JS app (tabs, lazy ext loader, search 16,050, TTS, SRS, quiz, lab, hands-free, wallpaper, business, humor, pro) — v2.2: SAMPLE_AUDIO_MAP (342 keys → audio/sample/*.mp3) · sampleAudioPlay / stopSampleAudio / speakTTS: MP3-first + playbackRate + smart-voice Web Speech fallback
 audio/sample/*.mp3        🔊 v2.2 free-sample native MP3 — 342 files (342 keys · 342 unique files) · 3,243.7 KB · 522.5 s · 0.32–5.09 s · 24 kHz mono 48 kbps · loudnorm −16 LUFS / TP −1.5 / LRA 11 · 20/60 ms trim · voice Aoede (es). v2.1 142 (Sounds 13 · Vocab 61 · Survival 21 · Patterns 14 · Vibe 6 · Rizz 7 · Regional 8 · Textbook 4 · Glue 10) + **v2.2 core-200 (+200): Survival 100 (sv-airport-02…svx-night-002 · 28 base + 72 ext) · Patterns 100 (beginner pt-b-03..18 · travel pt-t-03..17 · daily pt-d-03..17 · polite px-p-003..017 → 61 patterns · 100 example clips; 6 already-mapped shared-key slots skipped)** · Survival 121 · Patterns 114 · other 107
 i18n.js                    UI dictionaries for 10 languages (v2.0: Business/Humor tabs, counts, heroTotal)
 data-pron.js               50 sound / alphabet / stress cards
@@ -61,17 +63,18 @@ data-dialects-ext.js       +300 comparisons — lazy
 data-textbook.js           60 textbook vs real cards
 data-textbook-ext.js       +240 cards — lazy
 data-vibe.js               50 politeness trios (150 lines)
+data-vibe-2.js           +50 politeness trios (→ 100 · 300 lines · 10 new categories · eager with data-vibe.js · 2026-12-30)
 data-rizz.js               30 love & rizz lines
 data-rizz-ext.js           +170 rizz lines — lazy
 data-connectors-100.js     100 glue words — lazy on first Glue tab / search / hands-free
 data-glue-ext.js           +100 glue words — lazy after the base 100
 data-business-200.js       200 Business Spanish lines — lazy
 data-humor-300.js          300 Humor & Hidden Meaning lines — lazy
-assets/                    mascot & logo WebP, apple-touch-icon, favicon 32/64, icon 192/512/maskable, og-card.png (1200×630 · v2.0 · 16,000)
+assets/                    mascot & logo WebP, apple-touch-icon, favicon 32/64, icon 192/512/maskable, og-card.png (1200×630 · v2.0 · 16,050)
 privacy.html               privacy policy (10 languages)
 manifest.json · capacitor.config.json · package.json · robots.txt · sitemap.xml · CNAME (es.malpop.com) · .nojekyll
-qa/verify_16000.py         local + live Playwright QA for 16,000 (47 checks) · qa/out/report_16000_*.txt + screenshots
-qa/verify_core200.py       +200 core MP3 QA (37 checks · local / --live) — 342 MP3 HTTP 200 · sv-airport-02 / svx-immigration-002 / sv-shop-02 · pt-b-03 ex1/ex2 · pt-t-03 · pt-d-03 · px-p-003 · shared-key slots · PRO pt-b-11 lock→unlock · 16,000 counts · 1280 + 390/360/320 overflow 0
+qa/verify_16000.py         local + live Playwright QA for 16,050 (47 checks) · qa/out/report_16000_*.txt + screenshots
+qa/verify_core200.py       +200 core MP3 QA (37 checks · local / --live) — 342 MP3 HTTP 200 · sv-airport-02 / svx-immigration-002 / sv-shop-02 · pt-b-03 ex1/ex2 · pt-t-03 · pt-d-03 · px-p-003 · shared-key slots · PRO pt-b-11 lock→unlock · 16,050 counts · 1280 + 390/360/320 overflow 0
 qa/verify_13000.py         archived 13,000 QA
 qa/verify_smart_voice.py   smart voice picker QA (20 local / 22 live) — clicks a [data-speak] outside the MP3 map so the TTS fallback layer is exercised
 qa/verify_v2.py            archived 11,000 QA (42 checks)
@@ -87,13 +90,16 @@ python3 qa/verify_smart_voice.py             # smart voice picker (TTS fallback 
 python3 qa/verify_smart_voice.py --live      # 22/22 live
 python3 qa/verify_core200.py                 # +200 core MP3 QA · 37/37 local
 python3 qa/verify_core200.py --live          # 37/37 live
+python3 qa/verify_vibe100.py                 # 🌡️ Vibe 100 (data-vibe.js + data-vibe-2.js) + B2 +150 Vibe MP3 QA · local
+python3 qa/verify_vibe100.py --play          # + real <audio> B2 playback (vb-052 1.0x / 0.8x)
+python3 qa/verify_vibe100.py --live --play --b2   # LIVE QA on https://es.malpop.com/ (app.js?v=20261230vibe100 · 1,720 objects)
 ```
-- 🔊 Core-200 native MP3 (v2.2 · 2026-12-30): **+200 new files → 342 total** in `audio/sample/` (200 new = 2,077,008 B · 328.0 s · 0.62–3.33 s) · integrity `bad=0` (decode 0 · silence/clipping 0 · 24 kHz mono 48 kbps 100% · peak −6.5…−0.8 dBFS · rms −21.1…−15.4 dBFS) · ASR (faster-whisper small, es) median **1.000** · mean **0.994** · **200/200 ≥ 0.75** (lowest 0.75 pt-b-04-ex2 "Tengo 20 euros." → number-format artifact · 0.83 pt-b-04-ex1 "¡Thingo Ambre!" ASR mishearing) · legacy 142 entries byte-identical · guest Pro lock unchanged · all 16,000 search-index items unchanged · `verify_vip.py` 15/15 LOCAL & LIVE
-- 🔊 Free-sample native MP3 (v2.1 · 2026-12-30): **142 files** in `audio/sample/` · integrity decode 0 errors · silence/clipping 0 · 24 kHz mono 48 kbps 100% · ASR (faster-whisper small, es) median 1.000 · mean 0.972 · 135/142 ≥ 0.75 (7 low sims are single-word / homophone artifacts — asiento↔haciendo, hoy→"oi", ¡Va!→"Bah", este…→"Este.", ya→"Ya.", flexionar→"Flexionar.", ser→"Sed" — re-checked with the base model) · Pro gating unchanged · all 16,000 search-index items unchanged
-Checked: counts (50/7,000/4,300/3,000/400/300/50/200/200/200/300 = 16,000) · search index 16,000 · 0 duplicate ids / Spanish words / examples ·
+- 🔊 Core-200 native MP3 (v2.2 · 2026-12-30): **+200 new files → 342 total** in `audio/sample/` (200 new = 2,077,008 B · 328.0 s · 0.62–3.33 s) · integrity `bad=0` (decode 0 · silence/clipping 0 · 24 kHz mono 48 kbps 100% · peak −6.5…−0.8 dBFS · rms −21.1…−15.4 dBFS) · ASR (faster-whisper small, es) median **1.000** · mean **0.994** · **200/200 ≥ 0.75** (lowest 0.75 pt-b-04-ex2 "Tengo 20 euros." → number-format artifact · 0.83 pt-b-04-ex1 "¡Thingo Ambre!" ASR mishearing) · legacy 142 entries byte-identical · guest Pro lock unchanged · all 16,050 search-index items unchanged · `verify_vip.py` 15/15 LOCAL & LIVE
+- 🔊 Free-sample native MP3 (v2.1 · 2026-12-30): **142 files** in `audio/sample/` · integrity decode 0 errors · silence/clipping 0 · 24 kHz mono 48 kbps 100% · ASR (faster-whisper small, es) median 1.000 · mean 0.972 · 135/142 ≥ 0.75 (7 low sims are single-word / homophone artifacts — asiento↔haciendo, hoy→"oi", ¡Va!→"Bah", este…→"Este.", ya→"Ya.", flexionar→"Flexionar.", ser→"Sed" — re-checked with the base model) · Pro gating unchanged · all 16,050 search-index items unchanged
+Checked: counts (50/7,000/4,300/3,000/400/300/100/200/200/200/300 = 16,050) · search index 16,050 · 0 duplicate ids / Spanish words / examples ·
 10-language completeness on every v2.0 extension card (and 4-language on v1 base cards) · 12 tabs × 10 UI languages (0 `undefined`, 0 unfilled placeholders) ·
 console/page errors 0 · failed requests 0 · broken images 0 · horizontal overflow 0 (1280×900 and 390×844) ·
-lazy packs load on tab open (no ext script at first paint) · global search 16,000 + live search · Japanese UI shows Japanese meanings ·
+lazy packs load on tab open (no ext script at first paint) · global search 16,050 + live search · Japanese UI shows Japanese meanings ·
 emergency `tel:` links · wallpaper canvas · Klook link · Pro modal · 0 banned "free/무료/gratis" wording.
 
 ## Deploy

@@ -13,7 +13,7 @@ Checks (local server by default · --live runs the same checks against https://e
          travel pt-t-03 ex1 → pt-t-03-ex1.mp3 · pt-t-09 ex2 → vc-viaje-01-ex.mp3 (shared legacy key)
          daily pt-d-03 ex1 → pt-d-03-ex1.mp3 · polite px-p-003 ex1 → px-p-003-ex1.mp3
          PRO pt-b-11 locked for guest → unlocked with Pro record (malpop_es_pro_v1='1') → pt-b-11-ex1.mp3
-  D. Preserved: search index 16,000 · counts (vocab 7,000 · patterns 4,300 · survival 3,000 …) · guest Pro lock
+  D. Preserved: search index 16,050 · counts (vocab 7,000 · patterns 4,300 · survival 3,000 …) · guest Pro lock
   E. Desktop 1280 + mobile 390/360/320: no horizontal overflow · .actions buttons never clip · console/page errors 0
 
 Usage: python3 qa/verify_core200.py [--live] [--report qa/out/report_core200.txt]
@@ -326,14 +326,14 @@ def main():
 
         # Preserved counts (Pro record on → full data)
         pg.evaluate("() => new Promise(res => MalPopES.ensureAllExt(() => res()))")
-        pg.wait_for_function("() => MalPopES.gsIndex().length === 16000", timeout=60000)
+        pg.wait_for_function("() => MalPopES.gsIndex().length === 16050", timeout=60000)
         pg.wait_for_timeout(300)
         cnt = pg.evaluate("""() => ({ idx: MalPopES.gsIndex().length, counts: MalPopES.counts(), totals: MalPopES.totals(),
             pat: MalPopES.patternsData().items.length, sv: MalPopES.survivalData().items.length,
             patS: MalPopES.patternsData().items.filter(x => x.tier === 'sample').length,
             svS: MalPopES.survivalData().items.filter(x => x.tier === 'sample').length })""")
-        okc = cnt['idx'] == 16000 and cnt['counts'] == {'pr': 50, 'voc': 7000, 'pat': 4300, 'surv': 3000, 'dial': 400, 'tb': 300, 'vb': 50, 'rz': 200, 'glue': 200, 'biz': 200, 'hum': 300} and cnt['totals']['total'] == 16000 and cnt['pat'] == 4300 and cnt['sv'] == 3000 and cnt['patS'] == 60 and cnt['svS'] == 190
-        check(tag + ' 보존: search index 16,000 · Vocab 7,000 · Patterns 4,300 (60 SAMPLE) · Survival 3,000 (190 SAMPLE) · totals 16,000', okc, cnt)
+        okc = cnt['idx'] == 16050 and cnt['counts'] == {'pr': 50, 'voc': 7000, 'pat': 4300, 'surv': 3000, 'dial': 400, 'tb': 300, 'vb': 100, 'rz': 200, 'glue': 200, 'biz': 200, 'hum': 300} and cnt['totals']['total'] == 16050 and cnt['pat'] == 4300 and cnt['sv'] == 3000 and cnt['patS'] == 60 and cnt['svS'] == 190
+        check(tag + ' 보존: search index 16,050 · Vocab 7,000 · Patterns 4,300 (60 SAMPLE) · Survival 3,000 (190 SAMPLE) · totals 16,050', okc, cnt)
 
         # Desktop layout
         pg.click('#patPills [data-pat-level="all"]'); pg.wait_for_timeout(300)
