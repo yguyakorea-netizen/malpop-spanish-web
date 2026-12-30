@@ -3,7 +3,8 @@
 🇪🇸 Spain + 🇲🇽 Mexico / Latin America. **Speak real Spanish, one pop at a time.**
 Pure static site (no build step, no external requests, no CDN). 100% original content.
 
-> **v2.1 (2026-12-30) — 🔊 free-sample native MP3:** 144 first-exposure SAMPLE keys (142 files · `audio/sample/*.mp3` · 24 kHz mono 48 kbps · loudnorm −16 LUFS · voice Aoede) now play MP3-first with `playbackRate` 1.0x / 0.8x / 0.75x (🔁 3x loop = 1.0 → 0.8 → 1.0) and fall back to the smart-voice `speechSynthesis` picker (`pickVoice` / `voiceQuality` / `applyVoice` / `ttsNoVoice`) when a clip is not in the map or `play()` fails.
+> **v2.2 (2026-12-30) — 🔊 core-200 native MP3 (+200 → 342 clips):** Survival **+100** (every remaining SAMPLE phrase at the front of the list: `sv-airport-02` … `svx-night-002`, base 28 + ext 72) + Patterns **+100** (round-robin from #03 across the 4 levels: beginner `pt-b-03..17` · travel `pt-t-03..17` · daily `pt-d-03..17` · polite `px-p-003..016`; slots already mapped via shared legacy keys skipped → 61 patterns · 100 new clips). `audio/sample/` 142 → **342 files** · `SAMPLE_AUDIO_MAP` 142 → **342 keys** · same pipeline (24 kHz mono 48 kbps · loudnorm −16 LUFS · Aoede) · `qa/verify_core200.py` 37/37 LOCAL & LIVE.
+> **v2.1 (2026-12-30) — 🔊 free-sample native MP3:** 142 first-exposure SAMPLE keys (142 files · `audio/sample/*.mp3` · 24 kHz mono 48 kbps · loudnorm −16 LUFS · voice Aoede) now play MP3-first with `playbackRate` 1.0x / 0.8x / 0.75x (🔁 3x loop = 1.0 → 0.8 → 1.0) and fall back to the smart-voice `speechSynthesis` picker (`pickVoice` / `voiceQuality` / `applyVoice` / `ttsNoVoice`) when a clip is not in the map or `play()` fails.
 
 ## What's inside — 16,000 searchable items · 12 tabs · 10 UI languages
 
@@ -35,8 +36,8 @@ Top bar links back: **← MalPop → https://malpop.com/**. `translate="no"` · 
 ```
 index.html                 markup (12 tabs · 10 languages · emergency bar · wallpaper · modals · HF bar)
 styles.css                 design system (+ Spanish overrides: tab grid, 5×2 langs, 3 emergency buttons, hero-total)
-app.js                     vanilla JS app (tabs, lazy ext loader, search 16,000, TTS, SRS, quiz, lab, hands-free, wallpaper, business, humor, pro) — v2.1: SAMPLE_AUDIO_MAP (142 keys → audio/sample/*.mp3) · sampleAudioPlay / stopSampleAudio / speakTTS: MP3-first + playbackRate + smart-voice Web Speech fallback
-audio/sample/*.mp3        🔊 v2.1 free-sample native MP3 — 142 files (144 keys · 2 shared: casa · pero) · 1,215.3 KB · 194.5 s · 0.32–5.09 s · 24 kHz mono 48 kbps · loudnorm −16 LUFS / TP −1.5 / LRA 11 · 20/60 ms trim · voice Aoede (es). Sounds 13 · Vocab 61 (51 categories × word + 10 base examples) · Survival 21 (21 situations) · Patterns 14 (beginner/travel/daily/polite × 2 patterns) · Vibe 6 (vb-001 · vb-006 × 3 temperatures) · Rizz 7 (7 groups) · Regional 8 (4 categories × Spain + LatAm) · Textbook 4 (tb-01 · tb-02 × textbook + real) · Glue 10 (5 categories × word + example)
+app.js                     vanilla JS app (tabs, lazy ext loader, search 16,000, TTS, SRS, quiz, lab, hands-free, wallpaper, business, humor, pro) — v2.2: SAMPLE_AUDIO_MAP (342 keys → audio/sample/*.mp3) · sampleAudioPlay / stopSampleAudio / speakTTS: MP3-first + playbackRate + smart-voice Web Speech fallback
+audio/sample/*.mp3        🔊 v2.2 free-sample native MP3 — 342 files (342 keys · 342 unique files) · 3,243.7 KB · 522.5 s · 0.32–5.09 s · 24 kHz mono 48 kbps · loudnorm −16 LUFS / TP −1.5 / LRA 11 · 20/60 ms trim · voice Aoede (es). v2.1 142 (Sounds 13 · Vocab 61 · Survival 21 · Patterns 14 · Vibe 6 · Rizz 7 · Regional 8 · Textbook 4 · Glue 10) + **v2.2 core-200 (+200): Survival 100 (sv-airport-02…svx-night-002 · 28 base + 72 ext) · Patterns 100 (beginner pt-b-03..17 · travel pt-t-03..17 · daily pt-d-03..17 · polite px-p-003..016 → 61 patterns · 100 example clips)** · Survival 121 · Patterns 114 · other 107
 i18n.js                    UI dictionaries for 10 languages (v2.0: Business/Humor tabs, counts, heroTotal)
 data-pron.js               50 sound / alphabet / stress cards
 data-vocab.js              500 base words (10 × 50)
@@ -68,6 +69,7 @@ assets/                    mascot & logo WebP, apple-touch-icon, favicon 32/64, 
 privacy.html               privacy policy (10 languages)
 manifest.json · capacitor.config.json · package.json · robots.txt · sitemap.xml · CNAME (es.malpop.com) · .nojekyll
 qa/verify_16000.py         local + live Playwright QA for 16,000 (47 checks) · qa/out/report_16000_*.txt + screenshots
+qa/verify_core200.py       +200 core MP3 QA (37 checks · local / --live) — 342 MP3 HTTP 200 · sv-airport-02 / svx-immigration-002 / sv-shop-02 · pt-b-03 ex1/ex2 · pt-t-03 · pt-d-03 · px-p-003 · shared-key slots · PRO pt-b-11 lock→unlock · 16,000 counts · 1280 + 390/360/320 overflow 0
 qa/verify_13000.py         archived 13,000 QA
 qa/verify_smart_voice.py   smart voice picker QA (20 local / 22 live) — clicks a [data-speak] outside the MP3 map so the TTS fallback layer is exercised
 qa/verify_v2.py            archived 11,000 QA (42 checks)
@@ -80,8 +82,11 @@ python3 qa/verify_16000.py --target local    # writes qa/out/report_16000_local.
 python3 qa/verify_16000.py --target live     # live https://es.malpop.com/ · qa/out/report_16000_live.txt + downloads/malpop-es-16k-live-2026-12-30.png
 python3 qa/verify_smart_voice.py             # smart voice picker (TTS fallback path) · 20/20 local
 python3 qa/verify_smart_voice.py --live      # 22/22 live
+python3 qa/verify_core200.py                 # +200 core MP3 QA · 37/37 local
+python3 qa/verify_core200.py --live          # 37/37 live
 ```
-- 🔊 Free-sample native MP3 (v2.1 · 2026-12-30): **142 files / 144 keys** in `audio/sample/` · integrity decode 0 errors · silence/clipping 0 · 24 kHz mono 48 kbps 100% · ASR (faster-whisper small, es) median 1.000 · mean 0.972 · 135/142 ≥ 0.75 (7 low sims are single-word / homophone artifacts — asiento↔haciendo, hoy→"oi", ¡Va!→"Bah", este…→"Este.", ya→"Ya.", flexionar→"Flexionar.", ser→"Sed" — re-checked with the base model) · Pro gating unchanged · all 16,000 search-index items unchanged
+- 🔊 Core-200 native MP3 (v2.2 · 2026-12-30): **+200 new files → 342 total** in `audio/sample/` (200 new = 2,077,008 B · 328.0 s · 0.62–3.33 s) · integrity `bad=0` (decode 0 · silence/clipping 0 · 24 kHz mono 48 kbps 100% · peak −6.5…−0.8 dBFS · rms −21.1…−15.4 dBFS) · ASR (faster-whisper small, es) median **1.000** · mean **0.994** · **200/200 ≥ 0.75** (lowest 0.75 pt-b-04-ex2 "Tengo 20 euros." → number-format artifact · 0.83 pt-b-04-ex1 "¡Thingo Ambre!" ASR mishearing) · legacy 142 entries byte-identical · guest Pro lock unchanged · all 16,000 search-index items unchanged · `verify_vip.py` 15/15 LOCAL & LIVE
+- 🔊 Free-sample native MP3 (v2.1 · 2026-12-30): **142 files** in `audio/sample/` · integrity decode 0 errors · silence/clipping 0 · 24 kHz mono 48 kbps 100% · ASR (faster-whisper small, es) median 1.000 · mean 0.972 · 135/142 ≥ 0.75 (7 low sims are single-word / homophone artifacts — asiento↔haciendo, hoy→"oi", ¡Va!→"Bah", este…→"Este.", ya→"Ya.", flexionar→"Flexionar.", ser→"Sed" — re-checked with the base model) · Pro gating unchanged · all 16,000 search-index items unchanged
 Checked: counts (50/7,000/4,300/3,000/400/300/50/200/200/200/300 = 16,000) · search index 16,000 · 0 duplicate ids / Spanish words / examples ·
 10-language completeness on every v2.0 extension card (and 4-language on v1 base cards) · 12 tabs × 10 UI languages (0 `undefined`, 0 unfilled placeholders) ·
 console/page errors 0 · failed requests 0 · broken images 0 · horizontal overflow 0 (1280×900 and 390×844) ·
