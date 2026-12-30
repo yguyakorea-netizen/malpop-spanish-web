@@ -3114,7 +3114,7 @@
     else if (k === 'dialects') { if (state.tab === 'dialects') renderDialects(); }
     else if (k === 'glue') { if (state.tab === 'connectors') renderGlue(); }
     else if (k === 'textbook') { if (state.tab === 'textbook') renderTextbook(); }
-    else if (k === 'rizz') { renderRizz(); }
+    else if (k === 'rizz') { renderRizz(); if (state.vibeMode === 'rizz') setVibeMode('rizz'); }
     else if (k === 'business') { if (state.tab === 'business') renderBusiness(); }
     else if (k === 'humor') { if (state.tab === 'humor') renderHumor(); }
     if (!$('#gSearchModal').hidden) renderSearchResults();
