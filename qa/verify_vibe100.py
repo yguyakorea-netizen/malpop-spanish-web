@@ -32,7 +32,7 @@ CLIPS = json.load(open(os.path.join(WORK, 'vibe_clips.json'), encoding='utf-8'))
 CNAME = open(os.path.join(ROOT, 'CNAME')).read().strip() if os.path.exists(os.path.join(ROOT, 'CNAME')) else ''
 SITE = 'tl' if 'tl.malpop' in CNAME or 'tagalog' in CNAME else ('vi' if 'vi.malpop' in CNAME or 'vietnamese' in CNAME else 'es')
 LIVE = {'tl': 'https://tl.malpop.com/', 'vi': 'https://vi.malpop.com/', 'es': 'https://es.malpop.com/'}[SITE]
-VER = 'app.js?v=20261231b2pro3720'
+VER = 'app.js?v=20261231polish4'
 
 CFG = {
     'tl': dict(sets=100, lines=300, cats=20, b2=3720, b2old=3570, newn=150, mp3=502, sample=367,
@@ -235,13 +235,13 @@ def static_checks():
 
     # ── index.html / old '50' labels ──
     old_hits = [s for s in ('>🌡️ Slider · 50<', 'id="vibeCount">50<', 'Vibe (50)', 'Vibe Slider — 50', '50 temperature trios', '50 politeness trios', '50 vibe trios', '50 vibe ·') if s in idx]
-    check('index.html · old Vibe "50" labels gone · app.js?v=20261231b2pro3720', not old_hits and idx.count(VER) == 1, old_hits)
+    check('index.html · old Vibe "50" labels gone · app.js?v=20261231polish4', not old_hits and idx.count(VER) == 1, old_hits)
     if SITE == 'tl':
         check('index.html · data-vibe-2.js script tag · tab 100 · 100 vibe trios · 16,120 meta', 'data-vibe-2.js' in idx and 'Vibe (100)' in idx and '100 Vibe Slider trios' in idx and '16,120' in idx)
     elif SITE == 'es':
         check('index.html · data-vibe-2.js script tag · 100 trios · 16,050 meta', 'data-vibe-2.js' in idx and '100 Vibe Slider politeness trios' in idx and '16,050' in idx and 'Vibe &amp; Rizz (300)' in idx)
     else:
-        check('index.html · 100 vibe · Vibe (100) tab · app.js?v=20261231b2pro3720', 'Vibe (100)' in idx and '100 vibe' in idx)
+        check('index.html · 100 vibe · Vibe (100) tab · app.js?v=20261231polish4', 'Vibe (100)' in idx and '100 vibe' in idx)
     stale = [ln for ln in app.split('\n') if len(ln) < 400 and re.search(r'(VIBE SLIDER \(50\)|the 50 Vibe sets|data-vibe\.js \(50\) · data-rizz)', ln)]
     check('app.js · stale Vibe-50 comments gone', not stale, stale[:2])
     return app, b2

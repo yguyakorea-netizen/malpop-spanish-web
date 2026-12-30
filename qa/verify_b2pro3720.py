@@ -8,7 +8,7 @@ intercepted in the browser and aborted (counted, not fetched), so a QA run costs
 A. repo  : audio/sample still exactly 342 MP3 (0 new repo MP3 · no audio/b2/) · SAMPLE_AUDIO_MAP 342 keys ·
            B2_AUDIO_MAP 3,720 keys / 3,720 unique ids / 0 overlap with the sample map · 2,720 prior ids kept ·
            audio/b2_map.json 3,720-key mirror (+ wave3 + wave4 blocks) · legacy / wave-1 / wave-2 / wave-3 keys intact ·
-           index.html app.js?v=20261231b2pro3720 + styles.css + id="vipPass" + privacy.html kept
+           index.html app.js?v=20261231polish4 + styles.css + id="vipPass" + privacy.html kept
 B. http  : all 342 repo-local sample MP3 → 200 (localhost)
 C. js    : sampleAudioFile() = repo-local first → B2 URL second → null (smart TTS) third
 D. ui    : guest Pro lock kept · Pro → wave-4 Survival svx-lost-067 (1.0x & 0.8x) + wave-3 svx-shop-060 + wave-2 svx-emergency-009
@@ -34,7 +34,7 @@ import urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
-VER = 'app.js?v=20261231b2pro3720'
+VER = 'app.js?v=20261231polish4'
 B2_BASE = 'https://f004.backblazeb2.com/file/malpop-audio/spanish/audio/b2/'
 PRO_KEY = 'malpop_es_pro_v1'
 PRO_VAL = '1'

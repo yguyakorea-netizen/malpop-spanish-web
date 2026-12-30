@@ -7,7 +7,7 @@ Checks
      tl: +70 new lines (rz-cute-11 … rz-classy-33 · all PRO · 34/33/33) · vi: +70 ext · es: 200 (ext +170)
      B2_AUDIO_MAP = 3,570 / 1,570 / 1,570 keys (old keys intact + 70 new Rizz keys → ids) · audio/b2_map.json mirror
      repo MP3 untouched (502 / 394 / 342 · 0 new MP3 in repo) · styles.css / privacy.html / vipPass sha unchanged
-     index.html: app.js?v=20261231b2pro3720 · data-rizz.js?v=rizz100 · #rizzCta + data-open-rizz · i18n rizzCtaSub/Aria ×10
+     index.html: app.js?v=20261231polish4 · data-rizz.js?v=rizz100 · #rizzCta + data-open-rizz · i18n rizzCtaSub/Aria ×10
   B. --b2: S3 ListObjectsV2 (Class C only): prefix objects == 3,570 / 1,570 / 1,570 · 70 new keys exist + size match
   C. Playwright (default LOCAL · B2 URLs intercepted + aborted → 0 Class B):
      home CTA「💘 Rizz · 100 / 200」visible · one tap → Vibe tab Rizz mode · rizzCount 100/200 · pills
@@ -32,7 +32,7 @@ CLIPS = json.load(open(os.path.join(WORK, 'clips.json'), encoding='utf-8'))['cli
 CNAME = open(os.path.join(ROOT, 'CNAME')).read().strip() if os.path.exists(os.path.join(ROOT, 'CNAME')) else ''
 SITE = 'tl' if 'tl.malpop' in CNAME or 'tagalog' in CNAME else ('vi' if 'vi.malpop' in CNAME or 'vietnamese' in CNAME else 'es')
 LIVE = {'tl': 'https://tl.malpop.com/', 'vi': 'https://vi.malpop.com/', 'es': 'https://es.malpop.com/'}[SITE]
-VER = 'app.js?v=20261231b2pro3720'
+VER = 'app.js?v=20261231polish4'
 
 CFG = {
     'tl': dict(total=100, groups={'cute': 34, 'smooth': 33, 'classy': 33}, groupsN=3, b2=3720, b2old=3500, mp3=502, sample=367,
@@ -199,7 +199,7 @@ def static_checks():
 
     # ── index.html / i18n ──
     idx = open(os.path.join(ROOT, 'index.html'), encoding='utf-8').read()
-    check('index.html · app.js?v=20261231b2pro3720 · data-rizz.js?v=rizz100 · #rizzCta data-open-rizz · style block',
+    check('index.html · app.js?v=20261231polish4 · data-rizz.js?v=rizz100 · #rizzCta data-open-rizz · style block',
           idx.count(VER) == 1 and 'data-rizz.js?v=rizz100' in idx and 'id="rizzCta"' in idx and 'data-open-rizz' in idx and '.rz-cta{' in idx)
     if SITE == 'es':
         i18n = open(os.path.join(ROOT, 'i18n.js'), encoding='utf-8').read()
