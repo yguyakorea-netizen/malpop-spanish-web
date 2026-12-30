@@ -8,7 +8,7 @@ intercepted in the browser and aborted (counted, not fetched), so a QA run costs
 A. repo  : audio/sample still exactly 342 MP3 (0 new repo MP3 · no audio/b2/) · SAMPLE_AUDIO_MAP 342 keys ·
            B2_AUDIO_MAP 2,720 keys / 2,720 unique ids / 0 overlap with the sample map · 1,720 prior ids kept ·
            audio/b2_map.json 2,720-key mirror (+ wave3 block) · legacy / wave-1 / wave-2 keys intact ·
-           index.html app.js?v=20261230b2pro2720 + styles.css + id="vipPass" + privacy.html kept
+           index.html app.js?v=20261231esfix + styles.css + id="vipPass" + privacy.html kept
 B. http  : all 342 repo-local sample MP3 → 200 (localhost)
 C. js    : sampleAudioFile() = repo-local first → B2 URL second → null (smart TTS) third
 D. ui    : guest Pro lock kept · Pro → wave-3 Survival svx-shop-060 (1.0x & 0.8x) + wave-2 svx-emergency-009 + wave-1 sv-airport-06
@@ -33,7 +33,7 @@ import urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
-VER = 'app.js?v=20261230b2pro2720'
+VER = 'app.js?v=20261231esfix'
 B2_BASE = 'https://f004.backblazeb2.com/file/malpop-audio/spanish/audio/b2/'
 PRO_KEY = 'malpop_es_pro_v1'
 PRO_VAL = '1'
@@ -131,7 +131,7 @@ def main():
     wave3_probe = {'¿Aceptas esta tarjeta?': 'svx-shop-060',
                    '¿Quién puedo llamar?': 'svx-lost-066',
                    '¿Me lo puede poner por escrito?': 'svx-bank-100',
-                   'A menudo me levanto temprano a las 6 p.m.': 'px-b-066-ex1',
+                   'A menudo me levanto temprano a las 6 de la tarde.': 'px-b-066-ex1',
                    'No creo que el informe incluya los últimos cambios.': 'px-p-276-ex1'}
     check('repo: 5 legacy keys intact · 5 wave-1 · 5 wave-2 · 5 wave-3 B2 keys point at spanish/audio/b2/<id>.mp3',
           all(mp.get(k) == v for k, v in legacy_probe.items())
