@@ -25,7 +25,7 @@ ROOT = os.path.dirname(HERE)
 OUTDIR = os.path.join(HERE, 'out')
 os.makedirs(OUTDIR, exist_ok=True)
 LIVE = 'https://es.malpop.com/'
-VER = 'app.js?v=20270101b2pro14720'
+VER = 'app.js?v=20270101b2pro15720'
 PRO_KEY = 'malpop_es_pro_v1'
 PRO_VAL = '1'
 
