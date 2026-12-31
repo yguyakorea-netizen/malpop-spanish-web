@@ -21,6 +21,7 @@ D. ui    : guest Pro lock kept · Pro → wave-16 Vocab PRO words via vocab sear
            + wave-3 svx-shop-060 + wave-2 svx-emergency-009 + wave-1 sv-airport-06 + local sv-airport-01 → Patterns wave-7 px2-b-099 ex1 + px3-p-072 ex1 via search →
            B2 URL · aborted B2 request falls back quietly
 E. layout: desktop 1280 + mobile 390/360 · no horizontal overflow · buttons inside cards · console/pageerror 0
+G. hermes: #hxBar · core 5 tabs + More ▾ (7 hidden · aria-expanded) · More opens humor (desktop) / dialects (mobile 390) · close returns to core
 F. kept  : 16,050 search · Vocab 7,000 · Patterns 4,300 (60 SAMPLE) · Survival 3,000 (190 SAMPLE) · Sounds 50
 
 Usage: python3 qa/verify_b2pro15720.py [--report qa/out/report_b2pro15720.txt]
@@ -580,6 +581,45 @@ def main():
         check('ui: page loads ' + VER + ' · MalPopES.b2AudioMap 15,720 keys · b2AudioBase spanish/',
               src == VER and pg.evaluate("() => Object.keys(MalPopES.b2AudioMap || {}).length") == 15720
               and pg.evaluate("() => (MalPopES.b2AudioBase || '').indexOf('/malpop-audio/spanish/') > 0"), src)
+
+        # ── hermes v1.0 regression (desktop): #hxBar · core 5 tabs + More ▾ (7 hidden) ──
+        hx0 = pg.evaluate("""() => {
+            const tabs = Array.from(document.querySelectorAll('#modeTabs .mode-tab'));
+            const vis = tabs.filter(t => t.offsetParent !== null).map(t => t.getAttribute('data-tab'));
+            const mb = document.getElementById('hxMoreBtn');
+            return {n: tabs.length, vis: vis, bar: !!document.getElementById('hxBar'),
+                    more: !!mb, moreVisible: !!(mb && mb.offsetParent !== null),
+                    expanded: mb ? mb.getAttribute('aria-expanded') : null};
+        }""")
+        check('hermes: #hxBar present · 12 mode tabs = core 5 visible (pron/vocab/patterns/survival/textbook) + 7 behind #hxMoreBtn (aria-expanded false)',
+              hx0['bar'] and hx0['n'] == 12 and hx0['more'] and hx0['moreVisible'] and hx0['expanded'] == 'false'
+              and sorted(hx0['vis']) == ['patterns', 'pron', 'survival', 'textbook', 'vocab'], hx0)
+        pg.click('#hxMoreBtn')
+        pg.wait_for_timeout(350)
+        hx1 = pg.evaluate("""() => {
+            const tabs = Array.from(document.querySelectorAll('#modeTabs .mode-tab'));
+            const vis = tabs.filter(t => t.offsetParent !== null).map(t => t.getAttribute('data-tab'));
+            const mb = document.getElementById('hxMoreBtn');
+            return {vis: vis, expanded: mb ? mb.getAttribute('aria-expanded') : null,
+                    open: document.getElementById('modeTabs').classList.contains('is-open')};
+        }""")
+        humVis = pg.locator('#modeTabs .mode-tab[data-tab="humor"]').first.is_visible()
+        if humVis:
+            pg.click('#modeTabs .mode-tab[data-tab="humor"]')
+            pg.wait_for_selector('#humList .hum-card', timeout=25000)
+        hx2 = pg.evaluate("() => ({tab: MalPopES.state.tab, cards: document.querySelectorAll('#humList .hum-card').length})")
+        check('hermes: #hxMoreBtn opens the More tabs → 12 visible (aria-expanded true · is-open) · humor tab click opens #humList cards',
+              hx1['expanded'] == 'true' and hx1['open'] and len(hx1['vis']) == 12 and humVis
+              and hx2['tab'] == 'humor' and hx2['cards'] > 0, {'after': hx1, 'open': hx2})
+        pg.click('#hxMoreBtn')
+        pg.wait_for_timeout(350)
+        hx3 = pg.evaluate("""() => {
+            const tabs = Array.from(document.querySelectorAll('#modeTabs .mode-tab'));
+            return {vis: tabs.filter(t => t.offsetParent !== null).length, tab: MalPopES.state.tab,
+                    expanded: document.getElementById('hxMoreBtn').getAttribute('aria-expanded')};
+        }""")
+        check('hermes: closing More collapses back to the core 5 tabs and returns to a core tab',
+              hx3['expanded'] == 'false' and hx3['vis'] == 5 and hx3['tab'] in ('pron', 'vocab', 'patterns', 'survival', 'textbook'), hx3)
 
         js = pg.evaluate("""() => ({
             b2: MalPopES.sampleAudioFile('¿Aceptas esta tarjeta?'),
@@ -1368,6 +1408,32 @@ def main():
             hook(m, e)
             m.goto(base, wait_until='networkidle')
             m.wait_for_selector('.mode-tab', timeout=25000)
+            if W == 390:
+                # ── hermes v1.0 regression (mobile 390): #hxBar · More ▾ opens the 7 non-core tabs · dialects reachable ──
+                hm0 = m.evaluate("""() => {
+                    const mb = document.getElementById('hxMoreBtn');
+                    return {bar: !!document.getElementById('hxBar'), more: !!mb,
+                            expanded: mb ? mb.getAttribute('aria-expanded') : null,
+                            vis: Array.from(document.querySelectorAll('#modeTabs .mode-tab')).filter(t => t.offsetParent !== null).length};
+                }""")
+                m.evaluate('window.scrollTo(0, 0)')
+                m.wait_for_timeout(300)
+                m.click('#hxMoreBtn')
+                m.wait_for_timeout(350)
+                hm1 = m.evaluate("""() => {
+                    const mb = document.getElementById('hxMoreBtn');
+                    return {expanded: mb ? mb.getAttribute('aria-expanded') : null,
+                            vis: Array.from(document.querySelectorAll('#modeTabs .mode-tab')).filter(t => t.offsetParent !== null).map(t => t.getAttribute('data-tab'))};
+                }""")
+                diaVis = m.locator('#modeTabs .mode-tab[data-tab="dialects"]').first.is_visible()
+                if diaVis:
+                    m.click('#modeTabs .mode-tab[data-tab="dialects"]')
+                    m.wait_for_selector('#dialList .cmp-card', timeout=25000)
+                hm2 = m.evaluate("() => ({tab: MalPopES.state.tab, w: document.documentElement.scrollWidth, vw: window.innerWidth})")
+                check('hermes mobile 390: #hxBar · More ▾ opens 7 more tabs (aria-expanded true) · dialects tab opens #dialList without overflow',
+                      hm0['bar'] and hm0['more'] and hm0['expanded'] == 'false' and hm0['vis'] == 5
+                      and hm1['expanded'] == 'true' and len(hm1['vis']) == 12 and diaVis
+                      and hm2['tab'] == 'dialects' and hm2['w'] <= hm2['vw'] + 1, {'before': hm0, 'after': hm1, 'open': hm2})
             m.evaluate("() => MalPopES.showTab('survival')")
             m.wait_for_selector('#survList .surv-card', timeout=25000)
             m.fill('#survSearch', '¿Conoces a una canguro de confianza?')
