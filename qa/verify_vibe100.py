@@ -32,7 +32,7 @@ CLIPS = json.load(open(os.path.join(WORK, 'vibe_clips.json'), encoding='utf-8'))
 CNAME = open(os.path.join(ROOT, 'CNAME')).read().strip() if os.path.exists(os.path.join(ROOT, 'CNAME')) else ''
 SITE = 'tl' if 'tl.malpop' in CNAME or 'tagalog' in CNAME else ('vi' if 'vi.malpop' in CNAME or 'vietnamese' in CNAME else 'es')
 LIVE = {'tl': 'https://tl.malpop.com/', 'vi': 'https://vi.malpop.com/', 'es': 'https://es.malpop.com/'}[SITE]
-VER = 'app.js?v=20261231b2pro11720'
+VER = 'app.js?v=20261231b2pro12720'
 
 CFG = {
     'tl': dict(sets=100, lines=300, cats=20, b2=3720, b2old=3570, newn=150, mp3=502, sample=367,
@@ -57,7 +57,7 @@ CFG = {
                privacy_sha='d7d9af81e7542b72f38831eba7537f6794907df197c27d25f7b3be635edcf027',
                vip_sha='41887a670d9c3246f0418f0213998646a096e659952ebb24d44c24720360894a',
                langs=['en', 'ko', 'ja', 'zh', 'es', 'th', 'fr', 'de', 'id', 'pt']),
-    'es': dict(sets=100, lines=300, cats=20, b2=11720, b2old=1570, newn=150, mp3=342, sample=342,
+    'es': dict(sets=100, lines=300, cats=20, b2=12720, b2old=1570, newn=150, mp3=342, sample=342,
                pro_key='malpop_es_pro_v1', pro_val='1', api='MalPopES', audfn='sampleAudioFile',
                b2base='https://f004.backblazeb2.com/file/malpop-audio/spanish/audio/b2/',
                new_cats=['family', 'work', 'health', 'hotel', 'study', 'bank', 'neighbor', 'delivery', 'invitation', 'online'],
@@ -79,6 +79,20 @@ def check(name, ok, detail=''):
     results.append((name, bool(ok), detail))
     print(('PASS ' if ok else 'FAIL ') + name + ((' — ' + str(detail)[:260]) if detail != '' else ''), flush=True)
     return ok
+
+
+def click_tab(pg, sel):
+    """Open a mode tab. Hermes v1.0 (es · 2026-12-31) hides the non-core tabs (vibe among them) behind #hxMoreBtn."""
+    if pg.locator(sel).count() and not pg.locator(sel).first.is_visible() and pg.locator('#hxMoreBtn').count():
+        if not pg.locator('#hxMoreBtn').first.is_visible():
+            pg.evaluate('window.scrollTo(0, 0)')     # mobile compact strip (scroll-tabs.js) hides the More button
+            pg.wait_for_timeout(300)
+        pg.click('#hxMoreBtn')
+        pg.wait_for_timeout(150)
+        if not pg.locator(sel).first.is_visible():
+            pg.click('#hxMoreBtn')
+            pg.wait_for_timeout(150)
+    pg.click(sel)
 
 
 def sha_file(p):
@@ -235,13 +249,13 @@ def static_checks():
 
     # ── index.html / old '50' labels ──
     old_hits = [s for s in ('>🌡️ Slider · 50<', 'id="vibeCount">50<', 'Vibe (50)', 'Vibe Slider — 50', '50 temperature trios', '50 politeness trios', '50 vibe trios', '50 vibe ·') if s in idx]
-    check('index.html · old Vibe "50" labels gone · app.js?v=20261231b2pro11720', not old_hits and idx.count(VER) == 1, old_hits)
+    check('index.html · old Vibe "50" labels gone · app.js?v=20261231b2pro12720', not old_hits and idx.count(VER) == 1, old_hits)
     if SITE == 'tl':
         check('index.html · data-vibe-2.js script tag · tab 100 · 100 vibe trios · 16,120 meta', 'data-vibe-2.js' in idx and 'Vibe (100)' in idx and '100 Vibe Slider trios' in idx and '16,120' in idx)
     elif SITE == 'es':
         check('index.html · data-vibe-2.js script tag · 100 trios · 16,050 meta', 'data-vibe-2.js' in idx and '100 Vibe Slider politeness trios' in idx and '16,050' in idx and 'Vibe &amp; Rizz (300)' in idx)
     else:
-        check('index.html · 100 vibe · Vibe (100) tab · app.js?v=20261231b2pro11720', 'Vibe (100)' in idx and '100 vibe' in idx)
+        check('index.html · 100 vibe · Vibe (100) tab · app.js?v=20261231b2pro12720', 'Vibe (100)' in idx and '100 vibe' in idx)
     stale = [ln for ln in app.split('\n') if len(ln) < 400 and re.search(r'(VIBE SLIDER \(50\)|the 50 Vibe sets|data-vibe\.js \(50\) · data-rizz)', ln)]
     check('app.js · stale Vibe-50 comments gone', not stale, stale[:2])
     return app, b2
@@ -309,7 +323,7 @@ def ui_checks(app, b2, live, play, tag):
         # 1) Vibe tab → 100
         tab_txt0 = pg.eval_on_selector(CFG['tab_sel'], 'e=>e.textContent')
         check('%s · Vibe tab label 「%s」' % (tag, CFG['tab_needle']), CFG['tab_needle'] in tab_txt0 and '{' not in tab_txt0, tab_txt0)
-        pg.click(CFG['tab_sel'])
+        click_tab(pg, CFG['tab_sel'])
         if SITE == 'vi':
             try:
                 pg.wait_for_function('window.MalPopVI && MalPopVI.vibeData && MalPopVI.vibeData().items.length === 100', timeout=20000)
@@ -346,7 +360,7 @@ def ui_checks(app, b2, live, play, tag):
         pg.evaluate("() => localStorage.setItem('%s', %s)" % (CFG['pro_key'], json.dumps(CFG['pro_val'])))
         pg.reload(wait_until='load')
         pg.wait_for_timeout(700)
-        pg.click(CFG['tab_sel'])
+        click_tab(pg, CFG['tab_sel'])
         if SITE == 'vi':
             pg.wait_for_timeout(900)
         pg.wait_for_timeout(600)
@@ -422,7 +436,7 @@ def ui_checks(app, b2, live, play, tag):
             o_v = pg.evaluate('document.documentElement.scrollWidth - window.innerWidth')
             over[w] = {'vibe': o_v}
         pg.set_viewport_size({'width': 390, 'height': 844}); pg.wait_for_timeout(200)
-        pg.click(CFG['tab_sel']); pg.wait_for_timeout(400)   # navigate? tab same page; check home view
+        click_tab(pg, CFG['tab_sel']); pg.wait_for_timeout(400)   # navigate? tab same page; check home view
         facts['overflow'] = over
         check('%s · overflow 0 on Vibe view @ 390 / 360 / 320 / 1280' % tag, all(v['vibe'] <= 0 for v in over.values()), over)
 

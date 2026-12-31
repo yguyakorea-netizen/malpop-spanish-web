@@ -42,6 +42,22 @@ def check(name, ok, detail=''):
     return bool(ok)
 
 
+def click_tab(pg, name):
+    """Open a mode tab. Hermes v1.0 (2026-12-31) hides the non-core tabs (dialects · vibe · connectors · business · humor · review · quiz)
+    behind #hxMoreBtn — open More first when the tab button is not visible."""
+    sel = '#modeTabs [data-tab="%s"]' % name
+    if pg.locator(sel).count() and not pg.locator(sel).first.is_visible():
+        if not pg.locator('#hxMoreBtn').first.is_visible():
+            pg.evaluate('window.scrollTo(0, 0)')     # mobile compact strip (scroll-tabs.js) hides the More button
+            pg.wait_for_timeout(300)
+        pg.click('#hxMoreBtn')
+        pg.wait_for_timeout(150)
+        if not pg.locator(sel).first.is_visible():
+            pg.click('#hxMoreBtn')
+            pg.wait_for_timeout(150)
+    pg.click(sel)
+
+
 class Quiet(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a):
         pass
@@ -217,8 +233,9 @@ def main():
         check('Emergency tel: links 112 · 911 · 091', pg.evaluate('Array.from(document.querySelectorAll(\'a[href^="tel:"]\')).map(a=>a.getAttribute("href")).join(",")') == 'tel:112,tel:911,tel:091')
         check('Klook affiliate link present', pg.evaluate('document.body.innerHTML.includes(%s)' % json.dumps(KLOOK)))
         check('hero total shows 16,050 · heroSub shows counts', '16,050' in pg.inner_text('#heroTotal') and '7,000' in pg.inner_text('#heroSub'), (pg.inner_text('#heroTotal'), pg.inner_text('#heroSub')[:90]))
+        tabs_all_txt = pg.evaluate('document.querySelector("#modeTabs").textContent')
         check('tab labels show formatted counts (7,000 · 4,300 · 3,000 · 400 · 300 · 200 · 300 · 200 · 300)',
-              all(x in pg.inner_text('#modeTabs') for x in ['7,000', '4,300', '3,000', '400', '300', '300', '200']), pg.inner_text('#modeTabs')[:160].replace('\n', ' | '))
+              all(x in tabs_all_txt for x in ['7,000', '4,300', '3,000', '400', '300', '300', '200']), tabs_all_txt[:160])
         check('no unfilled {placeholders} in tabs / hero', pg.evaluate('Array.from(document.querySelectorAll(".mode-tab, .hero-sub, .hero-total")).every(b => !/[{}]/.test(b.textContent))'))
         # mobile shell
         pg.set_viewport_size({'width': 390, 'height': 844}); pg.wait_for_timeout(300)
@@ -297,7 +314,7 @@ def main():
         # ── C · UI renders (no undefined) on every tab ──
         und = []
         for tab in TABS:
-            pg.click('#modeTabs [data-tab="%s"]' % tab); pg.wait_for_timeout(250)
+            click_tab(pg, tab); pg.wait_for_timeout(250)
             body = pg.inner_text('#panel-' + tab) if pg.evaluate('!!document.querySelector("#panel-%s")' % tab) else ''
             txt = pg.inner_text('body')
             if 'undefined' in txt or 'NaN' in txt:
@@ -305,14 +322,14 @@ def main():
         check('All 12 tabs render with 0 "undefined" / NaN', not und, und)
         ov_bad = []
         for tab in TABS:
-            pg.click('#modeTabs [data-tab="%s"]' % tab); pg.wait_for_timeout(180)
+            click_tab(pg, tab); pg.wait_for_timeout(180)
             o = overflow(pg)
             if o['sw'] > o['iw'] + 1: ov_bad.append((tab, o))
         check('Desktop 1280×900 · all 12 tabs: horizontal overflow 0', not ov_bad, ov_bad[:3])
         pg.set_viewport_size({'width': 390, 'height': 844}); pg.wait_for_timeout(300)
         ov_bad = []
         for tab in TABS:
-            pg.click('#modeTabs [data-tab="%s"]' % tab); pg.wait_for_timeout(200)
+            click_tab(pg, tab); pg.wait_for_timeout(200)
             o = overflow(pg)
             if o['sw'] > o['iw'] + 1: ov_bad.append((tab, o))
         check('Mobile 390×844 · all 12 tabs: horizontal overflow 0', not ov_bad, ov_bad[:3])
@@ -332,31 +349,31 @@ def main():
               early == {'pr': 50, 'voc': 7000, 'pat': 4300, 'surv': 3000, 'dial': 400, 'tb': 300, 'vb': 100, 'rz': 200, 'glue': 200, 'biz': 200, 'hum': 300}, early)
         check('lazy: ext files not fetched at first paint (no data-*-ext script tag in HTML)',
               pg2.evaluate('document.querySelectorAll(\'script[src*="-ext"]\').length') == 0)
-        pg2.click('#modeTabs [data-tab="vocab"]')
+        click_tab(pg2, 'vocab')
         pg2.wait_for_function('window.MalPopES.vocabData().items.length === 7000', timeout=60000)
         pg2.wait_for_timeout(300)
         check('lazy: Vocab tab → 7,000 words rendered (first card + count)', '7,000' in pg2.inner_text('#vocCount') and pg2.evaluate('document.querySelectorAll("#vocList .card").length') > 0, pg2.inner_text('#vocCount'))
-        pg2.click('#modeTabs [data-tab="patterns"]')
+        click_tab(pg2, 'patterns')
         pg2.wait_for_function('window.MalPopES.patternsData().items.length === 4300', timeout=30000)
         pg2.wait_for_timeout(300)
         check('lazy: Patterns tab → 4,300 patterns', '4,300' in pg2.inner_text('#patCount'), pg2.inner_text('#patCount'))
-        pg2.click('#modeTabs [data-tab="survival"]')
+        click_tab(pg2, 'survival')
         pg2.wait_for_function('window.MalPopES.survivalData().items.length === 3000', timeout=60000)
         pg2.wait_for_timeout(300)
         check('lazy: Survival tab → 3,000 phrases', '3,000' in pg2.inner_text('#survCount'), pg2.inner_text('#survCount'))
-        pg2.click('#modeTabs [data-tab="business"]')
+        click_tab(pg2, 'business')
         pg2.wait_for_function('window.MalPopES.businessData() && window.MalPopES.businessData().items.length === 200', timeout=30000)
         pg2.wait_for_timeout(300)
         check('lazy: 💼 Business tab → 200 lines · 5 pills', '200' in pg2.inner_text('#bizCount') and pg2.evaluate('document.querySelectorAll("#bizPills .pill").length') == 6, pg2.inner_text('#bizCount'))
-        pg2.click('#modeTabs [data-tab="humor"]')
+        click_tab(pg2, 'humor')
         pg2.wait_for_function('window.MalPopES.humorData() && window.MalPopES.humorData().items.length === 300', timeout=30000)
         pg2.wait_for_timeout(300)
         check('lazy: 😂 Humor tab → 300 lines · 7 pills', '300' in pg2.inner_text('#humCount') and pg2.evaluate('document.querySelectorAll("#humPills .pill").length') == 7, pg2.inner_text('#humCount'))
-        pg2.click('#modeTabs [data-tab="connectors"]')
+        click_tab(pg2, 'connectors')
         pg2.wait_for_function('window.MalPopES.glueData() && window.MalPopES.glueData().items.length === 200', timeout=30000)
         pg2.wait_for_timeout(300)
         check('lazy: Glue Words tab → 200 words · 6 pills', '200' in pg2.inner_text('#glueCount') and pg2.evaluate('document.querySelectorAll("#gluePills .pill").length') == 6, pg2.inner_text('#glueCount'))
-        pg2.click('#modeTabs [data-tab="vibe"]')
+        click_tab(pg2, 'vibe')
         pg2.wait_for_timeout(200)
         pg2.click('[data-vibe-mode="rizz"]')
         pg2.wait_for_function('window.MalPopES.rizzData().items.length === 200', timeout=30000)
@@ -380,7 +397,7 @@ def main():
         for lg in LANGS:
             pg2.click('#langSwitch .lang-btn[data-lang="%s"]' % lg); pg2.wait_for_timeout(200)
             txt = pg2.inner_text('body')
-            tabs_txt = pg2.inner_text('#modeTabs')
+            tabs_txt = pg2.evaluate('document.querySelector("#modeTabs").textContent')
             if 'undefined' in txt or 'NaN' in txt: bad.append(lg + ':undefined')
             if not re.search(r'7[.,  ]?000', tabs_txt): bad.append(lg + ':vocab-tab')
             if not re.search(r'4[.,  ]?300', tabs_txt): bad.append(lg + ':patterns-tab')
@@ -389,12 +406,12 @@ def main():
                 pass
         check('10 UI languages: tab labels & hero total localized · 0 undefined / NaN', not bad, bad[:8])
         pg2.click('#langSwitch .lang-btn[data-lang="ja"]'); pg2.wait_for_timeout(200)
-        pg2.click('#modeTabs [data-tab="vocab"]'); pg2.wait_for_timeout(300)
+        click_tab(pg2, 'vocab'); pg2.wait_for_timeout(300)
         ja_first = pg2.evaluate('''() => { const c = document.querySelector('#vocList .card'); return c ? c.innerText : ''; }''')
         has_ja = bool(re.search(r'[\u3040-\u30ff]', ja_first))
         check('Japanese UI: Vocab first card meaning / example is Japanese (no English left)', has_ja and 'undefined' not in ja_first, ja_first[:90].replace('\n', ' '))
         pg2.click('#langSwitch .lang-btn[data-lang="ko"]'); pg2.wait_for_timeout(150)
-        pg2.click('#modeTabs [data-tab="business"]'); pg2.wait_for_timeout(250)
+        click_tab(pg2, 'business'); pg2.wait_for_timeout(250)
         ko_first = pg2.evaluate('''() => { const c = document.querySelector('#bizList .card'); return c ? c.innerText : ''; }''')
         check('Korean UI: Business first card shows Korean meaning (no English fallback)', bool(re.search(r'[가-힣]', ko_first)), ko_first[:80].replace('\n', ' '))
         pg2.click('#langSwitch .lang-btn[data-lang="en"]'); pg2.wait_for_timeout(200)
