@@ -32,7 +32,7 @@ CLIPS = json.load(open(os.path.join(WORK, 'vibe_clips.json'), encoding='utf-8'))
 CNAME = open(os.path.join(ROOT, 'CNAME')).read().strip() if os.path.exists(os.path.join(ROOT, 'CNAME')) else ''
 SITE = 'tl' if 'tl.malpop' in CNAME or 'tagalog' in CNAME else ('vi' if 'vi.malpop' in CNAME or 'vietnamese' in CNAME else 'es')
 LIVE = {'tl': 'https://tl.malpop.com/', 'vi': 'https://vi.malpop.com/', 'es': 'https://es.malpop.com/'}[SITE]
-VER = 'app.js?v=20261231b2pro10720'
+VER = 'app.js?v=20261231b2pro11720'
 
 CFG = {
     'tl': dict(sets=100, lines=300, cats=20, b2=3720, b2old=3570, newn=150, mp3=502, sample=367,
@@ -57,7 +57,7 @@ CFG = {
                privacy_sha='d7d9af81e7542b72f38831eba7537f6794907df197c27d25f7b3be635edcf027',
                vip_sha='41887a670d9c3246f0418f0213998646a096e659952ebb24d44c24720360894a',
                langs=['en', 'ko', 'ja', 'zh', 'es', 'th', 'fr', 'de', 'id', 'pt']),
-    'es': dict(sets=100, lines=300, cats=20, b2=10720, b2old=1570, newn=150, mp3=342, sample=342,
+    'es': dict(sets=100, lines=300, cats=20, b2=11720, b2old=1570, newn=150, mp3=342, sample=342,
                pro_key='malpop_es_pro_v1', pro_val='1', api='MalPopES', audfn='sampleAudioFile',
                b2base='https://f004.backblazeb2.com/file/malpop-audio/spanish/audio/b2/',
                new_cats=['family', 'work', 'health', 'hotel', 'study', 'bank', 'neighbor', 'delivery', 'invitation', 'online'],
@@ -235,13 +235,13 @@ def static_checks():
 
     # ── index.html / old '50' labels ──
     old_hits = [s for s in ('>🌡️ Slider · 50<', 'id="vibeCount">50<', 'Vibe (50)', 'Vibe Slider — 50', '50 temperature trios', '50 politeness trios', '50 vibe trios', '50 vibe ·') if s in idx]
-    check('index.html · old Vibe "50" labels gone · app.js?v=20261231b2pro10720', not old_hits and idx.count(VER) == 1, old_hits)
+    check('index.html · old Vibe "50" labels gone · app.js?v=20261231b2pro11720', not old_hits and idx.count(VER) == 1, old_hits)
     if SITE == 'tl':
         check('index.html · data-vibe-2.js script tag · tab 100 · 100 vibe trios · 16,120 meta', 'data-vibe-2.js' in idx and 'Vibe (100)' in idx and '100 Vibe Slider trios' in idx and '16,120' in idx)
     elif SITE == 'es':
         check('index.html · data-vibe-2.js script tag · 100 trios · 16,050 meta', 'data-vibe-2.js' in idx and '100 Vibe Slider politeness trios' in idx and '16,050' in idx and 'Vibe &amp; Rizz (300)' in idx)
     else:
-        check('index.html · 100 vibe · Vibe (100) tab · app.js?v=20261231b2pro10720', 'Vibe (100)' in idx and '100 vibe' in idx)
+        check('index.html · 100 vibe · Vibe (100) tab · app.js?v=20261231b2pro11720', 'Vibe (100)' in idx and '100 vibe' in idx)
     stale = [ln for ln in app.split('\n') if len(ln) < 400 and re.search(r'(VIBE SLIDER \(50\)|the 50 Vibe sets|data-vibe\.js \(50\) · data-rizz)', ln)]
     check('app.js · stale Vibe-50 comments gone', not stale, stale[:2])
     return app, b2
