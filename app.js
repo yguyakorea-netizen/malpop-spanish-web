@@ -16664,6 +16664,27 @@
     var p = totals();
     var note = $('#proNote'); if (note) note.textContent = t('proNote', { p: fmt(p.pro), n: fmt(p.total), s: fmt(p.sample) });
   }
+  /* 🈯 Native phonetic engine v1.1 (malpop-phonetic.min.js) — local-script pronunciation line:
+     ko UI → natural Hangul · ja UI → natural カタカナ · every other UI → the existing hint, unchanged. */
+  var SITE_LANG = 'es';
+  function nativePhon(text, hint) {
+    var h = (hint == null) ? '' : String(hint);
+    try {
+      if (window.MalPopPhonetic && window.MalPopPhonetic.toNative) {
+        var out = window.MalPopPhonetic.toNative(SITE_LANG, String(text == null ? '' : text), state.lang, h);
+        if (out) return String(out);
+      }
+    } catch (e) {}
+    return h;
+  }
+  function phonLangAttr() {
+    return state.lang === 'ko' ? ' lang="ko"' : (state.lang === 'ja' ? ' lang="ja"' : '');
+  }
+  function phonRow(text, hint, cls) {
+    var p = nativePhon(text, hint);
+    if (!p) return '';
+    return '<div class="' + (cls || 'phonetic') + ' notranslate"' + phonLangAttr() + ' translate="no">' + esc(p) + '</div>';
+  }
   function setLang(l) {
     if (LANGS.indexOf(l) < 0) l = 'en';
     state.lang = l; store.set(LS.lang, l);
@@ -16827,7 +16848,7 @@
     }
     var st = state.srs[id] || { box: 0 };
     root.innerHTML = '<div class="rev-card"><div class="rev-progress"><span class="rev-count">' + esc(t('revCount', { i: rv.idx + 1, n: rv.queue.length })) + '</span><span class="rev-box-info">Box ' + (st.box + 1) + ' / 4</span></div>' +
-      '<div class="rev-big notranslate" lang="es" translate="no">' + esc(m.front) + '</div>' + (m.sub ? '<div class="rev-py">' + esc(m.sub) + '</div>' : '') +
+      '<div class="rev-big notranslate" lang="es" translate="no">' + esc(m.front) + '</div>' + (m.sub ? '<div class="rev-py">' + esc(m.sub) + '</div>' : '') + phonRow(m.front, '', 'rev-py rev-phon') +
       '<button class="act act-primary" type="button" data-speak="' + esc(m.front) + '" data-rate="1">' + esc(t('listen')) + '</button>' +
       (rv.revealed ? '<div class="rev-mean" id="revMean">' + esc(m.back) + '</div>' +
         '<div class="rev-acts"><button class="rev-knew" type="button" data-rev-grade="1">' + esc(t('revGot')) + '</button><button class="rev-forgot" type="button" data-rev-grade="0">' + esc(t('revForgot')) + '</button></div>'
@@ -16890,10 +16911,10 @@
       var gr = catOf(D.pron.groups, it.group);
       return '<article class="card voc-card pr-card" data-id="' + it.id + '">' +
         '<div class="card-top"><span class="chip cat-chip">' + (gr ? gr.icon + ' ' + esc(dt(gr.name)) : '') + '</span><span class="chip pat-num">#' + (i + 1) + '</span></div>' +
-        '<div class="jp-row"><div class="jp-main"><div class="jp-big notranslate" lang="es" translate="no">' + esc(it.big) + '</div><div class="phonetic notranslate" lang="es" translate="no">' + esc(it.sub) + '</div></div>' +
+        '<div class="jp-row"><div class="jp-main"><div class="jp-big notranslate" lang="es" translate="no">' + esc(it.big) + '</div><div class="phonetic notranslate"' + phonLangAttr() + ' translate="no">' + esc(nativePhon(it.big, it.sub)) + '</div></div>' +
         '<button class="speak-big" type="button" data-speak="' + esc(it.ex) + '" data-rate="1" aria-label="' + esc(t('listen')) + '">🔊</button></div>' +
         '<div class="meaning">' + esc(dt(it.t)) + '</div>' +
-        '<div class="voc-ex"><div class="voc-ex-lbl">' + esc(t('prExample')) + '</div><div class="pat-ex-h notranslate" lang="es" translate="no">' + esc(it.ex) + '</div><div class="voc-ex-t">' + esc(dt(it.exT)) + '</div>' +
+        '<div class="voc-ex"><div class="voc-ex-lbl">' + esc(t('prExample')) + '</div><div class="pat-ex-h notranslate" lang="es" translate="no">' + esc(it.ex) + '</div>' + phonRow(it.ex, '') + '<div class="voc-ex-t">' + esc(dt(it.exT)) + '</div>' +
         '<div class="actions"><button class="act act-primary" type="button" data-speak="' + esc(it.ex) + '" data-rate="1">' + esc(t('listen')) + '</button>' +
         '<button class="act act-soft" type="button" data-speak="' + esc(it.ex) + '" data-rate="0.8">' + esc(t('slow')) + '</button>' +
         '<button class="act act-loop" type="button" data-loop3="' + esc(it.ex) + '" aria-label="' + esc(t('loopAria')) + '">' + esc(t('loop3')) + '</button>' +
@@ -16940,10 +16961,10 @@
       return '<article class="card voc-card' + (open ? '' : ' is-locked') + '" data-id="' + it.id + '">' +
         '<div class="card-top"><span class="chip cat-chip">' + (c ? c.icon + ' ' + esc(dt(c.name)) : '') + '</span>' + (open ? '<span class="sample-badge">' + esc(t(it.tier === 'pro' ? 'pro' : 'sample')) + '</span>' : '<span class="pro-badge">👑 PRO</span>') +
         '<button class="star-btn" type="button" data-voc-star="' + it.id + '" aria-pressed="' + saved + '" aria-label="' + esc(saved ? t('starAriaOn') : t('starAria')) + '">' + (saved ? '★' : '☆') + '</button></div>' +
-        '<div class="jp-row"><div class="jp-main"><div class="jp-big notranslate" lang="es" translate="no">' + esc(it.es) + '</div></div>' +
+        '<div class="jp-row"><div class="jp-main"><div class="jp-big notranslate" lang="es" translate="no">' + esc(it.es) + '</div>' + phonRow(it.es, '') + '</div>' +
         '<button class="speak-big" type="button" data-speak="' + esc(it.es) + '" data-rate="1" aria-label="' + esc(t('listen')) + '">🔊</button></div>' +
         '<div class="meaning">' + esc(dt(it.t)) + '</div>' +
-        '<div class="voc-ex"><div class="voc-ex-lbl">' + esc(t('vocEx')) + '</div><div class="pat-ex-h notranslate" lang="es" translate="no">' + esc(it.ex.es) + '</div><div class="voc-ex-t">' + esc(dt(it.ex.t)) + '</div>' +
+        '<div class="voc-ex"><div class="voc-ex-lbl">' + esc(t('vocEx')) + '</div><div class="pat-ex-h notranslate" lang="es" translate="no">' + esc(it.ex.es) + '</div>' + phonRow(it.ex.es, '') + '<div class="voc-ex-t">' + esc(dt(it.ex.t)) + '</div>' +
         '<div class="actions"><button class="act act-primary" type="button" data-speak="' + esc(it.ex.es) + '" data-rate="1">' + esc(t('listen')) + '</button>' +
         '<button class="act act-soft" type="button" data-speak="' + esc(it.ex.es) + '" data-rate="0.8">' + esc(t('slow')) + '</button>' +
         '<button class="act act-soft srs-act" type="button" data-srs-add="vocab:' + it.id + '">' + esc(t('srsAdd')) + '</button></div></div></article>';
@@ -16997,7 +17018,7 @@
         '<div class="pat-slot"><span class="pat-slot-lbl">' + esc(t('patSlot')) + '</span><p>' + esc(dt(it.slot)) + '</p></div>' +
         '<div class="tip-box"><span class="tip-tag">' + esc(t('patNuance')) + '</span><p>' + esc(dt(it.nuance)) + '</p></div>' +
         '<div class="pat-exs">' + it.ex.map(function (e, k) {
-          return '<div class="pat-ex"><div class="pat-ex-h notranslate" lang="es" translate="no">' + esc(e.es) + '</div><div class="pat-ex-t">' + esc(dt(e.t)) + '</div>' + exActions(e.es, k === 0 ? 'patterns:' + it.id : '') + '</div>';
+          return '<div class="pat-ex"><div class="pat-ex-h notranslate" lang="es" translate="no">' + esc(e.es) + '</div>' + phonRow(e.es, '') + '<div class="pat-ex-t">' + esc(dt(e.t)) + '</div>' + exActions(e.es, k === 0 ? 'patterns:' + it.id : '') + '</div>';
         }).join('') + '</div></article>';
     }).join('');
     var more = $('#patMore');
@@ -17042,7 +17063,7 @@
       return '<article class="card surv-card' + (open ? '' : ' is-locked') + '" data-id="' + it.id + '">' +
         '<div class="card-top"><span class="chip cat-chip">' + (c ? c.icon + ' ' + esc(dt(c.name)) : '') + '</span>' + (open ? '<span class="sample-badge">' + esc(t(it.tier === 'pro' ? 'pro' : 'sample')) + '</span>' : '<span class="pro-badge">👑 PRO</span>') +
         '<button class="star-btn" type="button" data-star="' + it.id + '" aria-pressed="' + saved + '" aria-label="' + esc(saved ? t('starAriaOn') : t('starAria')) + '">' + (saved ? '★' : '☆') + '</button></div>' +
-        '<div class="jp-row"><div class="jp-main"><div class="jp-big notranslate" lang="es" translate="no">' + esc(it.es) + '</div></div>' +
+        '<div class="jp-row"><div class="jp-main"><div class="jp-big notranslate" lang="es" translate="no">' + esc(it.es) + '</div>' + phonRow(it.es, '') + '</div>' +
         '<button class="speak-big" type="button" data-speak="' + esc(it.es) + '" data-rate="1" aria-label="' + esc(t('listen')) + '">🔊</button></div>' +
         '<div class="meaning">' + esc(dt(it.t)) + '</div>' +
         '<div class="tip-box"><span class="tip-tag">' + esc(t('survTip')) + '</span><p>' + esc(dt(it.tip)) + '</p></div>' +
@@ -17196,8 +17217,8 @@
         '<span class="cmp-num">#' + ('0' + (i + 1)).slice(-2) + '</span>' + (open ? '<span class="sample-badge">' + esc(t(it.tier === 'pro' ? 'pro' : 'sample')) + '</span>' : '<span class="pro-badge">👑 PRO</span>') + '</span>' +
         '<span class="cmp-title">' + esc(dt(it.scene)) + '</span><span class="cmp-preview notranslate" lang="es" translate="no">' + esc(it.a.es) + ' · ' + esc(it.b.es) + '</span></span><span class="cmp-chev" aria-hidden="true">▾</span></button>' +
         '<div class="cmp-body">' +
-        '<div class="cmp-row cmpr-a"><span class="cmp-region">' + esc(t('dialSpain')) + '</span><span class="cmp-phrase"><span class="cmp-jp notranslate" lang="es-ES" translate="no">' + esc(it.a.es) + '</span></span><button class="cmp-listen" type="button" data-speak="' + esc(it.a.es) + '" data-rate="1" aria-label="' + esc(t('listen')) + '">🔊</button></div>' +
-        '<div class="cmp-row cmpr-dial"><span class="cmp-region">' + esc(t('dialLatam')) + '</span><span class="cmp-phrase"><span class="cmp-jp notranslate" lang="es-MX" translate="no">' + esc(it.b.es) + '</span></span><button class="cmp-listen" type="button" data-speak="' + esc(it.b.es) + '" data-rate="1" aria-label="' + esc(t('listen')) + '">🔊</button></div>' +
+        '<div class="cmp-row cmpr-a"><span class="cmp-region">' + esc(t('dialSpain')) + '</span><span class="cmp-phrase"><span class="cmp-jp notranslate" lang="es-ES" translate="no">' + esc(it.a.es) + '</span>' + phonRow(it.a.es, '') + '</span><button class="cmp-listen" type="button" data-speak="' + esc(it.a.es) + '" data-rate="1" aria-label="' + esc(t('listen')) + '">🔊</button></div>' +
+        '<div class="cmp-row cmpr-dial"><span class="cmp-region">' + esc(t('dialLatam')) + '</span><span class="cmp-phrase"><span class="cmp-jp notranslate" lang="es-MX" translate="no">' + esc(it.b.es) + '</span>' + phonRow(it.b.es, '') + '</span><button class="cmp-listen" type="button" data-speak="' + esc(it.b.es) + '" data-rate="1" aria-label="' + esc(t('listen')) + '">🔊</button></div>' +
         '<div class="cmp-meaning"><span class="cmp-mean-lbl">' + esc(t('dialMeaning')) + '</span> ' + esc(dt(it.meaning)) + '</div>' +
         '<div class="tip-box"><span class="tip-tag">' + esc(t('dialNote')) + '</span><p>' + esc(dt(it.note)) + '</p></div>' +
         '<div class="actions"><button class="act act-primary" type="button" data-speak="' + esc(it.b.es) + '" data-rate="1">' + esc(t('listen')) + '</button>' +
@@ -17219,8 +17240,8 @@
       var open = isOpen(it);
       return '<article class="card tb-card' + (open ? '' : ' is-locked') + '" data-id="' + it.id + '">' +
         '<div class="card-top"><span class="chip tb-num">#' + ('0' + (i + 1)).slice(-2) + '</span><span class="chip tb-scene">' + esc(dt(it.scene)) + '</span>' + (open ? '<span class="sample-badge">' + esc(t(it.tier === 'pro' ? 'pro' : 'sample')) + '</span>' : '<span class="pro-badge">👑 PRO</span>') + '</div>' +
-        '<div class="tb-row tb-textbook"><span class="tb-tag">' + esc(t('textbookTb')) + '</span><div class="tb-phrase"><div class="tb-jp notranslate" lang="es" translate="no">' + esc(it.textbook.es) + '</div></div><button class="cmp-listen" type="button" data-speak="' + esc(it.textbook.es) + '" data-rate="1" aria-label="' + esc(t('listen')) + '">🔊</button></div>' +
-        '<div class="tb-row tb-real"><span class="tb-tag">' + esc(t('textbookReal')) + '</span><div class="tb-phrase"><div class="tb-jp notranslate" lang="es" translate="no">' + esc(it.real.es) + '</div></div><button class="cmp-listen" type="button" data-speak="' + esc(it.real.es) + '" data-rate="1" aria-label="' + esc(t('listen')) + '">🔊</button></div>' +
+        '<div class="tb-row tb-textbook"><span class="tb-tag">' + esc(t('textbookTb')) + '</span><div class="tb-phrase"><div class="tb-jp notranslate" lang="es" translate="no">' + esc(it.textbook.es) + '</div>' + phonRow(it.textbook.es, '') + '</div><button class="cmp-listen" type="button" data-speak="' + esc(it.textbook.es) + '" data-rate="1" aria-label="' + esc(t('listen')) + '">🔊</button></div>' +
+        '<div class="tb-row tb-real"><span class="tb-tag">' + esc(t('textbookReal')) + '</span><div class="tb-phrase"><div class="tb-jp notranslate" lang="es" translate="no">' + esc(it.real.es) + '</div>' + phonRow(it.real.es, '') + '</div><button class="cmp-listen" type="button" data-speak="' + esc(it.real.es) + '" data-rate="1" aria-label="' + esc(t('listen')) + '">🔊</button></div>' +
         '<div class="meaning">' + esc(dt(it.meaning)) + '</div>' +
         '<div class="tip-box"><span class="tip-tag">' + esc(t('tbNote')) + '</span><p>' + esc(dt(it.note)) + '</p></div>' +
         '<div class="actions"><button class="act act-primary" type="button" data-speak="' + esc(it.real.es) + '" data-rate="1">' + esc(t('listen')) + '</button>' +
@@ -17251,7 +17272,7 @@
     }
     return '<div class="vb-slider-row"><input class="vb-range" type="range" min="0" max="2" step="1" value="' + lvIdx + '" data-vb-range="' + it.id + '" aria-label="Politeness level" aria-valuetext="' + esc(t(names[lvIdx])) + '"></div>' +
       '<div class="vb-stops">' + stops + '</div>' +
-      '<div class="vb-stage"><div class="vb-lv-tag">' + esc(t(names[lvIdx])) + '</div><div class="vb-jp notranslate" lang="es" translate="no">' + esc(L.es) + '</div><div class="phonetic">' + esc(dt(L.t)) + '</div>' +
+      '<div class="vb-stage"><div class="vb-lv-tag">' + esc(t(names[lvIdx])) + '</div><div class="vb-jp notranslate" lang="es" translate="no">' + esc(L.es) + '</div>' + phonRow(L.es, '') + '<div class="phonetic">' + esc(dt(L.t)) + '</div>' +
       '<div class="actions"><button class="act act-primary" type="button" data-speak="' + esc(L.es) + '" data-rate="1">' + esc(t('listen')) + '</button>' +
       '<button class="act act-soft" type="button" data-speak="' + esc(L.es) + '" data-rate="0.8">' + esc(t('slow')) + '</button>' +
       '<button class="act act-loop" type="button" data-loop3="' + esc(L.es) + '" aria-label="' + esc(t('loopAria')) + '">' + esc(t('loop3')) + '</button>' +
@@ -17273,7 +17294,7 @@
       return '<article class="card vb-card vb-lv' + lvIdx + (open ? '' : ' is-locked') + '" data-id="' + it.id + '">' +
         '<div class="card-top"><span class="chip cat-chip">' + (c ? c.icon + ' ' + esc(dt(c.name)) : '') + '</span><span class="chip pat-num">#' + it.id.split('-')[1] + '</span>' + (open ? '<span class="sample-badge">' + esc(t(it.tier === 'pro' ? 'pro' : 'sample')) + '</span>' : '<span class="pro-badge">👑 PRO</span>') +
         '<button class="star-btn" type="button" data-vb-star="' + it.id + '" aria-pressed="' + saved + '" aria-label="' + esc(saved ? t('starAriaOn') : t('starAria')) + '">' + (saved ? '★' : '☆') + '</button></div>' +
-        '<div class="vb-scene">' + esc(dt(it.scene)) + '</div>' + (open ? vibeStageHtml(it) : '<div class="vb-stage"><div class="vb-jp notranslate" lang="es" translate="no">' + esc(it.levels[1].es) + '</div><div class="phonetic">' + esc(dt(it.levels[1].t)) + '</div></div>') + '</article>';
+        '<div class="vb-scene">' + esc(dt(it.scene)) + '</div>' + (open ? vibeStageHtml(it) : '<div class="vb-stage"><div class="vb-jp notranslate" lang="es" translate="no">' + esc(it.levels[1].es) + '</div>' + phonRow(it.levels[1].es, '') + '<div class="phonetic">' + esc(dt(it.levels[1].t)) + '</div></div>') + '</article>';
     }).join('');
     var more = $('#vibeMore');
     if (show.length < items.length) { more.hidden = false; more.textContent = t('moreBtn', { n: items.length - show.length }); } else more.hidden = true;
@@ -17302,7 +17323,7 @@
       var gr = catOf(D.rizz.groups, it.group); var open = isOpen(it);
       return '<article class="card rz-card' + (open ? '' : ' is-locked') + '" data-id="' + it.id + '">' +
         '<div class="card-top"><span class="chip rz-group-chip">' + (gr ? gr.icon + ' ' + esc(dt(gr.name)) : '') + '</span>' + (open ? '<span class="sample-badge">' + esc(t(it.tier === 'pro' ? 'pro' : 'sample')) + '</span>' : '<span class="pro-badge">👑 PRO</span>') + '</div>' +
-        '<div class="rz-jp notranslate" lang="es" translate="no">' + esc(it.es) + '</div><div class="meaning">' + esc(dt(it.t)) + '</div>' +
+        '<div class="rz-jp notranslate" lang="es" translate="no">' + esc(it.es) + '</div>' + phonRow(it.es, '') + '<div class="meaning">' + esc(dt(it.t)) + '</div>' +
         '<div class="tip-box"><span class="tip-tag">' + esc(t('vibeUse')) + '</span><p>' + esc(dt(it.tip)) + '</p></div>' +
         '<div class="actions"><button class="act act-primary" type="button" data-speak="' + esc(it.es) + '" data-rate="1">' + esc(t('listen')) + '</button>' +
         '<button class="act act-soft" type="button" data-speak="' + esc(it.es) + '" data-rate="0.8">' + esc(t('slow')) + '</button>' +
@@ -17408,11 +17429,11 @@
       return '<article class="card parity-card glue-card' + (open ? '' : ' is-locked') + '" data-glue-id="' + it.id + '">' +
         '<div class="card-top"><span class="chip pat-num">#' + it.id.split('-')[1] + '</span><span class="chip sit-chip">' + (c ? c.icon + ' ' + esc(dt(c.name)) : '') + '</span>' + (open ? '<span class="pc-sample parity-sample">' + esc(t(it.tier === 'pro' ? 'pro' : 'sample')) + '</span>' : '<span class="pro-badge">👑 PRO</span>') + '</div>' +
         (pair
-          ? '<div class="glue-pair"><div class="glue-pair-row glue-pair-casual"><span class="glue-pair-tag">' + esc(t('glueTu')) + '</span><span class="glue-pair-zh notranslate" lang="es" translate="no">' + esc(it.es) + '</span></div><div class="glue-pair-row glue-pair-polite"><span class="glue-pair-tag">' + esc(t('glueUsted')) + '</span><span class="glue-pair-zh notranslate" lang="es" translate="no">' + esc(it.polite) + '</span></div></div>' +
+          ? '<div class="glue-pair"><div class="glue-pair-row glue-pair-casual"><span class="glue-pair-tag">' + esc(t('glueTu')) + '</span><span class="glue-pair-zh notranslate" lang="es" translate="no">' + esc(it.es) + '</span>' + phonRow(it.es, '') + '</div><div class="glue-pair-row glue-pair-polite"><span class="glue-pair-tag">' + esc(t('glueUsted')) + '</span><span class="glue-pair-zh notranslate" lang="es" translate="no">' + esc(it.polite) + '</span>' + phonRow(it.polite, '') + '</div></div>' +
              '<p class="parity-en">' + esc(dt(it.t)) + '</p>'
-          : '<h3 class="parity-zh notranslate" lang="es" translate="no">' + esc(it.es) + '</h3><p class="parity-en">' + esc(dt(it.t)) + '</p>') +
+          : '<h3 class="parity-zh notranslate" lang="es" translate="no">' + esc(it.es) + '</h3>' + phonRow(it.es, '') + '<p class="parity-en">' + esc(dt(it.t)) + '</p>') +
         '<div class="glue-easy"><span class="hm-tag">' + esc(t('glueEasy')) + '</span><p>' + esc(dt(it.easy)) + '</p></div>' +
-        '<div class="glue-ex"><span class="hm-tag">' + esc(t('glueEx')) + '</span><p class="glue-ex-zh notranslate" lang="es" translate="no">' + esc(it.ex.es) + '</p><p class="glue-ex-t">' + esc(dt(it.ex.t)) + '</p></div>' +
+        '<div class="glue-ex"><span class="hm-tag">' + esc(t('glueEx')) + '</span><p class="glue-ex-zh notranslate" lang="es" translate="no">' + esc(it.ex.es) + '</p>' + phonRow(it.ex.es, '') + '<p class="glue-ex-t">' + esc(dt(it.ex.t)) + '</p></div>' +
         '<div class="actions parity-acts"><button class="act act-primary parity-listen" type="button" data-speak="' + esc(it.ex.es) + '" data-rate="1">' + esc(t('listen')) + '</button>' +
         '<button class="act act-soft parity-slow" type="button" data-speak="' + esc(it.ex.es) + '" data-rate="0.8">' + esc(t('slow')) + '</button>' +
         '<button class="act act-soft parity-loop" type="button" data-loop3="' + esc(it.ex.es) + '" aria-label="' + esc(t('loopAria')) + '">' + esc(t('loop3')) + '</button>' +
@@ -17555,7 +17576,7 @@
       var c = catOf(D.business.categories, it.cat); var open = isOpen(it);
       return '<article class="card biz-card' + (open ? '' : ' is-locked') + '" data-id="' + it.id + '">' +
         '<div class="card-top"><span class="chip cat-chip">' + (c ? c.icon + ' ' + esc(dt(c.name)) : '') + '</span>' + (open ? '<span class="sample-badge">' + esc(t(it.tier === 'pro' ? 'pro' : 'sample')) + '</span>' : '<span class="pro-badge">👑 PRO</span>') + '</div>' +
-        '<div class="jp-big notranslate" lang="es" translate="no">' + esc(it.es) + '</div>' +
+        '<div class="jp-big notranslate" lang="es" translate="no">' + esc(it.es) + '</div>' + phonRow(it.es, '') +
         '<div class="meaning">' + esc(dt(it.t)) + '</div>' +
         '<div class="tip-box"><span class="tip-tag">' + esc(t('bizTipTag')) + '</span><p>' + esc(dt(it.tip)) + '</p></div>' +
         '<div class="actions"><button class="act act-primary" type="button" data-speak="' + esc(it.es) + '" data-rate="1">' + esc(t('listen')) + '</button>' +
@@ -17592,7 +17613,7 @@
       var c = catOf(D.humor.categories, it.cat); var open = isOpen(it);
       return '<article class="card hum-card' + (open ? '' : ' is-locked') + '" data-id="' + it.id + '">' +
         '<div class="card-top"><span class="chip cat-chip">' + (c ? c.icon + ' ' + esc(dt(c.name)) : '') + '</span>' + (open ? '<span class="sample-badge">' + esc(t(it.tier === 'pro' ? 'pro' : 'sample')) + '</span>' : '<span class="pro-badge">👑 PRO</span>') + '</div>' +
-        '<div class="jp-big notranslate" lang="es" translate="no">' + esc(it.es) + '</div>' +
+        '<div class="jp-big notranslate" lang="es" translate="no">' + esc(it.es) + '</div>' + phonRow(it.es, '') +
         '<div class="meaning">' + esc(dt(it.real)) + '</div>' +
         '<div class="tip-box"><span class="tip-tag">' + esc(t('humSurfaceTag')) + '</span><p>' + esc(dt(it.literal)) + '</p></div>' +
         '<div class="tip-box"><span class="tip-tag">' + esc(t('humRealTag')) + '</span><p>' + esc(dt(it.real)) + '</p></div>' +
@@ -17748,7 +17769,7 @@
       var arr = groups[k];
       return '<div class="gs-group"><div class="gs-ghead"><span class="gs-badge">' + GS_ICON[k] + ' ' + esc(t(GS_LABEL_KEY[k])) + '</span><span class="gs-gcount">' + arr.length + '</span></div>' +
         arr.map(function (h) {
-          return '<div class="gs-item" data-gs-key="' + k + '" data-gs-id="' + h.id + '"><div class="gs-main"><div class="gs-zh notranslate" lang="es" translate="no">' + esc(h.es) + '</div>' + (h.sub ? '<div class="gs-py">' + esc(h.sub) + '</div>' : '') + '<div class="gs-mean">' + esc(dt(h.t)) + '</div></div>' +
+          return '<div class="gs-item" data-gs-key="' + k + '" data-gs-id="' + h.id + '"><div class="gs-main"><div class="gs-zh notranslate" lang="es" translate="no">' + esc(h.es) + '</div>' + phonRow(h.es, '', 'gs-py gs-phon') + (h.sub ? '<div class="gs-py">' + esc(h.sub) + '</div>' : '') + '<div class="gs-mean">' + esc(dt(h.t)) + '</div></div>' +
             '<div class="gs-acts"><button class="gs-act" type="button" data-speak="' + esc(h.es) + '" data-rate="1" aria-label="' + esc(t('listen')) + '">🔊</button><button class="gs-slow" type="button" data-speak="' + esc(h.es) + '" data-rate="0.8" aria-label="' + esc(t('slow')) + '">🐢</button><button class="gs-go" type="button" data-gs-go="' + k + '">' + esc(t('gsGo')) + '</button></div></div>';
         }).join('') + '</div>';
     }).join('');
