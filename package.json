@@ -8,5 +8,5 @@
     "serve": "python3 -m http.server 8080"
   },
   "license": "UNLICENSED",
-  "author": "ONVIA TRADING Co., Ltd."
+  "author": "ONVIA Co., Ltd."
 }

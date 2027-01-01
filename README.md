@@ -164,4 +164,4 @@ QA hook: `window.MalPopES._setPro(true)` (also the "QA preview: unlock everythin
 `window.MalPopES.ensureAllExt(cb)` / `ensureExt(kind, cb)` for lazy packs ·
 `window.MalPopES.sampleAudioMap` / `sampleAudioFile(text)` / `sampleAudioPlay` / `stopSampleAudio` / `sampleAudioState()` for the v2.1 sample MP3 layer.
 
-© 2026 ONVIA TRADING Co., Ltd.
+© 2026 ONVIA Co., Ltd.
