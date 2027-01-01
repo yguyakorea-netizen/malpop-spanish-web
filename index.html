@@ -39,6 +39,7 @@
 <link rel="stylesheet" href="styles.css?v=20270102nativephon1">
 <link rel="stylesheet" href="stamp.css?v=20261231c">
 <link rel="stylesheet" href="hermes.css?v=20270102why">
+<link rel="stylesheet" href="taboos.css?v=20270102a">
 <style>@media (min-width:900px){#stampMount.pst-inset{margin-left:28px;margin-right:28px}}</style>
   <meta name="naver-site-verification" content="0b3babe38883f6eca474909fd1ed35014d6d14fd" />
 <!-- 👑 MalPop Chairman VIP pass (SHA-256 digest only — token never stored in source) -->
@@ -241,6 +242,18 @@
     <span class="rz-cta-go" aria-hidden="true">→</span>
   </button>
 
+  <!-- 🚫 Don'ts 20 — slim home entry → tab-taboos (5 SAMPLE / 15 PRO · data-taboos-20.js lazy-loaded on first open) -->
+  <div class="taboo-entry quiz-entry">
+    <button class="taboo-entry-btn" id="tabooBanner" type="button" aria-label="Don'ts 20">
+      <span class="taboo-entry-ico" aria-hidden="true">🚫</span>
+      <span class="taboo-entry-txt">
+        <b><span data-i18n="tabooBannerTitle">Don'ts 20</span> <span class="taboo-entry-badge" data-i18n="tabooBannerBadge">5 sample</span></b>
+        <small data-i18n="tabooBannerSub">What not to do — and what to say instead</small>
+      </span>
+      <span class="taboo-entry-go" aria-hidden="true">›</span>
+    </button>
+  </div>
+
   <!-- 🔥 Today's 3-Min Course (JS-rendered: streak · freeze · 3 steps · 7-day flame calendar) -->
   <section class="quest" id="questBar" aria-label="Today's 3-Min Course" data-i18n-aria="questAria"></section>
 
@@ -258,6 +271,7 @@
       <button class="mode-tab pack-tab" type="button" role="tab" aria-selected="false" data-tab="humor" id="tab-humor" data-i18n="tabHumor">😂 Humor (300)</button>
       <button class="mode-tab" type="button" role="tab" aria-selected="false" data-tab="review" id="tab-review" data-i18n="tabReview">🔁 Review</button>
       <button class="mode-tab" type="button" role="tab" aria-selected="false" data-tab="quiz" id="tab-quiz" data-i18n="tabQuiz">🎮 Quiz · 5 LV</button>
+      <button class="mode-tab pack-tab" type="button" role="tab" aria-selected="false" data-tab="taboos" id="tab-taboos" data-i18n="tabTaboos">🚫 Don'ts (20)</button>
     </nav>
   </div>
 
@@ -545,6 +559,25 @@
       <div id="quizPlay" hidden></div>
       <div id="quizResult" hidden></div>
     </section>
+    <!-- 🚫 Don'ts 20 — Cultural Taboos (5 SAMPLE / 15 PRO) · data-taboos-20.js lazy-loaded on first open -->
+    <section class="panel" id="panel-taboos" role="tabpanel" aria-labelledby="tab-taboos" hidden>
+      <h2 class="sr-only" id="tabooH2" data-i18n="tabTaboos">🚫 Don'ts (20)</h2>
+      <header class="taboo-hero">
+        <span class="taboo-hero-kicker" data-i18n="tabooHeroKicker">🚫 DON'TS 20 · CULTURAL TABOOS</span>
+        <h3 class="taboo-hero-title" data-i18n="tabooHeroTitle">20 cosas que no debes hacer en España y Latinoamérica</h3>
+        <p class="taboo-hero-sub" data-i18n="tabooHeroSub">Etiqueta y reglas reales, y el español exacto para decir en su lugar.</p>
+        <span class="taboo-hero-stats" id="tabooHeroStats" data-i18n="tabooHeroStats">20 don'ts · 5 SAMPLE · 15 PRO</span>
+      </header>
+      <div class="list-meta">
+        <span class="count" id="tabooCount">20</span>
+        <span id="tabooMetaHint" data-i18n="tabooMetaHint">5 don'ts open to try · 15 more with Pro</span>
+      </div>
+      <div id="tabooProNote" hidden></div>
+      <div class="taboo-list" id="tabooList"></div>
+      <div class="empty" id="tabooEmpty" hidden data-i18n="tabooEmpty">No don'ts to show.</div>
+      <audio id="tabooAudio" preload="none"></audio>
+    </section>
+
   </main>
 
   <footer class="foot">
@@ -646,7 +679,7 @@
 <script src="data-rizz.js?v=rizz100"></script>
 <script src="i18n.js?v=20270101onvia1"></script>
 <script src="malpop-phonetic.min.js?v=20270102v11" defer></script>
-<script src="app.js?v=20270102nativephon1"></script>
+<script src="app.js?v=20270102taboos"></script>
 <script src="tab-polish.js?v=20261231ux" defer></script>
 <script src="scroll-tabs.js?v=20261231a" defer></script>
 <!-- ✨ MalPop Passport Stamp (Daily Passport Stamp) — listen to one line a day → a quiet orange stamp (localStorage · 0 cost) -->
