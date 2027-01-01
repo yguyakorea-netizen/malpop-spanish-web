@@ -16484,13 +16484,13 @@
      WHY headline → tap ✈️ / 💕 / 💼 → one real line plays from an existing native MP3
      (repo-local audio/sample + Backblaze B2 · no new audio is generated). */
   var WHY_SCENES = {
-    travel: { text: "Queremos una mesa para tres, por favor.", meaning: {
+    travel: { text: "Queremos una mesa para tres, por favor.", roman: "keh-REH-mos OO-nah MEH-sah pah-rah TRES, por fah-VOR.", phon: { ko: "케레모스 우나 메사 파라 트레스, 포르 파보르.", ja: "ケレモス ウナ メサ パラ トレス、ポル ファボール。" }, meaning: {
       en: "We'd like a table for three, please.", ko: "3인용 테이블 부탁드려요.", ja: "3人用のテーブルをお願いします。", zh: "请给我们一张三人桌。",
       vi: "Chúng tôi muốn một bàn cho ba người.", th: "ขอบโต๊ะสำหรับสามคนหน่อย", fr: "Nous voudrions une table pour trois, s'il vous plaît.", de: "Wir hätten gern einen Tisch für drei, bitte.", id: "Kami mau meja untuk tiga orang.", pt: "Queremos uma mesa para três, por favor." } },
-    love: { text: "Siempre haces que la gente se sienta bienvenida.", meaning: {
+    love: { text: "Siempre haces que la gente se sienta bienvenida.", roman: "SYEM-preh AH-ses keh lah HEN-teh seh SYEN-tah byem-beh-NEE-dah.", phon: { ko: "시엠프레 아세스 케 라 헨테 세 시엔타 비엔베니다.", ja: "シエンプレ アセス ケ ラ ヘンテ セ シエンタ ビエンベニダ。" }, meaning: {
       en: "You always make people feel welcome.", ko: "넌 항상 사람들을 편안하게 맞아 줘.", ja: "あなたはいつも、みんなを温かく迎え入れる。", zh: "你总能让身边的人感到被欢迎。",
       vi: "Bạn luôn khiến mọi người cảm thấy được chào đón.", th: "คุณทำให้ทุกคนรู้สึกอบอุ่นเสมอ", fr: "Tu fais toujours en sorte que les gens se sentent bienvenus.", de: "Du gibst anderen immer das Gefühl, willkommen zu sein.", id: "Kamu selalu membuat orang merasa diterima.", pt: "Você sempre faz as pessoas se sentirem bem-vindas." } },
-    work: { text: "¿Todos pueden ver mi pantalla?", meaning: {
+    work: { text: "¿Todos pueden ver mi pantalla?", roman: "TOH-dos PWEH-den ber mee pahn-TAH-yah?", phon: { ko: "토도스 푸에덴 베르 미 판타야?", ja: "トドス プエデン ベル ミ パンタヤ？" }, meaning: {
       en: "Can everyone see my screen?", ko: "다들 제 화면 보이시나요?", ja: "みなさん、私の画面は見えていますか？", zh: "大家能看到我的屏幕吗？",
       vi: "Mọi người có thấy màn hình của tôi không?", th: "ทุกคนเห็นหน้าจอของฉันไหม", fr: "Est-ce que tout le monde voit mon écran ?", de: "Können alle meinen Bildschirm sehen?", id: "Semua orang bisa melihat layar saya?", pt: "Todos conseguem ver a minha tela?" } }
   };
@@ -16506,6 +16506,28 @@
     if (!src) { try { src = b2AudioFor(text); } catch (e) {} }
     return src;
   }
+  /* 🈯 WHY pronunciation line — follows the UI language's own script:
+     ko UI → natural Hangul pronunciation · ja UI → natural Katakana pronunciation
+     · every other UI → the existing Easy Phonetic roman line. */
+  function whyPhonFor(sc) {
+    if (!sc) return '';
+    if (state.lang === 'ko') return (sc.phon && sc.phon.ko) || sc.roman || '';
+    if (state.lang === 'ja') return (sc.phon && sc.phon.ja) || sc.roman || '';
+    return sc.roman || '';
+  }
+  function whyPhonLang(sc) {
+    if (state.lang === 'ko' && sc && sc.phon && sc.phon.ko) return 'ko';
+    if (state.lang === 'ja' && sc && sc.phon && sc.phon.ja) return 'ja';
+    return 'es-Latn';
+  }
+  function whyPaintPhon(sc) {
+    var rom = $('#whyRoman');
+    if (!rom) return;
+    var txt = whyPhonFor(sc);
+    rom.textContent = txt;
+    rom.lang = whyPhonLang(sc);
+    rom.hidden = !txt;
+  }
   function whySyncLang() {
     var p1 = $('#whyPlay1x'), p08 = $('#whyPlaySlow');
     if (p1) p1.setAttribute('aria-label', t('whyPlayAria'));
@@ -16514,6 +16536,7 @@
     var sc = WHY_SCENES[whySceneId];
     var mean = $('#whyMeaning');
     if (sc && mean) mean.textContent = sc.meaning[state.lang] || sc.meaning.en || '';
+    whyPaintPhon(sc);
   }
   function whyPaint() {
     var a = whyAudioEl();
@@ -16542,6 +16565,7 @@
     whyErred = false;
     var card = $('#whyCard'), say = $('#whySay'), mean = $('#whyMeaning');
     if (say) say.textContent = sc.text;
+    whyPaintPhon(sc);
     if (mean) mean.textContent = sc.meaning[state.lang] || sc.meaning.en || '';
     if (card) card.hidden = false;
     $$('.why-chip').forEach(function (b) {
@@ -17952,6 +17976,7 @@
       b2AudioBase: B2_AUDIO_BASE,
       b2AudioDir: B2_AUDIO_DIR,
     whySelect: whySelect, whyPlay: whyPlay, whyStop: whyStop,
+    whyPhonFor: whyPhonFor,
     whyState: function () { var a = whyAudioEl(); return { scene: whySceneId, playing: !!(a && !a.paused && whyPlayingBtn), rate: a ? a.playbackRate : null, src: a ? a.currentSrc || a.src : '' }; }
     };
   }
