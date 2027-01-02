@@ -17874,33 +17874,27 @@
     h += '<button class="pill pill-saved' + (state.survCat === 'saved' ? ' is-active' : '') + '" type="button" data-surv-cat="saved">' + esc(t('vocSaved', { n: sn })) + '</button>';
     box.innerHTML = h;
   }
+  /* 🧳 2027-01-02 v3.0 — Survival renders through sit-accordion.js (top search box + 1-line category
+     accordion · collapsed by default). Kept as one delegate so setPro / setLang / lazy-pack callbacks
+     and ⭐ star toggles all refresh the accordion; the classic pills/list renderer is retired. */
   function renderSurvival() {
-    var list = $('#survList'); if (!list) return;
-    renderSurvPills();
-    var items = survFiltered();
-    var cat = state.survCat !== 'all' && state.survCat !== 'saved' ? catOf(D.survival.categories, state.survCat) : null;
-    $('#survBanner').innerHTML = cat ? '<span class="cat-ico" aria-hidden="true">' + cat.icon + '</span><span class="cat-txt"><b>' + esc(dt(cat.name)) + '</b><small>' + esc(dt(cat.desc)) + '</small></span>' : '';
-    $('#survCount').textContent = t('survCount', { n: fmt(items.length) });
-    var sN = items.filter(function (x) { return x.tier !== 'pro'; }).length, pN = items.length - sN;
-    $('#survHint').textContent = t('metaHint', { s: sN, p: pN });
-    var show = items.slice(0, state.survPage * PAGE);
-    list.innerHTML = show.map(function (it) {
-      var c = catOf(D.survival.categories, it.cat); var open = isOpen(it); var saved = !!state.saved[it.id];
-      return '<article class="card surv-card' + (open ? '' : ' is-locked') + '" data-id="' + it.id + '">' +
-        '<div class="card-top"><span class="chip cat-chip">' + (c ? c.icon + ' ' + esc(dt(c.name)) : '') + '</span>' + (open ? '<span class="sample-badge">' + esc(t(it.tier === 'pro' ? 'pro' : 'sample')) + '</span>' : '<span class="pro-badge">👑 PRO</span>') +
-        '<button class="star-btn" type="button" data-star="' + it.id + '" aria-pressed="' + saved + '" aria-label="' + esc(saved ? t('starAriaOn') : t('starAria')) + '">' + (saved ? '★' : '☆') + '</button></div>' +
-        '<div class="jp-row"><div class="jp-main"><div class="jp-big notranslate" lang="es" translate="no">' + esc(it.es) + '</div>' + phonRow(it.es, '') + '</div>' +
-        '<button class="speak-big" type="button" data-speak="' + esc(it.es) + '" data-rate="1" aria-label="' + esc(t('listen')) + '">🔊</button></div>' +
-        '<div class="meaning">' + esc(dt(it.t)) + '</div>' +
-        '<div class="tip-box"><span class="tip-tag">' + esc(t('survTip')) + '</span><p>' + esc(dt(it.tip)) + '</p></div>' +
-        '<div class="actions"><button class="act act-primary" type="button" data-speak="' + esc(it.es) + '" data-rate="1">' + esc(t('listen')) + '</button>' +
-        '<button class="act act-soft" type="button" data-speak="' + esc(it.es) + '" data-rate="0.8">' + esc(t('slow')) + '</button>' +
-        '<button class="act act-loop" type="button" data-loop3="' + esc(it.es) + '" aria-label="' + esc(t('loopAria')) + '">' + esc(t('loop3')) + '</button>' +
-        '<button class="act act-soft srs-act" type="button" data-srs-add="survival:' + it.id + '">' + esc(t('srsAdd')) + '</button></div></article>';
-    }).join('');
-    var more = $('#survMore');
-    if (show.length < items.length) { more.hidden = false; more.textContent = t('moreBtn', { n: items.length - show.length }); } else more.hidden = true;
-    var emp = $('#survEmpty'); emp.hidden = items.length > 0; emp.textContent = state.survCat === 'saved' ? t('revEmpty') : t('emptySearch');
+    if (window.MalPopSitAcc && typeof window.MalPopSitAcc.render === 'function') window.MalPopSitAcc.render();
+  }
+  function savedCount() { var n = 0; for (var k in state.saved) if (state.saved[k]) n++; return n; }
+  function survCard(it) {
+    var c = catOf(D.survival.categories, it.cat); var open = isOpen(it); var saved = !!state.saved[it.id];
+    var cname = c ? ((window.MalPopSitAcc && window.MalPopSitAcc.catName) ? window.MalPopSitAcc.catName(c) : dt(c.name)) : '';
+    return '<article class="card surv-card' + (open ? '' : ' is-locked') + '" data-id="' + it.id + '">' +
+      '<div class="card-top"><span class="chip cat-chip">' + (c ? c.icon + ' ' + esc(cname) : '') + '</span>' + (open ? '<span class="sample-badge">' + esc(t(it.tier === 'pro' ? 'pro' : 'sample')) + '</span>' : '<span class="pro-badge">👑 PRO</span>') +
+      '<button class="star-btn" type="button" data-star="' + it.id + '" aria-pressed="' + saved + '" aria-label="' + esc(saved ? t('starAriaOn') : t('starAria')) + '">' + (saved ? '★' : '☆') + '</button></div>' +
+      '<div class="jp-row"><div class="jp-main"><div class="jp-big notranslate" lang="es" translate="no">' + esc(it.es) + '</div>' + phonRow(it.es, '') + '</div>' +
+      '<button class="speak-big" type="button" data-speak="' + esc(it.es) + '" data-rate="1" aria-label="' + esc(t('listen')) + '">🔊</button></div>' +
+      '<div class="meaning">' + esc(dt(it.t)) + '</div>' +
+      '<div class="tip-box"><span class="tip-tag">' + esc(t('survTip')) + '</span><p>' + esc(dt(it.tip)) + '</p></div>' +
+      '<div class="actions"><button class="act act-primary" type="button" data-speak="' + esc(it.es) + '" data-rate="1">' + esc(t('listen')) + '</button>' +
+      '<button class="act act-soft" type="button" data-speak="' + esc(it.es) + '" data-rate="0.8">' + esc(t('slow')) + '</button>' +
+      '<button class="act act-loop" type="button" data-loop3="' + esc(it.es) + '" aria-label="' + esc(t('loopAria')) + '">' + esc(t('loop3')) + '</button>' +
+      '<button class="act act-soft srs-act" type="button" data-srs-add="survival:' + it.id + '">' + esc(t('srsAdd')) + '</button></div></article>';
   }
 
   /* ── 9:16 emergency wallpaper (canvas) ── */
@@ -19016,7 +19010,8 @@
     window.MalPopES = {
       _setPro: setPro, state: state, t: t, _taboos: TABOO_EXPORT,
       pronData: function () { return D.pron; }, vocabData: function () { return D.vocab; }, patternsData: function () { return D.patterns; },
-      survivalData: function () { return D.survival; }, dialectData: function () { return D.dialects; }, textbookData: function () { return D.textbook; },
+      survivalData: function () { return D.survival; }, survival: function () { return D.survival; }, _survCard: survCard, _savedCount: savedCount,
+      dialectData: function () { return D.dialects; }, textbookData: function () { return D.textbook; },
       vibeData: function () { return D.vibe; }, rizzData: function () { return D.rizz; }, glueData: function () { return window.MALPOP_ES_GLUE || null; },
       businessData: function () { return D.business; }, humorData: function () { return D.humor; },
       ensureExt: ensureExt, ensureAllExt: ensureAllExt, counts: counts, totals: totals,

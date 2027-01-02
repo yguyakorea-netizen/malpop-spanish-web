@@ -83,6 +83,7 @@
 <link rel="stylesheet" href="scroll-ux.css?v=20270102scroll1">
 <link rel="stylesheet" href="lang-picker.css?v=20270102lp1">
 <link rel="stylesheet" href="commute.css?v=20270102cm1">
+<link rel="stylesheet" href="sit-accordion.css?v=20270102acc1">
 <style>@media (min-width:900px){#stampMount.pst-inset{margin-left:28px;margin-right:28px}}</style>
   <meta name="naver-site-verification" content="0b3babe38883f6eca474909fd1ed35014d6d14fd" />
 <!-- 👑 MalPop Chairman VIP pass (SHA-256 digest only — token never stored in source) -->
@@ -392,6 +393,19 @@
         <h2 data-i18n="survTitle">Travel Survival — 3,000 phrases</h2>
         <p data-i18n="survSub">31 real-life situations: airport · immigration · hotel · restaurant &amp; tapas · café &amp; bar · shopping · transport · doctor · emergency · taxi · phone · Bank &amp; Exchange · Sightseeing &amp; Tours · Car Rental &amp; Driving · Lost &amp; Police Report · Apartment &amp; Long Stay · Nightlife &amp; Friends · Post Office &amp; Parcels · Tickets &amp; Events · Salon &amp; Barbershop · Gym &amp; Sports Club · Beach &amp; Swimming · Delivery &amp; Takeout · Pet &amp; Vet · Cinema &amp; Theatre · Laundromat &amp; Dry Cleaning · School &amp; Parents · Neighbours &amp; Building · Weather &amp; Storm · Stadium &amp; Matches · Family &amp; Kids. Tap 🔊 to listen, 🐢 for slow, ⭐ to save for later.</p>
       </div>
+      <!-- 🔍 Survival v3.0 (2027-01-02) — top search box + 1-line category accordion (sit-accordion.css · sit-accordion.js) -->
+      <div class="sit-search" role="search" aria-label="Buscar situaciones y frases">
+        <div class="sit-search-box">
+          <svg class="sit-search-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="6.4"/><path d="M15.8 15.8L20.5 20.5"/></svg>
+          <input id="sitSearchInput" class="sit-search-in" type="search" inputmode="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Buscar situaciones y frases…" data-i18n-ph="survSearch" data-i18n-aria="survSearch" aria-label="Buscar situaciones y frases">
+          <button type="button" class="sit-search-clear" id="sitSearchClear" aria-label="Borrar búsqueda" data-i18n-aria="survClear" hidden>×</button>
+        </div>
+      </div>
+      <div id="sitAccordion" class="sit-acc" role="region" aria-label="Categorías de situaciones"></div>
+      <div id="sitSearchPanel" class="sit-search-res" hidden></div>
+      <div class="sit-hf">
+        <button class="hf-start" type="button" data-hf-start="survival" data-i18n="hfStart" data-i18n-aria="hfStartAria">🎧 Hands-free</button>
+      </div>
 
       <!-- 🚨 Spain + Mexico emergency numbers — one-tap tel: (112 Europe/Spain · 911 Mexico · 091 Spain National Police) -->
       <div class="emerg-bar" id="emergBar" role="group" data-i18n-aria="emergAria" aria-label="Spain and Mexico emergency numbers — tap to call">
@@ -433,21 +447,6 @@
         <div class="klook-txt"><b data-i18n="klookBannerTitle">🎟️ Travel tickets &amp; tours · Klook</b><small data-i18n="klookBannerSub">Airport trains, Alhambra tickets and day tours in Spain and Mexico — book ahead on Klook.</small></div>
         <a class="klook-cta" id="klookSurvival" href="https://saleinfo.co.kr/rO5HgH" target="_blank" rel="noopener noreferrer sponsored" data-affiliate="klook"><span data-i18n="klookBannerBtn">Book on Klook ↗</span></a>
       </div>
-      <div class="search-wrap">
-        <span class="search-ico" aria-hidden="true">🔍</span>
-        <input id="survSearch" class="search-input" type="search" inputmode="search" autocomplete="off" spellcheck="false" data-i18n-ph="survSearch" placeholder="Search Spanish, a meaning or your language…" aria-label="Search phrases">
-        <button id="survSearchClear" class="search-clear" type="button" hidden data-i18n-aria="survClear" aria-label="Clear search">✕</button>
-      </div>
-      <div class="pills" id="survPills" aria-label="Category filter"></div>
-      <div class="cat-banner" id="survBanner"></div>
-      <div class="list-meta">
-        <span class="count" id="survCount">3,000 phrases</span>
-        <span id="survHint" data-i18n="metaHint"></span>
-        <button class="hf-start" type="button" data-hf-start="survival" data-i18n="hfStart" data-i18n-aria="hfStartAria">🎧 Hands-free</button>
-      </div>
-      <div class="card-list" id="survList"></div>
-      <div class="more-row"><button class="more-btn" type="button" id="survMore" hidden></button></div>
-      <div class="empty" id="survEmpty" hidden></div>
       <p class="kit-affiliate" id="survAffiliate" data-i18n="kitAffiliate">Affiliate link: we may earn a small commission at no extra cost to you.</p>
     </section>
 
@@ -760,5 +759,6 @@ window.MALPOP_STAMP_CFG = {
 <script src="hermes.js?v=20270102l10n1"></script>
 <!-- 🚇 Commute 10 — 10-minute audio playlist · offline pack (Cache API) · 1080×1920 story card -->
 <script src="commute.js?v=20270102cm1" defer></script>
+<script src="sit-accordion.js?v=20270102acc1" defer></script>
 </body>
 </html>
