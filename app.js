@@ -16406,6 +16406,7 @@
     }
   }
   function sampleAudioPlay(text, rate, onEnd, onFail) {
+    if (window.MalPopCommute && window.MalPopCommute.onOtherAudio) { try { window.MalPopCommute.onOtherAudio(); } catch (e) {} }
     whyStop();
     var file = sampleAudioFile(text);
     if (!file) return false;
@@ -16444,6 +16445,7 @@
     } catch (e) { return false; }
   }
   function speakTTS(text, rate, onend) {
+    if (window.MalPopCommute && window.MalPopCommute.onOtherAudio) { try { window.MalPopCommute.onOtherAudio(); } catch (e) {} }
     if (!synth) { try { synth = window.speechSynthesis || null; } catch (e) {} }
     if (!text || !synth || typeof window.SpeechSynthesisUtterance !== 'function') { if (onend) setTimeout(onend, 30); return; }
     try {
@@ -16579,6 +16581,7 @@
     var sc = whySceneId ? WHY_SCENES[whySceneId] : null;
     var a = whyAudioEl();
     if (!sc || !a) return;
+    if (window.MalPopCommute && window.MalPopCommute.onOtherAudio) { try { window.MalPopCommute.onOtherAudio(); } catch (e) {} }
     var src = whyClipFor(sc.text);
     if (!src) return;
     whyErred = false;
@@ -18124,6 +18127,7 @@
   function tabooPlay(id, rate) {
     var it = tabooItem(id), a = tabooAudioEl();
     if (!it || !a) return;
+    if (window.MalPopCommute && window.MalPopCommute.onOtherAudio) { try { window.MalPopCommute.onOtherAudio(); } catch (e) {} }
     rate = rate < 1 ? 0.8 : 1.0;
     var src = TB.audioBase + it.audio;
     try { if (typeof stopSampleAudio === 'function') stopSampleAudio(); if (typeof hfStop === 'function' && typeof HF !== 'undefined' && HF.playing) hfStop(); if ('speechSynthesis' in window) window.speechSynthesis.cancel(); if (typeof whyStop === 'function') whyStop(); } catch (e) { /* ignore */ }
@@ -18206,7 +18210,19 @@
       b2AudioDir: B2_AUDIO_DIR,
     whySelect: whySelect, whyPlay: whyPlay, whyStop: whyStop,
     whyPhonFor: whyPhonFor,
-    whyState: function () { var a = whyAudioEl(); return { scene: whySceneId, playing: !!(a && !a.paused && whyPlayingBtn), rate: a ? a.playbackRate : null, src: a ? a.currentSrc || a.src : '' }; }
+    whyState: function () { var a = whyAudioEl(); return { scene: whySceneId, playing: !!(a && !a.paused && whyPlayingBtn), rate: a ? a.playbackRate : null, src: a ? a.currentSrc || a.src : '' }; },
+    /* 🚇 Commute 10 (commute.js) hooks */
+    isPro: function () { return !!state.pro; },
+    openPro: openPro,
+    _toast: toast,
+    _phon: nativePhon,
+    _clip: sampleAudioFile,
+    _stopMedia: function () {
+      try { stopSampleAudio(); } catch (e) {}
+      try { whyStop(); } catch (e) {}
+      try { stopTabooAudio(); } catch (e) {}
+      try { hfStop(true); } catch (e) {}
+    }
     };
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
