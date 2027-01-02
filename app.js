@@ -16689,6 +16689,7 @@
     if (LANGS.indexOf(l) < 0) l = 'en';
     state.lang = l; store.set(LS.lang, l);
     applyI18n(); fillCounts(); whySyncLang(); renderQuest(); renderStreak();
+    if (window.__mpI18nReveal) window.__mpI18nReveal();
     renderPron(); renderVocab(); renderPatterns(); renderSurvival(); renderDialects(); renderTextbook(); renderVibe(); renderRizz();
     if (state.glueLoaded) renderGlue();
     if (D.business) renderBusiness();
@@ -17872,6 +17873,8 @@
     if ((el = e.target.closest('#tabooBanner'))) { showTab('taboos'); return; }
     if ((el = e.target.closest('[data-taboo-play]'))) { e.preventDefault(); tabooPlay(el.getAttribute('data-taboo-play'), Number(el.getAttribute('data-rate')) || 1); return; }
     if ((el = e.target.closest('[data-pro-open="taboos"]'))) { e.preventDefault(); tabooOpenPro(); return; }
+    // 🔒 PRO locked card (vocab · survival · textbook · patterns · vibe · rizz): its 듣기 1.0x / 느리게 0.8x / 🔊 / 3× loop / 복습 buttons open the Pro sheet — never play speech or show the browser TTS toast
+    if (e.target.closest('.card.is-locked') && e.target.closest('[data-speak], [data-loop3], [data-srs-add]')) { e.preventDefault(); openPro(); return; }
     if ((el = e.target.closest('[data-speak]'))) { e.preventDefault(); speak(el.getAttribute('data-speak'), parseFloat(el.getAttribute('data-rate') || '1')); return; }
     if ((el = e.target.closest('[data-loop3]'))) { e.preventDefault(); loop3(el.getAttribute('data-loop3')); return; }
     if ((el = e.target.closest('[data-srs-add]'))) { e.preventDefault(); srsAdd(el.getAttribute('data-srs-add')); return; }
@@ -18178,6 +18181,7 @@
     state.pro = store.get(LS.pro) === '1';
     loadSaved(); loadSrs(); loadQuest(); touchStreak();
     applyI18n(); fillCounts(); initWhy(); whySyncLang(); renderStreak(); renderQuest();
+    if (window.__mpI18nReveal) window.__mpI18nReveal();
     renderPron(); renderVocab(); renderPatterns(); renderSurvival(); renderDialects(); renderTextbook(); renderVibe(); renderRizz();
     wallInit();
     document.addEventListener('click', onClick);
