@@ -9,7 +9,7 @@
          →  16,050 searchable items
    UI: 10 learner languages (i18n.js: EN · KO · JA · ZH · VI · TH · FR · DE · ID · PT) · v2.0 packs carry 10-language meanings.
    TTS: Web Speech API (es-ES) with a safe silent fallback.
-   +15,720 PRO clips (2027-01-01 · 1호기 500 + 2호기 1,000 + 3호기 70 Rizz + 4호기 150 Vibe + 5호기 1,000 + 6호기 1,000 + 7호기 1,000 + 8호기 1,000 + 9호기 1,000 + 10호기 1,000 + 11호기 1,000 + 12호기 1,000 + 13호기 1,000 + 14호기 1,000 + 15호기 1,000 + 16호기 1,000 + 17호기 1,000 + 18호기 1,000 — Patterns · Rizz · Vibe · Textbook · Humor · Business · Glue · Dialects · Pron PRO 100% complete · Vocab PRO words 6,133) live on Backblaze B2 → see B2_AUDIO_MAP below (local audio/sample first → B2 stream → TTS). */
+   +15,739 PRO clips (2027-01-01 · 1호기 500 + 2호기 1,000 + 3호기 70 Rizz + 4호기 150 Vibe + 5호기 1,000 + 6호기 1,000 + 7호기 1,000 + 8호기 1,000 + 9호기 1,000 + 10호기 1,000 + 11호기 1,000 + 12호기 1,000 + 13호기 1,000 + 14호기 1,000 + 15호기 1,000 + 16호기 1,000 + 17호기 1,000 + 18호기 1,000 + 19호기 19 패턴 예문 백필 (2027-01-02) — Patterns · Rizz · Vibe · Textbook · Humor · Business · Glue · Dialects · Pron PRO 100% complete · Vocab PRO words 6,133) live on Backblaze B2 → see B2_AUDIO_MAP below (local audio/sample first → B2 stream → TTS). */
 (function () {
   'use strict';
 
@@ -81,16 +81,16 @@
   var I18N = window.MALPOP_ES_I18N || { en: {} };
   /* ✨ WHY hero i18n — 3-second scene chips + trust line (10 learner UI languages) */
   var I18N_WHY = {
-    en: { heroTitle: 'Order, joke, and connect like a local<br>in real Spanish.', heroTrust: '16,062 items · native AI MP3 · by ONVIA', whyChipTravel: 'Travel', whyChipLove: 'Love & Daily', whyChipWork: 'Work & Opportunity', whySceneAria: 'Pick a scene', whyPlayAria: 'Play at 1.0x', whySlowAria: 'Play slowly at 0.8x', whyError: "Couldn't load the sound — check your connection." },
-    ko: { heroTitle: '현지인처럼 주문하고, 농담하고, 이어지세요<br>진짜 스페인어로.', heroTrust: '16,062개 항목 · 원어민 AI MP3 · by ONVIA', whyChipTravel: '여행', whyChipLove: '연애·일상', whyChipWork: '직장·기회', whySceneAria: '장면 고르기', whyPlayAria: '1.0배속으로 듣기', whySlowAria: '0.8배속으로 천천히 듣기', whyError: '소리를 불러오지 못했어요 — 연결을 확인해 주세요.' },
-    ja: { heroTitle: '注文も、冗談も、地元の人のように<br>本物のスペイン語で。', heroTrust: '16,062 フレーズ · ネイティブ AI MP3 · by ONVIA', whyChipTravel: '旅行', whyChipLove: '恋愛・日常', whyChipWork: '仕事・チャンス', whySceneAria: '場面を選ぶ', whyPlayAria: '1.0倍で再生', whySlowAria: '0.8倍でゆっくり再生', whyError: '音声を読み込めませんでした — 接続を確認してください。' },
-    zh: { heroTitle: '像当地人一样点餐、开玩笑、交朋友，<br>用真正的西班牙语。', heroTrust: '16,062 句 · 母语级 AI MP3 · by ONVIA', whyChipTravel: '旅行', whyChipLove: '恋爱·日常', whyChipWork: '职场·机会', whySceneAria: '选择一个场景', whyPlayAria: '以 1.0 倍播放', whySlowAria: '以 0.8 倍慢速播放', whyError: '无法加载音频 — 请检查网络连接。' },
-    vi: { heroTitle: 'Gọi món, đùa vui và kết nối như người bản xứ<br>bằng tiếng Tây Ban Nha thật.', heroTrust: '16.062 câu · MP3 AI giọng bản xứ · by ONVIA', whyChipTravel: 'Du lịch', whyChipLove: 'Tình yêu & đời thường', whyChipWork: 'Công việc & cơ hội', whySceneAria: 'Chọn một cảnh', whyPlayAria: 'Phát 1.0x', whySlowAria: 'Phát chậm 0.8x', whyError: 'Không tải được âm thanh — hãy kiểm tra kết nối.' },
-    th: { heroTitle: 'สั่งอาหาร เล่นมุก และเชื่อมใจเหมือนคนท้องถิ่น<br>ด้วยภาษาสเปนจริง ๆ', heroTrust: '16,062 รายการ · MP3 AI เสียงเจ้าของภาษา · by ONVIA', whyChipTravel: 'ท่องเที่ยว', whyChipLove: 'ความรัก & ชีวิตประจำวัน', whyChipWork: 'งาน & โอกาส', whySceneAria: 'เลือกฉาก', whyPlayAria: 'เล่นที่ 1.0x', whySlowAria: 'เล่นช้า ๆ ที่ 0.8x', whyError: 'โหลดเสียงไม่สำเร็จ — โปรดตรวจสอบการเชื่อมต่อ' },
-    fr: { heroTitle: "Commander, plaisanter et créer du lien comme un local<br>en vrai espagnol.", heroTrust: '16 062 éléments · MP3 IA voix natives · by ONVIA', whyChipTravel: 'Voyage', whyChipLove: 'Amour & quotidien', whyChipWork: 'Travail & opportunité', whySceneAria: 'Choisissez une scène', whyPlayAria: 'Lire à 1.0x', whySlowAria: 'Lire lentement à 0.8x', whyError: 'Impossible de charger le son — vérifiez votre connexion.' },
-    de: { heroTitle: 'Bestellen, scherzen und dich verbinden wie ein Einheimischer<br>in echtem Spanisch.', heroTrust: '16.062 Einträge · KI-MP3 in Muttersprachler-Qualität · by ONVIA', whyChipTravel: 'Reise', whyChipLove: 'Liebe & Alltag', whyChipWork: 'Beruf & Chance', whySceneAria: 'Szene wählen', whyPlayAria: 'Mit 1.0x abspielen', whySlowAria: 'Langsam mit 0.8x abspielen', whyError: 'Sound konnte nicht geladen werden — prüfe deine Verbindung.' },
-    id: { heroTitle: 'Pesan, bercanda, dan terhubung seperti warga lokal<br>dalam bahasa Spanyol asli.', heroTrust: '16.062 frasa · MP3 AI penutur asli · by ONVIA', whyChipTravel: 'Jalan-jalan', whyChipLove: 'Cinta & sehari-hari', whyChipWork: 'Kerja & peluang', whySceneAria: 'Pilih adegan', whyPlayAria: 'Putar 1.0x', whySlowAria: 'Putar pelan 0.8x', whyError: 'Tidak dapat memuat suara — periksa koneksi Anda.' },
-    pt: { heroTitle: 'Peça, brinque e conecte-se como um local<br>em espanhol de verdade.', heroTrust: '16.062 itens · MP3 de IA nativa · by ONVIA', whyChipTravel: 'Viagem', whyChipLove: 'Amor e dia a dia', whyChipWork: 'Trabalho e oportunidade', whySceneAria: 'Escolha uma cena', whyPlayAria: 'Reproduzir em 1.0x', whySlowAria: 'Reproduzir devagar em 0.8x', whyError: 'Não foi possível carregar o som — verifique sua conexão.' }
+    en: { heroTitle: 'Order, joke, and connect like a local<br>in real Spanish.', heroTrust: '16,081 items · native AI MP3 · by ONVIA', whyChipTravel: 'Travel', whyChipLove: 'Love & Daily', whyChipWork: 'Work & Opportunity', whySceneAria: 'Pick a scene', whyPlayAria: 'Play at 1.0x', whySlowAria: 'Play slowly at 0.8x', whyError: "Couldn't load the sound — check your connection." },
+    ko: { heroTitle: '현지인처럼 주문하고, 농담하고, 이어지세요<br>진짜 스페인어로.', heroTrust: '16,081개 항목 · 원어민 AI MP3 · by ONVIA', whyChipTravel: '여행', whyChipLove: '연애·일상', whyChipWork: '직장·기회', whySceneAria: '장면 고르기', whyPlayAria: '1.0배속으로 듣기', whySlowAria: '0.8배속으로 천천히 듣기', whyError: '소리를 불러오지 못했어요 — 연결을 확인해 주세요.' },
+    ja: { heroTitle: '注文も、冗談も、地元の人のように<br>本物のスペイン語で。', heroTrust: '16,081 フレーズ · ネイティブ AI MP3 · by ONVIA', whyChipTravel: '旅行', whyChipLove: '恋愛・日常', whyChipWork: '仕事・チャンス', whySceneAria: '場面を選ぶ', whyPlayAria: '1.0倍で再生', whySlowAria: '0.8倍でゆっくり再生', whyError: '音声を読み込めませんでした — 接続を確認してください。' },
+    zh: { heroTitle: '像当地人一样点餐、开玩笑、交朋友，<br>用真正的西班牙语。', heroTrust: '16,081 句 · 母语级 AI MP3 · by ONVIA', whyChipTravel: '旅行', whyChipLove: '恋爱·日常', whyChipWork: '职场·机会', whySceneAria: '选择一个场景', whyPlayAria: '以 1.0 倍播放', whySlowAria: '以 0.8 倍慢速播放', whyError: '无法加载音频 — 请检查网络连接。' },
+    vi: { heroTitle: 'Gọi món, đùa vui và kết nối như người bản xứ<br>bằng tiếng Tây Ban Nha thật.', heroTrust: '16.081 câu · MP3 AI giọng bản xứ · by ONVIA', whyChipTravel: 'Du lịch', whyChipLove: 'Tình yêu & đời thường', whyChipWork: 'Công việc & cơ hội', whySceneAria: 'Chọn một cảnh', whyPlayAria: 'Phát 1.0x', whySlowAria: 'Phát chậm 0.8x', whyError: 'Không tải được âm thanh — hãy kiểm tra kết nối.' },
+    th: { heroTitle: 'สั่งอาหาร เล่นมุก และเชื่อมใจเหมือนคนท้องถิ่น<br>ด้วยภาษาสเปนจริง ๆ', heroTrust: '16,081 รายการ · MP3 AI เสียงเจ้าของภาษา · by ONVIA', whyChipTravel: 'ท่องเที่ยว', whyChipLove: 'ความรัก & ชีวิตประจำวัน', whyChipWork: 'งาน & โอกาส', whySceneAria: 'เลือกฉาก', whyPlayAria: 'เล่นที่ 1.0x', whySlowAria: 'เล่นช้า ๆ ที่ 0.8x', whyError: 'โหลดเสียงไม่สำเร็จ — โปรดตรวจสอบการเชื่อมต่อ' },
+    fr: { heroTitle: "Commander, plaisanter et créer du lien comme un local<br>en vrai espagnol.", heroTrust: '16 081 éléments · MP3 IA voix natives · by ONVIA', whyChipTravel: 'Voyage', whyChipLove: 'Amour & quotidien', whyChipWork: 'Travail & opportunité', whySceneAria: 'Choisissez une scène', whyPlayAria: 'Lire à 1.0x', whySlowAria: 'Lire lentement à 0.8x', whyError: 'Impossible de charger le son — vérifiez votre connexion.' },
+    de: { heroTitle: 'Bestellen, scherzen und dich verbinden wie ein Einheimischer<br>in echtem Spanisch.', heroTrust: '16.081 Einträge · KI-MP3 in Muttersprachler-Qualität · by ONVIA', whyChipTravel: 'Reise', whyChipLove: 'Liebe & Alltag', whyChipWork: 'Beruf & Chance', whySceneAria: 'Szene wählen', whyPlayAria: 'Mit 1.0x abspielen', whySlowAria: 'Langsam mit 0.8x abspielen', whyError: 'Sound konnte nicht geladen werden — prüfe deine Verbindung.' },
+    id: { heroTitle: 'Pesan, bercanda, dan terhubung seperti warga lokal<br>dalam bahasa Spanyol asli.', heroTrust: '16.081 frasa · MP3 AI penutur asli · by ONVIA', whyChipTravel: 'Jalan-jalan', whyChipLove: 'Cinta & sehari-hari', whyChipWork: 'Kerja & peluang', whySceneAria: 'Pilih adegan', whyPlayAria: 'Putar 1.0x', whySlowAria: 'Putar pelan 0.8x', whyError: 'Tidak dapat memuat suara — periksa koneksi Anda.' },
+    pt: { heroTitle: 'Peça, brinque e conecte-se como um local<br>em espanhol de verdade.', heroTrust: '16.081 itens · MP3 de IA nativa · by ONVIA', whyChipTravel: 'Viagem', whyChipLove: 'Amor e dia a dia', whyChipWork: 'Trabalho e oportunidade', whySceneAria: 'Escolha uma cena', whyPlayAria: 'Reproduzir em 1.0x', whySlowAria: 'Reproduzir devagar em 0.8x', whyError: 'Não foi possível carregar o som — verifique sua conexão.' }
   };
   Object.keys(I18N_WHY).forEach(function (l) {
     if (!I18N[l]) return;
@@ -590,7 +590,7 @@
     "¿Cuánto cuesta el billete?": "audio/sample/pt-b-18-ex1.mp3"
   };
   var sampleAudio = { el: null, token: 0, playing: null, last: null };
-  /* ═══════════════ ☁️ Backblaze B2 PRO MP3 index (spanish/audio/b2/<id>.mp3 · 15,720 clips · 2027-01-01 · es-ES-ElviraNeural · edge-tts)
+  /* ═══════════════ ☁️ Backblaze B2 PRO MP3 index (spanish/audio/b2/<id>.mp3 · 15,739 clips · 2027-01-01 · es-ES-ElviraNeural · edge-tts)
      1호기 500: Survival 250 (PRO front: base pack sv-airport-06 … sv-emergency-28 + ext pack head svx-airport-006 … svx-health-009)
        + Patterns 250 (143 patterns: beginner pt-b-19 … pt-b-56 · travel pt-t-18 … pt-t-78 · daily pt-d-18 … pt-d-52 · polite px-p-018 … px-p-053).
      2호기 1,000: Survival 500 (next PRO cards in list order: svx-emergency-009 … svx-cafe-059 — emergency · transport · phone · airport ·
@@ -657,10 +657,13 @@
        Vocab PRO words 1,000 — next 1,000 free PRO vocab word clips in list order (vx-music-082-word «corear» … vx-legal-048-word «la tasa municipal» ·
        x-music 19 · x-nature 93 · x-sports 95 · x-science 95 · x-garden 95 · x-beauty 92 · x-bank 94 · x-housing 90 · x-hospital 95 · x-beach 95 · x-delivery 95 · x-legal 42 ·
        12 keys already spoken earlier → same key · card 🔊 · SRS · search · Vocab PRO words left 432).
+     19호기 19 (2027-01-02): 🎙️ P0 audit Wave 2 — missing pattern examples backfill (MALPOP_ES_PATTERNS_EXT · 19 sample-tier patterns · 19 examples ·
+       first px-b-001-ex1 「Siempre llamo un taxi después del almuerzo.」 · last px-t-009-ex1 「¿Está a poca distancia de la estación?」 · es-ES-ElviraNeural ·
+       ASR 19/19 ≥ 0.80 (median 1.000 · mean 0.999 · min 0.972) · ETag==MD5 19/19 · B2 15,720 → 15,739 clips.
      Streamed from the public Backblaze B2 bucket `malpop-audio`:
      https://f004.backblazeb2.com/file/malpop-audio/spanish/audio/b2/<id>.mp3 (CORS + Range enabled · audio/mpeg).
-     Playback order: repo-local audio/sample/*.mp3 (SAMPLE_AUDIO_MAP · 342 clips) FIRST → B2 stream (this map · 15,720 clips) → smart es-ES TTS.
-     Mirror of audio/b2_map.json (15,720 keys). ═══════════════ */
+     Playback order: repo-local audio/sample/*.mp3 (SAMPLE_AUDIO_MAP · 342 clips) FIRST → B2 stream (this map · 15,739 clips) → smart es-ES TTS.
+     Mirror of audio/b2_map.json (15,739 keys). ═══════════════ */
   var B2_AUDIO_BASE = 'https://f004.backblazeb2.com/file/malpop-audio/spanish/';
   var B2_AUDIO_DIR = 'audio/b2/';
   var B2_AUDIO_MAP = {
@@ -16383,7 +16386,26 @@
     "el IRPF": "vx-legal-045-word",
     "el impuesto de sociedades": "vx-legal-046-word",
     "el IVA reducido": "vx-legal-047-word",
-    "la tasa municipal": "vx-legal-048-word"
+    "la tasa municipal": "vx-legal-048-word",
+    "Siempre llamo un taxi después del almuerzo.": "px-b-001-ex1",
+    "Normalmente reviso mi correo electrónico después de cenar.": "px-b-002-ex1",
+    "A menudo salgo a caminar los fines de semana.": "px-b-003-ex1",
+    "A veces preparo la cena después de clase.": "px-b-004-ex1",
+    "Rara vez paseo al perro después del almuerzo.": "px-b-005-ex1",
+    "Nunca me encuentro con un amigo después de cenar.": "px-b-006-ex1",
+    "Siempre revisamos el correo electrónico después del almuerzo.": "px-b-007-ex1",
+    "Normalmente damos un paseo después de cenar.": "px-b-008-ex1",
+    "A menudo preparamos la cena los fines de semana.": "px-b-009-ex1",
+    "A veces paseamos al perro después de clase.": "px-b-010-ex1",
+    "¿Cómo llego a la estación desde mi hotel?": "px-t-001-ex1",
+    "¿Cómo llego al hotel desde la estación?": "px-t-002-ex1",
+    "¿Cómo llego al parque en metro?": "px-t-003-ex1",
+    "¿Cómo llego al supermercado en autobús?": "px-t-004-ex1",
+    "¿Cómo llego al banco a pie?": "px-t-005-ex1",
+    "¿Cómo llego a la playa de noche?": "px-t-006-ex1",
+    "¿Cómo llego a la oficina el domingo?": "px-t-007-ex1",
+    "¿Podrías decirme el camino al centro?": "px-t-008-ex1",
+    "¿Está a poca distancia de la estación?": "px-t-009-ex1"
   };
   function b2AudioFor(text) {
     var k = String(text == null ? '' : text).replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, '');
