@@ -110,6 +110,7 @@ qa/verify_smart_voice.py   smart voice picker QA (20 local / 22 live) — clicks
 qa/verify_v2.py            archived 11,000 QA (42 checks)
 qa/verify_v1.py            archived v1.0 QA
 qa/verify_rizz100.py       💘 Love & Rizz 200 + home CTA + B2 +70 Rizz MP3 QA (local / --b2 / --play / --live · Class-B-safe)
+qa/verify_sit_accordion_20270102.py  🧳 Travel Survival v3.0 accordion UX QA (local / --live · 71 checks, 73 live) — 8 groups cover the 31 situations once (sum 3,000) · collapsed docH 6,678 → 3,015 px (-54.8%) on 390×844 (4,656 → 2,733 px, -41.3%) · open · chips · 더 보기 · search · empty · ⭐ Saved · PRO modal · audio · hands-free · ko/ja/zh UI · console 0 · overflow 0 · 71/71 LOCAL & 73/73 LIVE PASS (2027-01-02)
 qa/verify_b2pro2720.py     ☁️ B2 wave 3 QA (archived · B2_AUDIO_MAP 2,720)
 qa/verify_b2pro3720.py     ☁️ B2 wave 4 QA (archived · B2_AUDIO_MAP 3,720)
 qa/verify_b2pro4720.py     ☁️ B2 wave 5 QA (archived · B2_AUDIO_MAP 4,720)
