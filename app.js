@@ -18173,6 +18173,8 @@
 
   function boot() {
     var savedLang = store.get(LS.lang); if (savedLang && LANGS.indexOf(savedLang) >= 0) state.lang = savedLang;
+    /* 🌐 Wave 1 (2027-01-02) — URL ?lang= → localStorage → navigator.languages auto-detect */
+    if (window.MalPopLangPick) { var lpPick = window.MalPopLangPick.initial(LANGS, savedLang); if (lpPick && LANGS.indexOf(lpPick) >= 0) state.lang = lpPick; }
     state.pro = store.get(LS.pro) === '1';
     loadSaved(); loadSrs(); loadQuest(); touchStreak();
     applyI18n(); fillCounts(); initWhy(); whySyncLang(); renderStreak(); renderQuest();
